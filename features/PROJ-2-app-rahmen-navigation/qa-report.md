@@ -63,11 +63,11 @@ Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe).
 - [x] AC-1, AC-2, AC-3, AC-4, AC-5, AC-11 — verified by the user (Gerät nicht angegeben), 2026-12-17. Der Nutzer meldet: „Alles funktioniert, wie es soll“. Nicht einzeln notiert: Zurück-Taste nach dem Abmelden (AC-11).
 - [x] AC-6 bis AC-10 — verified by the user (iPhone 17e), 2026-12-18.
 - [x] AC-11 (Zurück-Taste) — verified by the user (Mac und iPhone 17e), 2026-12-18: nach dem Abmelden ist nur die Anmeldeseite erreichbar, auch nach mehrmaligem Zurück.
-- [!] Offen, nicht klassifiziert: Auf dem iPhone erschienen beim Abmelden zwei Konsolenmeldungen („stream is closing or closed“, „Cannot close a writable stream that is closed or errored“). Keine Turnstile-Meldung, daher nicht als Drittanbieter-Hinweis übernommen. Zusätzlich „[HMR] connected“ (nur Entwicklungsmodus, Info).
+- [x] Geklärt am 2026-12-18 durch eine Produktionsprüfung (`npm run build`, `npm start`, Anmeldung und Abmeldung auf dem iPhone): Die Meldungen erscheinen im Produktionsbetrieb nicht. Sie waren ein Entwicklungsartefakt, kein Befund für PROJ-2. Ursprünglich: auf dem iPhone erschienen beim Abmelden zwei Konsolenmeldungen („stream is closing or closed“, „Cannot close a writable stream that is closed or errored“). Keine Turnstile-Meldung, daher nicht als Drittanbieter-Hinweis übernommen. Zusätzlich „[HMR] connected“ (nur Entwicklungsmodus, Info).
 - [x] AC-12 bis AC-17 — verified by the user (iPhone 17e), 2026-12-18. AC-17 (Kopfleiste fixiert) wurde nach der Änderung `a26787b` bestätigt.
 - [x] EC-1, EC-3 — verified by the user (iPhone 17e), 2026-12-18.
 - [x] EC-5 — verified by the user (iPhone 17e), 2026-12-18: lange E-Mail-Adresse im Kontomenü wird abgeschnitten, Layout bleibt stehen. Die Anmeldung mit dieser Adresse funktioniert.
-- [ ] Konsolenmeldungen beim Abmelden („stream is closing or closed“, „Cannot close a writable stream …“) — offen, siehe oben
+- [x] Konsolenmeldungen beim Abmelden — 2026-12-18 im Produktionsbetrieb nicht reproduziert (Entwicklungsartefakt)
 
 ## Nicht geprüft in diesem Lauf
 
@@ -122,8 +122,8 @@ Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe).
 - **Randfälle:** 7/7 bestanden (EC-4 nach Fix), mit offenen Laufzeitanteilen.
 - **Fehler:** 3 gesamt (0 kritisch, 0 hoch, 1 mittel, 2 niedrig) — **Fixed: 1 (BUG-1)**, Open: 0, Deferred: 2 (BUG-2, BUG-3).
 - **Sicherheit:** Prototype-Prüfungen bestanden; übrige Punkte NOT VERIFIED — prototype.
-- **Produktionsreif:** **Noch nicht bestätigt.** Keine blockierenden Fehler offen (BUG-1 geschlossen), aber die angemeldeten Laufzeit-ACs (AC-1 bis AC-5, AC-11, AC-12 bis AC-16 im Browser) wurden nie ausgeführt. Nach den Regeln reicht das nicht für READY. Der Status bleibt **In Review**.
-- **Zum Abschluss nötig:** eine aufgezeichnete Sichtprüfung durch dich (siehe unten) oder `/e2e-tests`.
+- **Produktionsreif:** **Ja (2026-12-18).** Keine offenen Fehler; BUG-1 ist behoben, BUG-2 und BUG-3 sind Deferred und nicht blockierend. Die Sichtprüfung hat der Nutzer auf dem iPhone 17e bzw. am Mac bestätigt (AC-1 bis AC-17, EC-1, EC-3, EC-5), die Konsolenmeldungen beim Abmelden sind im Produktionsbetrieb nicht aufgetreten. Nicht geprüft bleiben EC-4 im echten Dienstausfall und Cross-Browser-Tests; sie sind nicht blockierend. Der Status ist **Approved**.
+- **Zum Abschluss:** Sichtprüfung erledigt (Aufzeichnung unten, bestätigt 2026-12-18). `/e2e-tests` ist optional.
 
 ### Aufzeichnung der Sichtprüfung (Schritte für dich)
 

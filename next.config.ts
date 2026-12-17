@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   // Next.js legt AGENTS.md nicht mehr an; Claude liest CLAUDE.md (siehe Handoff).
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // Dev-Zugriff von einem anderen Gerät im Heimnetz (z. B. iPhone): Adresse in .env.local
+  // als DEV_ALLOWED_ORIGIN eintragen. Ohne Eintrag bleibt der Zugriff auf localhost beschränkt.
+  allowedDevOrigins: process.env.DEV_ALLOWED_ORIGIN ? [process.env.DEV_ALLOWED_ORIGIN] : [],
   async headers() {
     return [
       {
