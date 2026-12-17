@@ -3,6 +3,8 @@ import { Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { DarstellungAnbieter } from '@/lib/darstellung/darstellung'
+import { DarstellungSkript } from '@/lib/darstellung/darstellung-skript'
 import { cn } from '@/lib/utils'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' })
@@ -19,11 +21,15 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="de" className={cn('font-sans', inter.variable, jetbrainsMono.variable)}>
+    <html lang="de" suppressHydrationWarning className={cn('font-sans', inter.variable, jetbrainsMono.variable)}>
+      <head>
+        <DarstellungSkript />
+      </head>
       <body className="antialiased">
-        <TooltipProvider>{children}</TooltipProvider>
-        {/* Hell/Dunkel kommt mit PROJ-2; bis dahin folgen die Toasts der hellen Oberfläche. */}
-        <Toaster position="bottom-right" theme="light" />
+        <DarstellungAnbieter>
+          <TooltipProvider>{children}</TooltipProvider>
+          <Toaster position="bottom-right" />
+        </DarstellungAnbieter>
       </body>
     </html>
   )

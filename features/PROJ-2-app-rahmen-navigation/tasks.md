@@ -21,8 +21,8 @@
 
 ## Ebene 3 — Verdrahtung
 
-- [ ] T10 [P]  Wurzel-Layout (Skript im `<head>`, Anbieter, unterdrückte Abweichungswarnung), Toaster folgt `useDarstellung()`, `next-themes` entfernen  · files: src/app/layout.tsx, src/components/ui/sonner.tsx, package.json, package-lock.json  · → AC-12, AC-13
-- [ ] T11 [P]  Kontomenü: E-Mail gekürzt, Darstellung System/Hell/Dunkel, Abmelden (gesperrt, solange es läuft; Fehler als Toast), mit Test  · files: src/features/rahmen/kontomenue.tsx, src/features/rahmen/kontomenue.test.tsx  · → AC-10, AC-11, EC-5, EC-7
+- [x] T10 [P]  Wurzel-Layout (Skript im `<head>`, Anbieter, unterdrückte Abweichungswarnung), Toaster folgt `useDarstellung()`, `next-themes` entfernen  · files: src/app/layout.tsx, src/components/ui/sonner.tsx, package.json, package-lock.json  · → AC-12, AC-13
+- [x] T11 [P]  Kontomenü: E-Mail gekürzt, Darstellung System/Hell/Dunkel, Abmelden (gesperrt, solange es läuft; Fehler als Toast), mit Test  · files: src/features/rahmen/kontomenue.tsx, src/features/rahmen/kontomenue.test.tsx  · → AC-10, AC-11, EC-5, EC-7
 
 ## Ebene 4 — Rahmen
 
