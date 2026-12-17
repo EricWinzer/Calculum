@@ -27,9 +27,9 @@
 
 ## Ebene 3 — Server
 
-- [ ] T9 [P]  Server Actions `registrieren`, `anmelden`, `abmelden`, mit Test  · files: src/features/konto/konto.actions.ts, src/features/konto/konto.actions.test.ts  · → AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-10, EC-1, EC-3, EC-4
-- [ ] T10 [P]  Firmendaten laden und speichern (Datenzugriff und Server Action)  · files: src/features/firmendaten/firmendaten.data.ts, src/features/firmendaten/firmendaten.actions.ts  · → AC-11, AC-12, AC-14, EC-5, EC-6
-- [ ] T11 [P]  Proxy mit Weiterleitungen und Startseite  · files: src/proxy.ts, src/app/page.tsx  · → AC-8, AC-9
+- [x] T9 [P]  Server Actions `registrieren`, `anmelden`, `abmelden`, mit Test  · files: src/features/konto/konto.actions.ts, src/features/konto/konto.actions.test.ts  · → AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-10, EC-1, EC-3, EC-4
+- [x] T10 [P]  Firmendaten laden und speichern (Datenzugriff und Server Action)  · files: src/features/firmendaten/firmendaten.data.ts, src/features/firmendaten/firmendaten.actions.ts  · → AC-11, AC-12, AC-14, EC-5, EC-6
+- [x] T11 [P]  Proxy mit Weiterleitungen und Startseite  · files: src/proxy.ts, src/app/page.tsx  · → AC-8, AC-9
 
 ## Ebene 4 — Formulare
 
