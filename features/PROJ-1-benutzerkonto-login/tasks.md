@@ -41,3 +41,4 @@
 - [x] T14 [P]  Öffentlicher Bereich: Layout mit Karte, Anmelde- und Registrierseite  · files: src/app/(oeffentlich)/layout.tsx, src/app/(oeffentlich)/anmelden/page.tsx, src/app/(oeffentlich)/registrieren/page.tsx  · → AC-1, AC-4, AC-9
 - [x] T15 [P]  Geschützter Bereich: vorläufiger Rahmen und Firmendatenseite  · files: src/app/(geschuetzt)/layout.tsx, src/app/(geschuetzt)/firmendaten/page.tsx  · → AC-8, AC-10, AC-11, AC-13
 - [ ] U7 [user go-live]  Hostname der NAS in Turnstile ergänzen  · where: Cloudflare → Turnstile → Widget „Calculum“ → Hostnames = Adresse der App auf der NAS  · → AC-7
+- [ ] U8 [user go-live]  Reverse-Proxy auf der NAS ergänzt `X-Forwarded-For`; die App ist nur über ihn erreichbar  · where: Proxy der NAS → Weiterleitung zur App  · → AC-6

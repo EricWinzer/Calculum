@@ -6,50 +6,86 @@ const MIN = 60_000
 let nummer = 0
 const neu = () => ({ email: `u${++nummer}@example.com`, ip: `10.0.0.${nummer}` })
 
-function beginnen(email: string, ip: string, jetzt = 0) {
-  const versuch = versuchBeginnen(email, ip, jetzt)
+async function beginnen(email: string, ip: string, jetzt = 0) {
+  const versuch = await versuchBeginnen(email, ip, jetzt)
   if (!versuch.frei) throw new Error('unerwartet gesperrt')
   return versuch.kennung
 }
-const fehlschlag = (email: string, ip: string, jetzt = 0) =>
-  versuchAbschliessen(beginnen(email, ip, jetzt), 'fehlgeschlagen')
+const fehlschlag = async (email: string, ip: string, jetzt = 0) =>
+  versuchAbschliessen(await beginnen(email, ip, jetzt), 'fehlgeschlagen')
+
+// Ein freigegebener Versuch muss abgeschlossen werden, sonst wartet der nächste derselben Adresse.
+async function istFrei(email: string, ip: string, jetzt = 0) {
+  const versuch = await versuchBeginnen(email, ip, jetzt)
+  if (versuch.frei) versuchAbschliessen(versuch.kennung, 'neutral')
+  return versuch.frei
+}
 
 describe('Anmeldesperre', () => {
-  it('lehnt den sechsten Versuch ab und nennt das Ende der Sperre (AC-6)', () => {
+  it('lehnt den sechsten Versuch ab und nennt das Ende der Sperre (AC-6)', async () => {
     const { email, ip } = neu()
-    for (let i = 0; i < 5; i++) fehlschlag(email, ip)
-    expect(versuchBeginnen(email, ip, 1 * MIN)).toEqual({ frei: false, gesperrtBis: 15 * MIN })
+    for (let i = 0; i < 5; i++) await fehlschlag(email, ip)
+    expect(await versuchBeginnen(email, ip, 1 * MIN)).toEqual({ frei: false, gesperrtBis: 15 * MIN })
   })
-  it('zählt offene Versuche mit: von 20 gleichzeitigen kommen nur 5 durch', () => {
+  it('prüft von 20 gleichzeitigen Fehlversuchen nur 5 (AC-6)', async () => {
     const { email, ip } = neu()
-    const frei = Array.from({ length: 20 }, () => versuchBeginnen(email, ip, 0).frei)
-    expect(frei.filter(Boolean)).toHaveLength(5)
+    let geprueft = 0
+    await Promise.all(
+      Array.from({ length: 20 }, async () => {
+        const versuch = await versuchBeginnen(email, ip, 0)
+        if (!versuch.frei) return
+        geprueft++
+        await Promise.resolve()
+        versuchAbschliessen(versuch.kennung, 'fehlgeschlagen')
+      }),
+    )
+    expect(geprueft).toBe(5)
   })
-  it('behandelt andere Schreibweisen als dieselbe Adresse (EC-2)', () => {
+  it('lässt fremde Versuche ohne gültiges CAPTCHA niemanden aussperren (BUG-2)', async () => {
     const { email, ip } = neu()
-    for (let i = 0; i < 5; i++) fehlschlag(email, ip)
-    expect(versuchBeginnen(`  ${email.toUpperCase()} `, '10.9.9.9', 0).frei).toBe(false)
+    const fremde = Array.from({ length: 5 }, () => versuchBeginnen(email, ip, 0))
+    const eigener = versuchBeginnen(email, '10.2.2.2', 0)
+    for (const wartend of fremde) {
+      const versuch = await wartend
+      if (versuch.frei) versuchAbschliessen(versuch.kennung, 'neutral')
+    }
+    expect((await eigener).frei).toBe(true)
   })
-  it('löscht nach Erfolg die Fehlversuche der Adresse', () => {
+  it('weist ab, wenn schon 20 Versuche für die Adresse warten', async () => {
     const { email, ip } = neu()
-    for (let i = 0; i < 4; i++) fehlschlag(email, ip)
-    versuchAbschliessen(beginnen(email, ip), 'erfolgreich')
-    for (let i = 0; i < 5; i++) fehlschlag(email, ip)
-    expect(versuchBeginnen(email, ip, 0).frei).toBe(false)
+    const alle = Array.from({ length: 21 }, () => versuchBeginnen(email, ip, 0))
+    expect(await alle[20]).toEqual({ frei: false, gesperrtBis: null })
+    for (const wartend of alle.slice(0, 20)) {
+      const versuch = await wartend
+      if (versuch.frei) versuchAbschliessen(versuch.kennung, 'neutral')
+    }
+    expect(await istFrei(email, ip)).toBe(true)
   })
-  it('zählt neutrale Versuche nicht', () => {
+  it('behandelt andere Schreibweisen als dieselbe Adresse (EC-2)', async () => {
     const { email, ip } = neu()
-    for (let i = 0; i < 10; i++) versuchAbschliessen(beginnen(email, ip), 'neutral')
-    expect(versuchBeginnen(email, ip, 0).frei).toBe(true)
+    for (let i = 0; i < 5; i++) await fehlschlag(email, ip)
+    expect(await istFrei(`  ${email.toUpperCase()} `, '10.9.9.9')).toBe(false)
   })
-  it('sperrt eine IP nach 20 Fehlversuchen über viele Adressen', () => {
+  it('löscht nach Erfolg die Fehlversuche der Adresse', async () => {
+    const { email, ip } = neu()
+    for (let i = 0; i < 4; i++) await fehlschlag(email, ip)
+    versuchAbschliessen(await beginnen(email, ip), 'erfolgreich')
+    for (let i = 0; i < 5; i++) await fehlschlag(email, ip)
+    expect(await istFrei(email, ip)).toBe(false)
+  })
+  it('zählt neutrale Versuche nicht', async () => {
+    const { email, ip } = neu()
+    for (let i = 0; i < 10; i++) versuchAbschliessen(await beginnen(email, ip), 'neutral')
+    expect(await istFrei(email, ip)).toBe(true)
+  })
+  it('sperrt eine IP nach 20 Fehlversuchen über viele Adressen', async () => {
     const ip = '10.1.1.1'
-    for (let i = 0; i < 20; i++) fehlschlag(`viele${i}@example.com`, ip)
-    expect(versuchBeginnen('frisch@example.com', ip, 0).frei).toBe(false)
+    for (let i = 0; i < 20; i++) await fehlschlag(`viele${i}@example.com`, ip)
+    expect(await istFrei('frisch@example.com', ip)).toBe(false)
   })
-  it('ist nach 15 Minuten wieder frei', () => {
+  it('ist nach 15 Minuten wieder frei', async () => {
     const { email, ip } = neu()
-    for (let i = 0; i < 5; i++) fehlschlag(email, ip)
-    expect(versuchBeginnen(email, ip, 15 * MIN).frei).toBe(true)
+    for (let i = 0; i < 5; i++) await fehlschlag(email, ip)
+    expect(await istFrei(email, ip, 15 * MIN)).toBe(true)
   })
 })

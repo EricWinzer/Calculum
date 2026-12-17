@@ -138,8 +138,11 @@ Server.
 
 **Anmeldeversuche** (nur im Arbeitsspeicher des Servers, keine Tabelle):
 
-- Zwei Zähler: je E-Mail-Adresse (normalisiert) und je IP-Adresse (erster Eintrag aus
-  `x-forwarded-for`, sonst „unbekannt“)
+- Zwei Zähler: je E-Mail-Adresse (normalisiert) und je IP-Adresse (letzter Eintrag aus
+  `x-forwarded-for`, sonst „unbekannt“; siehe Ausnahme SEC-04 zur IP-Adresse)
+- Versuche derselben E-Mail-Adresse laufen nacheinander: Der nächste wird erst geprüft, wenn der
+  vorige abgeschlossen ist. Höchstens 20 sind gleichzeitig angestellt; weitere erhalten
+  `zu_viele_anfragen`.
 - Je Versuch: Kennung, Zeitpunkt, Zustand (offen oder fehlgeschlagen)
 - **Sperrregel:** Gesperrt ist eine Adresse, wenn unter ihren letzten 5 offenen oder fehlgeschlagenen
   Versuchen der älteste höchstens 15 Minuten vor dem jüngsten liegt; gesperrt bis zum jüngsten plus
@@ -157,7 +160,7 @@ Server.
 - **Registrieren:** ohne Anmeldung. Eingaben prüfen → Supabase prüft CAPTCHA-Token und legt das
   Konto an (ohne E-Mail-Bestätigung sofort mit Sitzung) → die Datenbank legt leere Firmendaten an →
   Weiterleitung auf `/firmendaten`. Abgelehnt: ungültige Eingaben, Token ungültig, Adresse vergeben.
-- **Anmelden:** ohne Anmeldung. Eingaben prüfen → Sperre prüfen und Versuch als „offen“ zählen →
+- **Anmelden:** ohne Anmeldung. Eingaben prüfen → je Adresse anstellen → Sperre prüfen und Versuch als „offen“ zählen →
   Supabase prüft Token und Passwort → Versuch abschließen → Weiterleitung auf `/`.
 - **Abmelden:** angemeldet. Sitzung beenden → Weiterleitung auf `/anmelden`.
 - **Firmendaten lesen:** nur die eigene Zeile.
@@ -189,6 +192,7 @@ Bereits vorhanden und genutzt: `@supabase/ssr`, `@supabase/supabase-js`, `zod`, 
 | CAPTCHA in Supabase | Supabase → Authentication → Attack Protection → Enable CAPTCHA protection | now | Anbieter Turnstile, Secret Key aus dem Widget | Supabase prüft jedes Token selbst | AC-1, AC-4, AC-7 |
 | Site Key eintragen | `.env.local` → `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | now | Site Key aus dem Widget | zeigt das Turnstile-Feld im Browser | AC-1, AC-4 |
 | Supabase CLI verknüpfen | Terminal: `supabase login`, dann `supabase link --project-ref <ref>` mit dem Datenbank-Passwort | now | — | damit `/build` die Migration einspielen kann | AC-1, AC-14 |
+| Proxy setzt die Client-Adresse | Reverse-Proxy auf der NAS → Einstellungen der Weiterleitung | go-live | `X-Forwarded-For` um die Adresse des Aufrufers ergänzen; die App nur über den Proxy erreichbar | ohne Proxy lässt sich die Sperre je IP-Adresse umgehen | AC-6 |
 | Hostname der NAS ergänzen | Cloudflare → Turnstile → Widget → Hostnames | go-live | Adresse der App auf der NAS | Turnstile arbeitet nur auf eingetragenen Hostnamen | AC-7 |
 
 Die Rate Limits unter Supabase → Authentication → Rate Limits bleiben auf den Standardwerten.
@@ -199,7 +203,7 @@ Die Rate Limits unter Supabase → Authentication → Rate Limits bleiben auf de
 | --- | --- | --- | --- | --- |
 | Anmeldung und Registrierung als Server Actions | Formulare senden per POST, Zugangsdaten nie in der Adresse; nur so kann Calculum die Versuche selbst zählen | Anmeldung direkt im Browser | Alle Anmeldungen kommen bei Supabase von derselben Server-Adresse; dessen IP-Grenze gilt dann für alle gemeinsam | 2026-12-17 |
 | Fehlversuche im Arbeitsspeicher des Servers zählen | Kein Generalschlüssel in der App; der Prüfer braucht nur öffentliche Werte; kein weiteres Konto; Daten höchstens 30 Minuten und nirgends gespeichert | Supabase-Tabelle mit Secret Key; Upstash Redis; Supabase-Hook „Password Verification Attempt“ (erst ab Team-Tarif) | Zähler gehen beim Neustart verloren; funktioniert nur mit genau einer Server-Instanz (lokal und NAS) | 2026-12-17 |
-| Versuch zählt schon vor der Passwortprüfung | Auch 20 gleichzeitige Anfragen kommen nicht an der Grenze vorbei (EC zu AC-6); Zählen und Prüfen laufen ohne Unterbrechung im selben Prozess | Erst nach dem Fehlschlag zählen | Bei 5 gleichzeitig offenen Versuchen wird ein sechster auch dann abgewiesen, wenn einer davon gelingt | 2026-12-17 |
+| Versuche je E-Mail-Adresse nacheinander; in die Sperre zählen nur abgeschlossene Fehlversuche (ersetzt „Versuch zählt schon vor der Passwortprüfung“, BUG-2) | Anfragen ohne gültiges CAPTCHA sperren niemanden mehr aus; auch 20 gleichzeitige Anfragen ergeben höchstens 5 Passwortprüfungen | Offene Versuche mitzählen (vorher); nur die Meldung ändern | Bei vielen Anfragen für eine Adresse dauert die Anmeldung länger; ab 20 angestellten Versuchen „Zu viele Anfragen“ | 2026-12-17 |
 | Zusätzlich 20 Fehlversuche je IP-Adresse in 15 Minuten | Schützt gegen ein Passwort, das an vielen Konten probiert wird (SEC-04) | nur je E-Mail | Ohne vorgeschalteten Proxy lässt sich die IP fälschen; die Sperre je E-Mail und das CAPTCHA gelten trotzdem | 2026-12-17 |
 | CAPTCHA prüft Supabase, nicht Calculum | Greift auch bei Aufrufen an Calculum vorbei (AC-7); kein Secret in der App | Prüfung in der Server Action | Ein Ausfall von Cloudflare blockiert Registrierung und Anmeldung | 2026-12-17 |
 | Firmendaten-Zeile per Datenbank-Trigger | Konto und Firmendaten entstehen gemeinsam oder gar nicht (AC-1) | Anlegen in der Action nach der Registrierung | Logik in der Datenbank statt im App-Code | 2026-12-17 |
@@ -224,6 +228,20 @@ Die Rate Limits unter Supabase → Authentication → Rate Limits bleiben auf de
   Versuche je IP-Adresse.
 - **Neu bewerten:** bei einem Tarif mit dem Hook, bei echten Kunden oder beim Umzug auf ein selbst
   gehostetes Supabase.
+
+## Ausnahme SEC-04 (Sperre je IP-Adresse ohne Proxy)
+
+- **Kontrolle:** SEC-04, Drosselung je Quelle
+- **Umfang:** Betrieb ohne vorgeschalteten Proxy (lokal, auch während der Prüfung). Die App kennt
+  dann die Client-Adresse nicht; wer `X-Forwarded-For` selbst setzt, umgeht die Grenze von 20
+  Fehlversuchen (BUG-3).
+- **Grund:** Server Actions bekommen die Adresse der Verbindung nicht; verlässlich kann sie nur ein
+  Proxy eintragen.
+- **Genehmigt von:** Eric am 2026-12-17 in `/build`
+- **Ausgleich:** Die Sperre je E-Mail-Adresse, das CAPTCHA je Versuch und Supabases Grenze je IP
+  gelten unverändert.
+- **Neu bewerten:** beim go-live auf der NAS (Proxy einrichten und prüfen), spätestens wenn die App
+  aus dem Internet erreichbar wird.
 
 ## Offene Fragen
 

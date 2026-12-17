@@ -95,6 +95,24 @@ describe('anmelden', () => {
     expect(ergebnis.meldung).toBe('Zu viele Fehlversuche. Erneuter Versuch in 15 Minuten möglich.')
     expect(signInWithPassword).toHaveBeenCalledTimes(5)
   })
+  it('lässt sich durch gleichzeitige Anfragen ohne CAPTCHA nicht aussperren (BUG-2)', async () => {
+    signInWithPassword.mockImplementation(async ({ options }) =>
+      options.captchaToken === 'falsch' ? fehlerVonSupabase('captcha_failed') : erfolg,
+    )
+    const eingabe = neueEingabe()
+    const fremde = Array.from({ length: 5 }, () => anmelden({ ...eingabe, captchaToken: 'falsch' }))
+    await expect(anmelden(eingabe)).rejects.toThrow('REDIRECT /')
+    await Promise.all(fremde)
+  })
+  it('zählt je IP den vom Proxy angehängten Eintrag, nicht den mitgeschickten (BUG-3)', async () => {
+    signInWithPassword.mockResolvedValue(fehlerVonSupabase('invalid_credentials'))
+    for (let i = 0; i < 20; i++) {
+      ip = `203.0.113.${i}, 10.9.9.9`
+      await anmelden(neueEingabe())
+    }
+    ip = '198.51.100.7, 10.9.9.9'
+    expect((await anmelden(neueEingabe())).code).toBe('gesperrt')
+  })
   it('zählt CAPTCHA- und Dienstfehler nicht als Fehlversuch', async () => {
     const eingabe = neueEingabe()
     signInWithPassword.mockResolvedValue(fehlerVonSupabase('captcha_failed'))

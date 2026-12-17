@@ -76,10 +76,14 @@ export async function anmelden(eingabe: unknown): Promise<KontoFehler> {
   if (ablehnung) return ablehnung
 
   const weitergeleitet = (await headers()).get('x-forwarded-for')
-  const ip = weitergeleitet?.split(',')[0]?.trim() || 'unbekannt'
-  const jetzt = Date.now()
-  const versuch = versuchBeginnen(daten.email, ip, jetzt)
-  if (!versuch.frei) return gesperrtFehler(versuch.gesperrtBis, jetzt)
+  // Nur den letzten Eintrag hängt ein vorgeschalteter Proxy an; alles davor kann der Aufrufer
+  // erfinden. Ohne Proxy ist auch er fälschbar (design.md → Ausnahme SEC-04).
+  const ip = weitergeleitet?.split(',').at(-1)?.trim() || 'unbekannt'
+  const versuch = await versuchBeginnen(daten.email, ip)
+  if (!versuch.frei) {
+    if (versuch.gesperrtBis === null) return fehler('zu_viele_anfragen')
+    return gesperrtFehler(versuch.gesperrtBis, Date.now())
+  }
 
   // Bleibt „neutral“, wenn der Aufruf abbricht: der Versuch zählt dann nicht.
   let ergebnis: 'erfolgreich' | 'fehlgeschlagen' | 'neutral' = 'neutral'
