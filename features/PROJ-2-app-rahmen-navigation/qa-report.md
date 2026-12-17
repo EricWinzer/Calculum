@@ -58,9 +58,14 @@
 ## E2E-Tests
 Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe).
 
+## Aufzeichnung durch den Nutzer
+
+- [x] AC-1, AC-2, AC-3, AC-4, AC-5, AC-11 — verified by the user (Gerät nicht angegeben), 2026-12-17. Der Nutzer meldet: „Alles funktioniert, wie es soll“. Nicht einzeln notiert: Zurück-Taste nach dem Abmelden (AC-11).
+- [ ] AC-12, AC-13, AC-14, AC-15, AC-16, EC-1, EC-3, EC-5 und Browserkonsole — noch offen (Aufzeichnung ausstehend)
+
 ## Nicht geprüft in diesem Lauf
 
-- [!] Alle angemeldeten Abläufe zur Laufzeit (AC-1 bis AC-5, AC-11, EC-1, EC-3) — kein Testkonto
+- [!] Angemeldete Abläufe zur Laufzeit: EC-1 und EC-3 nicht geprüft (AC-1 bis AC-5 und AC-11 vom Nutzer bestätigt, siehe oben)
 - [!] Neuladen-Zyklus nach einem echten Serverfehler (EC-4) — kein Testkonto, Dienst nicht gezielt störbar
 - [!] Darstellung, kein Aufblitzen (AC-12, AC-13) — kein Browser
 - [!] Layout bei 375, 768 und 1440 px (AC-14, EC-5) — kein Viewport
