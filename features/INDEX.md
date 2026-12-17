@@ -25,7 +25,7 @@
 
 | ID | Feature | Description | Status | Spec | Created |
 |----|---------|-------------|--------|------|---------|
-| PROJ-1 | Benutzerkonto & Login | Nutzer registrieren sich mit E-Mail und Passwort, melden sich an und pflegen ihre Firmendaten; nur Angemeldete sehen den geschützten Bereich. | In Review | [PROJ-1-benutzerkonto-login](PROJ-1-benutzerkonto-login/) | 2026-12-17 |
+| PROJ-1 | Benutzerkonto & Login | Nutzer registrieren sich mit E-Mail und Passwort, melden sich an und pflegen ihre Firmendaten; nur Angemeldete sehen den geschützten Bereich. | In Progress | [PROJ-1-benutzerkonto-login](PROJ-1-benutzerkonto-login/) | 2026-12-17 |
 | PROJ-2 | App-Rahmen & Navigation | Gemeinsamer Rahmen mit Logo, Navigation (Rechnungen, Kunden, Firmendaten), Hell/Dunkel und einheitlichem Seitenaufbau. | Roadmap | — | 2026-12-17 |
 | PROJ-3 | Kunden & USt-IdNr.-Prüfung | Nutzer legen ihre Kunden an, pflegen sie und prüfen deren USt-IdNr. über den EU-Dienst VIES. | Roadmap | — | 2026-12-17 |
 | PROJ-4 | Rechnung schreiben | Nutzer schreiben Rechnungen mit Positionen; die App rechnet Summen und Umsatzsteuer, vergibt die Rechnungsnummer, listet die Rechnungen und zeigt sie als Druckansicht. | Roadmap | — | 2026-12-17 |

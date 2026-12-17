@@ -76,7 +76,7 @@ Die Knöpfe „Anmelden“, „Konto anlegen“ und „Speichern“ sind gesperr
 
 | AC/EC | Bedingung und Erwartung | Was es sicherstellt | Geplanter Nachweis |
 | --- | --- | --- | --- |
-| AC-6 | 5 Fehlversuche je E-Mail in 15 Min → 15 Min gesperrt, auch bei 20 gleichzeitigen Anfragen | Zähler im Server; offene Versuche zählen mit, bevor Supabase das Passwort prüft | Unit-Tests mit Zeit als Eingabe; `/qa`: im Browser 6 Anmeldungen mit falschem Passwort |
+| AC-6 | 5 Fehlversuche je E-Mail in 15 Min → 15 Min gesperrt, auch bei 20 gleichzeitigen Anfragen | Zähler im Server; Versuche je Adresse laufen nacheinander, je IP-Adresse belegen auch laufende Versuche die Grenze | Unit-Tests mit Zeit als Eingabe; `/qa`: im Browser 6 Anmeldungen mit falschem Passwort |
 | AC-7 | Aufruf ohne gültiges CAPTCHA-Token, auch direkt bei Supabase | Supabase prüft jedes Token selbst bei Cloudflare | `/qa`: Aufruf direkt an Supabase (Registrierung und Anmeldung) ohne Token wird abgelehnt |
 | AC-14 | Konto B oder ein Unangemeldeter liest oder ändert die Zeile von Konto A direkt bei Supabase | Row Level Security auf `firmendaten` | `/qa`: Abfrage als Konto B und anonym → keine Zeilen, keine Änderung |
 | EC-1 | Doppeltes Absenden | Knopf gesperrt; Supabase lässt je E-Mail nur ein Konto zu | Test der Action mit zweitem Aufruf; manuell |
@@ -148,8 +148,11 @@ Server.
   höchstens 15 Minuten vor dem jüngsten liegt; gesperrt bis zum jüngsten plus 15 Minuten. Für die
   E-Mail-Adresse zählen offene und fehlgeschlagene Versuche (offen gibt es dort beim Prüfen nie, weil
   die Warteschlange je Adresse nacheinander arbeitet). Für die IP-Adresse gilt dieselbe Regel mit
-  20 Versuchen, zählt aber **nur fehlgeschlagene** Versuche (BUG-2). Beide Sperren zeigen dieselbe
-  Meldung.
+  20 Versuchen; die 15-Minuten-Sperre entsteht aber **nur aus fehlgeschlagenen** Versuchen (BUG-2).
+  Beide Sperren zeigen dieselbe Meldung.
+- **Laufende Versuche je IP-Adresse:** Ergeben laufende und fehlgeschlagene Versuche zusammen 20,
+  wird jeder weitere nur kurz mit `zu_viele_anfragen` abgelehnt (BUG-6). So kommen auch
+  gleichzeitige Anfragen nicht an der Grenze vorbei.
 - Ein erfolgreicher Versuch entfernt sich selbst und die Fehlversuche seiner E-Mail-Adresse. Neutrale
   Versuche (CAPTCHA ungültig, Dienst nicht erreichbar) entfernen sich selbst. Fehlgeschlagene werden
   nach 30 Minuten verworfen.
@@ -162,7 +165,7 @@ Server.
 - **Registrieren:** ohne Anmeldung. Eingaben prüfen → Supabase prüft CAPTCHA-Token und legt das
   Konto an (ohne E-Mail-Bestätigung sofort mit Sitzung) → die Datenbank legt leere Firmendaten an →
   Weiterleitung auf `/firmendaten`. Abgelehnt: ungültige Eingaben, Token ungültig, Adresse vergeben.
-- **Anmelden:** ohne Anmeldung. Eingaben prüfen → je Adresse anstellen → Sperre prüfen und Versuch als „offen“ zählen →
+- **Anmelden:** ohne Anmeldung. Eingaben prüfen → je Adresse anstellen → Sperre und laufende Versuche prüfen, Versuch als „offen“ zählen →
   Supabase prüft Token und Passwort → Versuch abschließen → Weiterleitung auf `/`.
 - **Abmelden:** angemeldet. Sitzung beenden → Weiterleitung auf `/anmelden`.
 - **Firmendaten lesen:** nur die eigene Zeile.
@@ -205,7 +208,8 @@ Die Rate Limits unter Supabase → Authentication → Rate Limits bleiben auf de
 | --- | --- | --- | --- | --- |
 | Anmeldung und Registrierung als Server Actions | Formulare senden per POST, Zugangsdaten nie in der Adresse; nur so kann Calculum die Versuche selbst zählen | Anmeldung direkt im Browser | Alle Anmeldungen kommen bei Supabase von derselben Server-Adresse; dessen IP-Grenze gilt dann für alle gemeinsam | 2026-12-17 |
 | Fehlversuche im Arbeitsspeicher des Servers zählen | Kein Generalschlüssel in der App; der Prüfer braucht nur öffentliche Werte; kein weiteres Konto; Daten höchstens 30 Minuten und nirgends gespeichert | Supabase-Tabelle mit Secret Key; Upstash Redis; Supabase-Hook „Password Verification Attempt“ (erst ab Team-Tarif) | Zähler gehen beim Neustart verloren; funktioniert nur mit genau einer Server-Instanz (lokal und NAS) | 2026-12-17 |
-| Versuche je E-Mail-Adresse nacheinander; in die Sperre zählen nur abgeschlossene Fehlversuche (ersetzt „Versuch zählt schon vor der Passwortprüfung“, BUG-2) | Anfragen ohne gültiges CAPTCHA sperren niemanden mehr aus; auch 20 gleichzeitige Anfragen ergeben höchstens 5 Passwortprüfungen | Offene Versuche mitzählen (vorher); nur die Meldung ändern | Bei vielen Anfragen für eine Adresse dauert die Anmeldung länger; ab 20 angestellten Versuchen „Zu viele Anfragen“ | 2026-12-17 |
+| Versuche je E-Mail-Adresse nacheinander; in die Sperre zählen nur abgeschlossene Fehlversuche (ersetzt „Versuch zählt schon vor der Passwortprüfung“, BUG-2) | Anfragen ohne gültiges CAPTCHA lösen keine 15-Minuten-Sperre aus; auch 20 gleichzeitige Anfragen ergeben höchstens 5 Passwortprüfungen | Offene Versuche mitzählen (vorher); nur die Meldung ändern | Bei vielen Anfragen für eine Adresse dauert die Anmeldung länger; ab 20 angestellten Versuchen „Zu viele Anfragen“ (Ausnahme SEC-04, kurze Blockaden) | 2026-12-17 |
+| Je IP-Adresse belegen auch laufende Versuche die Grenze, mit kurzer Ablehnung statt Sperrzeit (BUG-6) | Gleichzeitige Anfragen ergeben höchstens 20 Passwortprüfungen je Quelle | nur Fehlversuche zählen (Grenze umgehbar); laufende in die Sperrzeit zählen (BUG-2) | Wer die Quelle flutet, blockiert sie, solange er flutet (Ausnahme SEC-04) | 2026-12-17 |
 | Zusätzlich 20 Fehlversuche je IP-Adresse in 15 Minuten | Schützt gegen ein Passwort, das an vielen Konten probiert wird (SEC-04) | nur je E-Mail | Ohne vorgeschalteten Proxy lässt sich die IP fälschen; die Sperre je E-Mail und das CAPTCHA gelten trotzdem | 2026-12-17 |
 | CAPTCHA prüft Supabase, nicht Calculum | Greift auch bei Aufrufen an Calculum vorbei (AC-7); kein Secret in der App | Prüfung in der Server Action | Ein Ausfall von Cloudflare blockiert Registrierung und Anmeldung | 2026-12-17 |
 | Firmendaten-Zeile per Datenbank-Trigger | Konto und Firmendaten entstehen gemeinsam oder gar nicht (AC-1) | Anlegen in der Action nach der Registrierung | Logik in der Datenbank statt im App-Code | 2026-12-17 |
@@ -245,6 +249,25 @@ Die Rate Limits unter Supabase → Authentication → Rate Limits bleiben auf de
 - **Neu bewerten:** beim go-live auf der NAS (Proxy einrichten und prüfen), spätestens wenn die App
   aus dem Internet erreichbar wird.
 
+## Ausnahme SEC-04 (kurze Blockaden vor der CAPTCHA-Prüfung)
+
+- **Kontrolle:** SEC-04, Drosselung je Konto und je Quelle (Nebenwirkung der Grenzen)
+- **Umfang:** Zwei Grenzen greifen, bevor Supabase das CAPTCHA geprüft hat: höchstens 20 angestellte
+  Versuche je E-Mail-Adresse und höchstens 20 laufende oder fehlgeschlagene je IP-Adresse. Wer
+  laufend so viele Anfragen schickt, auch ohne gültiges CAPTCHA, lässt echte Anmeldungen für diese
+  Adresse oder von dieser Quelle mit „Zu viele Anfragen“ scheitern, **so lange der Angriff läuft**.
+  Ohne Proxy kann der Angreifer die Quelle frei wählen. Daraus entsteht keine 15-Minuten-Sperre,
+  kein Zugriff und kein Datenabfluss.
+- **Grund:** Supabase prüft das CAPTCHA erst zusammen mit dem Passwort. Calculum muss vorher
+  entscheiden, ob es den Versuch annimmt; ohne Grenze wären die Sperren durch Gleichzeitigkeit
+  umgehbar. Eine eigene CAPTCHA-Prüfung in der App wäre ein Umbau: Ein Turnstile-Token gilt nur
+  einmal, Supabase könnte es danach nicht mehr prüfen (AC-7).
+- **Genehmigt von:** Eric am 2026-12-17, nach dem Befund in `/qa` (BUG-2)
+- **Ausgleich:** CAPTCHA je Passwortprüfung; die 15-Minuten-Sperren entstehen nur aus echten
+  Fehlversuchen; die Blockade endet mit dem Angriff.
+- **Neu bewerten:** beim go-live auf der NAS (Drosselung am Reverse-Proxy prüfen), spätestens wenn
+  die App aus dem Internet erreichbar wird, und bei echten Kunden.
+
 ## Offene Fragen
 
 - Keine
@@ -265,11 +288,7 @@ Abweichungen und Ergänzungen zum Design:
 - `components/ui/button.tsx`: Hover- und Aktivfarbe der Hauptaktion nach Design-System.
 - Dunkle Farb-Tokens und Logo sind angelegt, werden aber erst mit dem Umschalter aus PROJ-2 aktiv.
 - HSTS ist noch nicht gesetzt; das entscheidet der Betrieb mit HTTPS (go-live).
-- **BUG-2 behoben:** Die IP-Sperre zählt nur fehlgeschlagene Versuche (`anmeldesperre.ts`, Test
-  „zählt offene Versuche nicht in die IP-Sperre“). Anfragen mit ungültigem CAPTCHA sperren damit
-  auch die Quelle nicht mehr.
-- **Bekanntes Restrisiko:** Die Warteschlange je E-Mail-Adresse nimmt höchstens 20 Anfragen an. Wer
-  viele gleichzeitige Anfragen für eine fremde Adresse schickt, lässt deren echte Anmeldungen kurz
-  mit „Zu viele Anfragen“ scheitern. Das ist eine bewusste Grenze: sie schützt den Server vor
-  wartenden Anfragen und sperrt kein Konto. Eine Anfrage ohne gültiges CAPTCHA kann sie trotzdem
-  belegen. Entschieden und festgehalten am 2026-12-17; bei Bedarf in `/refine` neu bewerten.
+- **BUG-2 und BUG-6:** Die 15-Minuten-Sperre je IP-Adresse entsteht nur aus Fehlversuchen; laufende
+  Versuche begrenzen die Quelle nur kurz (`anmeldesperre.ts`, Tests „… nie 15 Minuten (BUG-2)“ und
+  „… einer IP nur 20 (BUG-6)“). Die verbleibenden kurzen Blockaden sind als Ausnahme SEC-04
+  genehmigt.

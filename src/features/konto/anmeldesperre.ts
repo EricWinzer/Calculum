@@ -44,8 +44,8 @@ function aufraeumen(zaehler: Map<string, Versuch[]>, jetzt: number) {
   }
 }
 
-// Stellt den Versuch an, prüft dann die Sperre und zählt ihn als offen. So zählen in die Sperre der
-// Adresse nur abgeschlossene Fehlversuche, und gleichzeitige Anfragen kommen nicht an der Grenze vorbei.
+// Stellt den Versuch an, prüft dann die Sperre und zählt ihn als offen. So kommen gleichzeitige
+// Anfragen weder an der Grenze je Adresse noch an der je IP vorbei.
 // Jeder freie Versuch muss mit versuchAbschliessen beendet werden.
 export async function versuchBeginnen(
   email: string,
@@ -60,16 +60,22 @@ export async function versuchBeginnen(
   aufraeumen(nachEmail, jetzt)
   aufraeumen(nachIp, jetzt)
 
-  // Die IP-Sperre zählt nur abgeschlossene Fehlversuche: Laufende Anfragen fremder Adressen
-  // (etwa mit ungültigem CAPTCHA) dürfen die Quelle nicht für andere sperren (BUG-2).
-  const fehlgeschlageneVonIp = (nachIp.get(ip) ?? []).filter((v) => v.zustand === 'fehlgeschlagen')
+  // 15 Minuten gesperrt wird eine Quelle nur nach abgeschlossenen Fehlversuchen: Laufende Anfragen
+  // (etwa mit ungültigem CAPTCHA) dürfen sie nicht für andere sperren (BUG-2).
+  const vonIp = nachIp.get(ip) ?? []
   const enden = [
     gesperrtBis(nachEmail.get(adresse) ?? [], GRENZE_EMAIL, jetzt),
-    gesperrtBis(fehlgeschlageneVonIp, GRENZE_IP, jetzt),
+    gesperrtBis(vonIp.filter((v) => v.zustand === 'fehlgeschlagen'), GRENZE_IP, jetzt),
   ].filter((ende) => ende !== null)
   if (enden.length > 0) {
     freigeben()
     return { frei: false, gesperrtBis: Math.max(...enden) }
+  }
+  // Laufende Versuche belegen die Grenze mit, sonst kämen gleichzeitige Anfragen an ihr vorbei
+  // (BUG-6). Abgelehnt wird dann nur kurz, ohne Sperrzeit (design.md → Ausnahme SEC-04).
+  if (gesperrtBis(vonIp, GRENZE_IP, jetzt) !== null) {
+    freigeben()
+    return { frei: false, gesperrtBis: null }
   }
 
   const id = crypto.randomUUID()

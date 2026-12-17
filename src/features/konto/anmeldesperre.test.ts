@@ -51,7 +51,7 @@ describe('Anmeldesperre', () => {
     }
     expect((await eigener).frei).toBe(true)
   })
-  it('zählt offene Versuche nicht in die IP-Sperre (BUG-2)', async () => {
+  it('sperrt eine IP wegen offener Versuche nur kurz, nie 15 Minuten (BUG-2)', async () => {
     const ip = '10.3.3.3'
     const offen = await Promise.all(
       Array.from({ length: 20 }, (_, i) => versuchBeginnen(`offen${i}@example.com`, ip, 0)),
@@ -60,7 +60,26 @@ describe('Anmeldesperre', () => {
     for (const versuch of [...offen, eigener]) {
       if (versuch.frei) versuchAbschliessen(versuch.kennung, 'neutral')
     }
-    expect(eigener.frei).toBe(true)
+    expect(eigener).toEqual({ frei: false, gesperrtBis: null })
+    expect(await istFrei('frisch@example.com', ip)).toBe(true)
+  })
+  it('prüft von 30 gleichzeitigen Fehlversuchen einer IP nur 20 (BUG-6)', async () => {
+    const ip = '10.4.4.4'
+    let geprueft = 0
+    await Promise.all(
+      Array.from({ length: 30 }, async (_, i) => {
+        const versuch = await versuchBeginnen(`welle${i}@example.com`, ip, 0)
+        if (!versuch.frei) return
+        geprueft++
+        await Promise.resolve()
+        versuchAbschliessen(versuch.kennung, 'fehlgeschlagen')
+      }),
+    )
+    expect(geprueft).toBe(20)
+    expect(await versuchBeginnen('danach@example.com', ip, 1 * MIN)).toEqual({
+      frei: false,
+      gesperrtBis: 15 * MIN,
+    })
   })
   it('weist ab, wenn schon 20 Versuche für die Adresse warten', async () => {
     const { email, ip } = neu()
