@@ -64,7 +64,10 @@ Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe).
 - [x] AC-6 bis AC-10 — verified by the user (iPhone 17e), 2026-12-18.
 - [x] AC-11 (Zurück-Taste) — verified by the user (Mac und iPhone 17e), 2026-12-18: nach dem Abmelden ist nur die Anmeldeseite erreichbar, auch nach mehrmaligem Zurück.
 - [!] Offen, nicht klassifiziert: Auf dem iPhone erschienen beim Abmelden zwei Konsolenmeldungen („stream is closing or closed“, „Cannot close a writable stream that is closed or errored“). Keine Turnstile-Meldung, daher nicht als Drittanbieter-Hinweis übernommen. Zusätzlich „[HMR] connected“ (nur Entwicklungsmodus, Info).
-- [ ] AC-12, AC-13, AC-14, AC-15, AC-16, AC-17, EC-1, EC-3, EC-5 — noch offen (Aufzeichnung ausstehend)
+- [x] AC-12 bis AC-17 — verified by the user (iPhone 17e), 2026-12-18. AC-17 (Kopfleiste fixiert) wurde nach der Änderung `a26787b` bestätigt.
+- [x] EC-1, EC-3 — verified by the user (iPhone 17e), 2026-12-18.
+- [x] EC-5 — verified by the user (iPhone 17e), 2026-12-18: lange E-Mail-Adresse im Kontomenü wird abgeschnitten, Layout bleibt stehen. Die Anmeldung mit dieser Adresse funktioniert.
+- [ ] Konsolenmeldungen beim Abmelden („stream is closing or closed“, „Cannot close a writable stream …“) — offen, siehe oben
 
 ## Nicht geprüft in diesem Lauf
 
