@@ -33,11 +33,11 @@
 
 ## Ebene 4 — Formulare
 
-- [ ] T12 [P]  Anmelde- und Registrierformular, Turnstile-Feld, Abmeldeknopf  · files: src/features/konto/anmelde-formular.tsx, src/features/konto/registrier-formular.tsx, src/features/konto/turnstile-feld.tsx, src/features/konto/abmelden-knopf.tsx  · → AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-10, EC-1, EC-3, EC-4
-- [ ] T13 [P]  Firmendaten-Formular  · files: src/features/firmendaten/firmendaten-formular.tsx  · → AC-11, AC-12, AC-13, EC-6, EC-7
+- [x] T12 [P]  Anmelde- und Registrierformular, Turnstile-Feld, Abmeldeknopf  · files: src/features/konto/anmelde-formular.tsx, src/features/konto/registrier-formular.tsx, src/features/konto/turnstile-feld.tsx, src/features/konto/abmelden-knopf.tsx  · → AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-10, EC-1, EC-3, EC-4
+- [x] T13 [P]  Firmendaten-Formular  · files: src/features/firmendaten/firmendaten-formular.tsx  · → AC-11, AC-12, AC-13, EC-6, EC-7
 
 ## Ebene 5 — Seiten
 
-- [ ] T14 [P]  Öffentlicher Bereich: Layout mit Karte, Anmelde- und Registrierseite  · files: src/app/(oeffentlich)/layout.tsx, src/app/(oeffentlich)/anmelden/page.tsx, src/app/(oeffentlich)/registrieren/page.tsx  · → AC-1, AC-4, AC-9
-- [ ] T15 [P]  Geschützter Bereich: vorläufiger Rahmen und Firmendatenseite  · files: src/app/(geschuetzt)/layout.tsx, src/app/(geschuetzt)/firmendaten/page.tsx  · → AC-8, AC-10, AC-11, AC-13
+- [x] T14 [P]  Öffentlicher Bereich: Layout mit Karte, Anmelde- und Registrierseite  · files: src/app/(oeffentlich)/layout.tsx, src/app/(oeffentlich)/anmelden/page.tsx, src/app/(oeffentlich)/registrieren/page.tsx  · → AC-1, AC-4, AC-9
+- [x] T15 [P]  Geschützter Bereich: vorläufiger Rahmen und Firmendatenseite  · files: src/app/(geschuetzt)/layout.tsx, src/app/(geschuetzt)/firmendaten/page.tsx  · → AC-8, AC-10, AC-11, AC-13
 - [ ] U7 [user go-live]  Hostname der NAS in Turnstile ergänzen  · where: Cloudflare → Turnstile → Widget „Calculum“ → Hostnames = Adresse der App auf der NAS  · → AC-7

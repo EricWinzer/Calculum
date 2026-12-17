@@ -228,3 +228,20 @@ Die Rate Limits unter Supabase → Authentication → Rate Limits bleiben auf de
 ## Offene Fragen
 
 - Keine
+
+## Umsetzungsnotizen (`/build`, 2026-12-17)
+
+Abweichungen und Ergänzungen zum Design:
+
+- **Proxy und Server Actions:** Der Proxy leitet POST-Aufrufe von Server Actions (Kopfzeile
+  `next-action`) nicht um, weil der Browser eine Umleitung an dieser Stelle nicht verarbeiten kann.
+  Jede geschützte Action prüft die Anmeldung selbst und leitet auf `/anmelden` (EC-5, am laufenden
+  Server geprüft).
+- `supabase init` erzeugt mit der installierten CLI `supabase/config.jsonc` statt `config.toml`.
+  Dort steht nur die Passwort-Mindestlänge 10; das Cloud-Projekt liest die Datei nicht.
+- Zusätzliche Module: `konto/zugangs-formular.tsx` (gemeinsames Formular für beide Seiten),
+  `components/formular/feld-fehler.tsx`, `firmendaten/loading.tsx`, `firmendaten.actions.test.ts`.
+- Zusätzlicher Ergebniscode `zu_viele_anfragen` für Supabases Grenze (HTTP 429).
+- `components/ui/button.tsx`: Hover- und Aktivfarbe der Hauptaktion nach Design-System.
+- Dunkle Farb-Tokens und Logo sind angelegt, werden aber erst mit dem Umschalter aus PROJ-2 aktiv.
+- HSTS ist noch nicht gesetzt; das entscheidet der Betrieb mit HTTPS (go-live).
