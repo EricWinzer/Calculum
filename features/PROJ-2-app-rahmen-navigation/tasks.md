@@ -26,7 +26,7 @@
 
 ## Ebene 4 — Rahmen
 
-- [ ] T12  Seitenleiste und neues geschütztes Layout mit Sprunglink; vorläufigen Rahmen ersetzen, `abmelden-knopf.tsx` löschen  · files: src/features/rahmen/seitenleiste.tsx, src/app/(geschuetzt)/layout.tsx, src/features/konto/abmelden-knopf.tsx (löschen)  · → AC-1, AC-2, AC-6, AC-14, AC-15, AC-16, EC-1
+- [x] T12  Seitenleiste und neues geschütztes Layout mit Sprunglink; vorläufigen Rahmen ersetzen, `abmelden-knopf.tsx` löschen  · files: src/features/rahmen/seitenleiste.tsx, src/app/(geschuetzt)/layout.tsx, src/features/konto/abmelden-knopf.tsx (löschen)  · → AC-1, AC-2, AC-6, AC-14, AC-15, AC-16, EC-1
 
 ## Parallelisierung
 
