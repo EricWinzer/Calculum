@@ -45,6 +45,7 @@
 - [ ] **AC-14** — Angenommen der Bildschirm ist schmaler als 768 px, wenn eine geschützte Seite geöffnet wird, dann ist die Seitenleiste ausgeblendet und eine schmale Leiste oben zeigt das Logo und den Knopf „Navigation öffnen“.
 - [ ] **AC-15** — Angenommen die Navigation ist mobil geöffnet, wenn der Nutzer einen Eintrag wählt, die Escape-Taste drückt oder daneben tippt, dann schließt sie sich.
 - [ ] **AC-16** — Angenommen der Nutzer bedient die App mit der Tastatur, wenn er auf einer geschützten Seite erstmals die Tab-Taste drückt, dann erhält „Zum Inhalt springen“ den Fokus, und alle Einträge der Navigation und des Kontomenüs sind mit sichtbarem Fokus erreichbar.
+- [ ] **AC-17** — Angenommen der Bildschirm ist schmaler als 768 px, wenn der Nutzer auf einer geschützten Seite nach unten scrollt, dann bleibt die Leiste mit Logo und „Navigation öffnen“ oben sichtbar.
 
 ## Randfälle
 - **EC-1** — Angenommen die Sitzung ist abgelaufen oder in einem anderen Tab beendet, wenn der Nutzer die Seite wechselt, dann erscheint die Anmeldeseite.
@@ -73,3 +74,4 @@
 | Darstellung gilt je Browser, nicht je Konto | Reicht für Version 1 und speichert nichts auf dem Server | 2026-12-17 |
 | Seitenleiste am Desktop nicht einklappbar | Drei Einträge; das Einklappen bringt wenig | 2026-12-17 |
 | Kein Schutz gegen Missbrauch nötig | PROJ-2 prüft keine Zugangsdaten | 2026-12-17 |
+| Mobile Kopfleiste bleibt beim Scrollen oben (AC-17) | Auf dem iPhone 17e scrollte sie mit dem Inhalt weg; die Navigation ist unter 768 px nur über diese Leiste erreichbar. Ab 768 px steht die Seitenleiste ohnehin fest | 2026-12-18 |
