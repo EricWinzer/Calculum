@@ -3,6 +3,9 @@ import type { NextConfig } from 'next'
 const nextConfig: NextConfig = {
   // Ohne diese Zeile stehen Argumente von Server Actions (Passwörter, IBAN) im Dev-Log (SEC-05).
   logging: { serverFunctions: false },
+  // Next.js legt AGENTS.md nicht mehr an; Claude liest CLAUDE.md (siehe Handoff).
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [
       {
