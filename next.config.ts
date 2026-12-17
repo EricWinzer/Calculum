@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  // Ohne diese Zeile stehen Argumente von Server Actions (Passwörter, IBAN) im Dev-Log (SEC-05).
+  logging: { serverFunctions: false },
   async headers() {
     return [
       {
