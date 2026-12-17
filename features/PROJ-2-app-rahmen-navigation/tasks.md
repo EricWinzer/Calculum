@@ -13,11 +13,11 @@
 
 ## Ebene 2 — Bausteine und Seiten
 
-- [ ] T5 [P]  Darstellungs-Anbieter und `useDarstellung()`, mit Test (Wechsel, Speicher gesperrt, Geräteeinstellung ändert sich)  · files: src/lib/darstellung/darstellung.tsx, src/lib/darstellung/darstellung.test.tsx  · → AC-12, AC-13, EC-6
-- [ ] T6 [P]  Mobile Leiste mit Logo und Knopf „Navigation öffnen“  · files: src/features/rahmen/mobile-leiste.tsx  · → AC-14, AC-15
-- [ ] T7 [P]  Platzhalterseiten Rechnungen und Kunden: Anmeldung prüfen, Hinweisleiste, Seitenkopf, leerer Zustand, Tab-Titel  · files: src/app/(geschuetzt)/rechnungen/page.tsx, src/app/(geschuetzt)/kunden/page.tsx  · → AC-2, AC-3, AC-6, AC-7, AC-8, EC-3
-- [ ] T8 [P]  Firmendaten-Seite auf gemeinsamen Seitenkopf umstellen, Formular begrenzt seine Breite selbst  · files: src/app/(geschuetzt)/firmendaten/page.tsx, src/features/firmendaten/firmendaten-formular.tsx  · → AC-9
-- [ ] T9 [P]  Fehleranzeige im Rahmen mit „Erneut versuchen“, „Seite nicht gefunden“ ohne Rahmen (404), Startseite leitet auf `/rechnungen`  · files: src/app/(geschuetzt)/error.tsx, src/app/not-found.tsx, src/app/page.tsx  · → AC-4, AC-5, EC-4
+- [x] T5 [P]  Darstellungs-Anbieter und `useDarstellung()`, mit Test (Wechsel, Speicher gesperrt, Geräteeinstellung ändert sich)  · files: src/lib/darstellung/darstellung.tsx, src/lib/darstellung/darstellung.test.tsx  · → AC-12, AC-13, EC-6
+- [x] T6 [P]  Mobile Leiste mit Logo und Knopf „Navigation öffnen“  · files: src/features/rahmen/mobile-leiste.tsx  · → AC-14, AC-15
+- [x] T7 [P]  Platzhalterseiten Rechnungen und Kunden: Anmeldung prüfen, Hinweisleiste, Seitenkopf, leerer Zustand, Tab-Titel  · files: src/app/(geschuetzt)/rechnungen/page.tsx, src/app/(geschuetzt)/kunden/page.tsx  · → AC-2, AC-3, AC-6, AC-7, AC-8, EC-3
+- [x] T8 [P]  Firmendaten-Seite auf gemeinsamen Seitenkopf umstellen, Formular begrenzt seine Breite selbst  · files: src/app/(geschuetzt)/firmendaten/page.tsx, src/features/firmendaten/firmendaten-formular.tsx  · → AC-9
+- [x] T9 [P]  Fehleranzeige im Rahmen mit „Erneut versuchen“, „Seite nicht gefunden“ ohne Rahmen (404), Startseite leitet auf `/rechnungen`  · files: src/app/(geschuetzt)/error.tsx, src/app/not-found.tsx, src/app/page.tsx  · → AC-4, AC-5, EC-4
 
 ## Ebene 3 — Verdrahtung
 

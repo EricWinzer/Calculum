@@ -89,7 +89,7 @@ export function FirmendatenFormular({ anfang }: { anfang: FirmendatenEingabe }) 
   )
 
   return (
-    <form method="post" onSubmit={absenden} noValidate className="flex flex-col gap-8">
+    <form method="post" onSubmit={absenden} noValidate className="flex max-w-2xl flex-col gap-8">
       <FieldSet>
         <FieldLegend>Firma und Anschrift</FieldLegend>
         <FieldGroup>
