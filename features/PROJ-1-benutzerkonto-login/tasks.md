@@ -21,9 +21,9 @@
 
 ## Ebene 2 — Regeln
 
-- [ ] T6 [P]  Eingabeschema und Meldungstexte für das Konto, mit Test  · files: src/features/konto/konto.schema.ts, src/features/konto/konto.rules.ts, src/features/konto/konto.schema.test.ts  · → AC-2, AC-3, AC-5, EC-2
-- [ ] T7 [P]  Anmeldesperre: Regel und Zähler im Arbeitsspeicher, mit Tests  · files: src/features/konto/anmeldesperre.rules.ts, src/features/konto/anmeldesperre.ts, src/features/konto/anmeldesperre.rules.test.ts, src/features/konto/anmeldesperre.test.ts  · → AC-6, EC-2
-- [ ] T8 [P]  Firmendaten: Schema und fehlende Pflichtangaben, mit Tests  · files: src/features/firmendaten/firmendaten.schema.ts, src/features/firmendaten/firmendaten.rules.ts, src/features/firmendaten/firmendaten.schema.test.ts, src/features/firmendaten/firmendaten.rules.test.ts  · → AC-11, AC-12, AC-13, EC-7
+- [x] T6 [P]  Eingabeschema und Meldungstexte für das Konto, mit Test  · files: src/features/konto/konto.schema.ts, src/features/konto/konto.rules.ts, src/features/konto/konto.schema.test.ts  · → AC-2, AC-3, AC-5, EC-2
+- [x] T7 [P]  Anmeldesperre: Regel und Zähler im Arbeitsspeicher, mit Tests  · files: src/features/konto/anmeldesperre.rules.ts, src/features/konto/anmeldesperre.ts, src/features/konto/anmeldesperre.rules.test.ts, src/features/konto/anmeldesperre.test.ts  · → AC-6, EC-2
+- [x] T8 [P]  Firmendaten: Schema und fehlende Pflichtangaben, mit Tests  · files: src/features/firmendaten/firmendaten.schema.ts, src/features/firmendaten/firmendaten.rules.ts, src/features/firmendaten/firmendaten.schema.test.ts, src/features/firmendaten/firmendaten.rules.test.ts  · → AC-11, AC-12, AC-13, EC-7
 
 ## Ebene 3 — Server
 
