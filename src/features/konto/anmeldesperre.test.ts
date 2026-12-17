@@ -51,6 +51,17 @@ describe('Anmeldesperre', () => {
     }
     expect((await eigener).frei).toBe(true)
   })
+  it('zählt offene Versuche nicht in die IP-Sperre (BUG-2)', async () => {
+    const ip = '10.3.3.3'
+    const offen = await Promise.all(
+      Array.from({ length: 20 }, (_, i) => versuchBeginnen(`offen${i}@example.com`, ip, 0)),
+    )
+    const eigener = await versuchBeginnen('frisch@example.com', ip, 0)
+    for (const versuch of [...offen, eigener]) {
+      if (versuch.frei) versuchAbschliessen(versuch.kennung, 'neutral')
+    }
+    expect(eigener.frei).toBe(true)
+  })
   it('weist ab, wenn schon 20 Versuche für die Adresse warten', async () => {
     const { email, ip } = neu()
     const alle = Array.from({ length: 21 }, () => versuchBeginnen(email, ip, 0))

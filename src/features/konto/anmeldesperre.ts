@@ -60,9 +60,12 @@ export async function versuchBeginnen(
   aufraeumen(nachEmail, jetzt)
   aufraeumen(nachIp, jetzt)
 
+  // Die IP-Sperre zählt nur abgeschlossene Fehlversuche: Laufende Anfragen fremder Adressen
+  // (etwa mit ungültigem CAPTCHA) dürfen die Quelle nicht für andere sperren (BUG-2).
+  const fehlgeschlageneVonIp = (nachIp.get(ip) ?? []).filter((v) => v.zustand === 'fehlgeschlagen')
   const enden = [
     gesperrtBis(nachEmail.get(adresse) ?? [], GRENZE_EMAIL, jetzt),
-    gesperrtBis(nachIp.get(ip) ?? [], GRENZE_IP, jetzt),
+    gesperrtBis(fehlgeschlageneVonIp, GRENZE_IP, jetzt),
   ].filter((ende) => ende !== null)
   if (enden.length > 0) {
     freigeben()

@@ -144,9 +144,11 @@ Server.
   vorige abgeschlossen ist. Höchstens 20 sind gleichzeitig angestellt; weitere erhalten
   `zu_viele_anfragen`.
 - Je Versuch: Kennung, Zeitpunkt, Zustand (offen oder fehlgeschlagen)
-- **Sperrregel:** Gesperrt ist eine Adresse, wenn unter ihren letzten 5 offenen oder fehlgeschlagenen
-  Versuchen der älteste höchstens 15 Minuten vor dem jüngsten liegt; gesperrt bis zum jüngsten plus
-  15 Minuten. Für die IP-Adresse gilt dieselbe Regel mit 20 Versuchen. Beide Sperren zeigen dieselbe
+- **Sperrregel:** Gesperrt ist eine Adresse, wenn unter ihren letzten 5 Versuchen der älteste
+  höchstens 15 Minuten vor dem jüngsten liegt; gesperrt bis zum jüngsten plus 15 Minuten. Für die
+  E-Mail-Adresse zählen offene und fehlgeschlagene Versuche (offen gibt es dort beim Prüfen nie, weil
+  die Warteschlange je Adresse nacheinander arbeitet). Für die IP-Adresse gilt dieselbe Regel mit
+  20 Versuchen, zählt aber **nur fehlgeschlagene** Versuche (BUG-2). Beide Sperren zeigen dieselbe
   Meldung.
 - Ein erfolgreicher Versuch entfernt sich selbst und die Fehlversuche seiner E-Mail-Adresse. Neutrale
   Versuche (CAPTCHA ungültig, Dienst nicht erreichbar) entfernen sich selbst. Fehlgeschlagene werden
@@ -263,3 +265,11 @@ Abweichungen und Ergänzungen zum Design:
 - `components/ui/button.tsx`: Hover- und Aktivfarbe der Hauptaktion nach Design-System.
 - Dunkle Farb-Tokens und Logo sind angelegt, werden aber erst mit dem Umschalter aus PROJ-2 aktiv.
 - HSTS ist noch nicht gesetzt; das entscheidet der Betrieb mit HTTPS (go-live).
+- **BUG-2 behoben:** Die IP-Sperre zählt nur fehlgeschlagene Versuche (`anmeldesperre.ts`, Test
+  „zählt offene Versuche nicht in die IP-Sperre“). Anfragen mit ungültigem CAPTCHA sperren damit
+  auch die Quelle nicht mehr.
+- **Bekanntes Restrisiko:** Die Warteschlange je E-Mail-Adresse nimmt höchstens 20 Anfragen an. Wer
+  viele gleichzeitige Anfragen für eine fremde Adresse schickt, lässt deren echte Anmeldungen kurz
+  mit „Zu viele Anfragen“ scheitern. Das ist eine bewusste Grenze: sie schützt den Server vor
+  wartenden Anfragen und sperrt kein Konto. Eine Anfrage ohne gültiges CAPTCHA kann sie trotzdem
+  belegen. Entschieden und festgehalten am 2026-12-17; bei Bedarf in `/refine` neu bewerten.
