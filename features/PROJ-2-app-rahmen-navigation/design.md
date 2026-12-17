@@ -175,6 +175,11 @@ Keine.
 | Hinweisleiste im Feature `rahmen`, nicht unter `components/` | Sie liest Firmendaten; gemeinsamer Code darf das nicht | im Feature `firmendaten` | Rahmen hängt von Firmendaten ab | 2026-12-17 |
 | Startseite leitet auf `/rechnungen`; Anmelde-Action bleibt bei `/` | Ein Ziel für Anmelden, Startseite und Proxy; keine Änderung an PROJ-1 nötig | Anmelde-Action direkt auf `/rechnungen` | Eine zusätzliche Weiterleitung nach dem Anmelden | 2026-12-17 |
 
+## Nachtrag 2026-12-18: Kopfleiste bleibt oben (AC-17)
+
+- `src/features/rahmen/mobile-leiste.tsx` wird unter 768 px fixiert (`sticky top-0`, über dem Inhalt gestapelt). Die Leiste bleibt im Rahmen des geschützten Bereichs; ab 768 px bleibt die Leiste ausgeblendet, die Seitenleiste ist dort ohnehin fest.
+- Keine neuen Module, keine Datenänderung, keine neue Abhängigkeit. Der Nachweis ist die Sichtprüfung auf dem iPhone bei `/qa`, weil eine CSS-Eigenschaft in der Testumgebung nicht sinnvoll prüfbar ist.
+
 ## Offene Fragen
 
 - Keine
