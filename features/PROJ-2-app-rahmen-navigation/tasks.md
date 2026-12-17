@@ -6,10 +6,10 @@
 
 ## Ebene 1 — Fundament
 
-- [ ] T1 [P]  Darstellung: Regeln (`system`/`hell`/`dunkel`, `aufloesen`) und Head-Skript, mit Tests  · files: src/lib/darstellung/darstellung.rules.ts, src/lib/darstellung/darstellung.rules.test.ts, src/lib/darstellung/darstellung-skript.tsx, src/lib/darstellung/darstellung-skript.test.ts  · → AC-12, AC-13, EC-6
-- [ ] T2 [P]  Navigations-Regeln: drei Bereiche in fester Reihenfolge, `aktiverBereich(pfad)`, mit Test  · files: src/features/rahmen/navigation.rules.ts, src/features/rahmen/navigation.rules.test.ts  · → AC-1, AC-2
-- [ ] T3 [P]  Gemeinsame Bausteine: Seitenkopf, leerer Zustand, Logo in Größe „klein“, deutsche Texte der Seitenleiste  · files: src/components/rahmen/seitenkopf.tsx, src/components/rahmen/leerer-zustand.tsx, src/components/marke/logo.tsx, src/components/ui/sidebar.tsx  · → AC-3, AC-14, AC-15
-- [ ] T4 [P]  Hinweisleiste: Server-Komponente im eigenen Ladebereich, bei Ladefehler keine Anzeige, mit Test  · files: src/features/rahmen/firmendaten-hinweis.tsx, src/features/rahmen/firmendaten-hinweis.test.tsx  · → AC-7, AC-8, EC-2
+- [x] T1 [P]  Darstellung: Regeln (`system`/`hell`/`dunkel`, `aufloesen`) und Head-Skript, mit Tests  · files: src/lib/darstellung/darstellung.rules.ts, src/lib/darstellung/darstellung.rules.test.ts, src/lib/darstellung/darstellung-skript.tsx, src/lib/darstellung/darstellung-skript.test.ts  · → AC-12, AC-13, EC-6
+- [x] T2 [P]  Navigations-Regeln: drei Bereiche in fester Reihenfolge, `aktiverBereich(pfad)`, mit Test  · files: src/features/rahmen/navigation.rules.ts, src/features/rahmen/navigation.rules.test.ts  · → AC-1, AC-2
+- [x] T3 [P]  Gemeinsame Bausteine: Seitenkopf, leerer Zustand, Logo in Größe „klein“, deutsche Texte der Seitenleiste  · files: src/components/rahmen/seitenkopf.tsx, src/components/rahmen/leerer-zustand.tsx, src/components/marke/logo.tsx, src/components/ui/sidebar.tsx  · → AC-3, AC-14, AC-15
+- [x] T4 [P]  Hinweisleiste: Server-Komponente im eigenen Ladebereich, bei Ladefehler keine Anzeige, mit Test  · files: src/features/rahmen/firmendaten-hinweis.tsx, src/features/rahmen/firmendaten-hinweis.test.tsx  · → AC-7, AC-8, EC-2
 
 ## Ebene 2 — Bausteine und Seiten
 
