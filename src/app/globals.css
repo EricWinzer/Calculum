@@ -10,6 +10,13 @@
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: var(--font-sans);
+    --font-mono: var(--font-mono);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-active: var(--primary-active);
+    --color-primary-subtle: var(--primary-subtle);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -51,30 +58,36 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
+    --background: hsl(60 9.1% 97.8%);
+    --foreground: hsl(220 9.7% 12.2%);
+    --card: hsl(0 0% 100%);
+    --card-foreground: hsl(220 9.7% 12.2%);
+    --popover: hsl(0 0% 100%);
+    --popover-foreground: hsl(220 9.7% 12.2%);
+    --primary: hsl(206 22.9% 40.2%);
+    --primary-foreground: hsl(60 9.1% 97.8%);
+    --primary-hover: hsl(206 23% 34.1%);
+    --primary-active: hsl(205 23.1% 28%);
+    --primary-subtle: hsl(206 25.9% 94.7%);
+    --secondary: hsl(354 35.7% 94.5%);
+    --secondary-foreground: hsl(355 69.4% 28.2%);
+    --muted: hsl(210 16.7% 95.3%);
+    --muted-foreground: hsl(214 10.3% 39.8%);
+    --accent: hsl(210 16.7% 95.3%);
+    --accent-foreground: hsl(220 9.7% 12.2%);
+    --destructive: hsl(4 76.5% 40%);
+    --destructive-foreground: hsl(60 9.1% 97.8%);
+    --success: hsl(155 90.3% 24.3%);
+    --warning: hsl(22 91.5% 37.1%);
+    --border: hsl(213 29.7% 92.7%);
+    --input: hsl(213 29.7% 92.7%);
+    --ring: hsl(206 22.9% 40.2%);
+    --radius: 0.375rem;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
     --sidebar-primary: oklch(0.205 0 0);
@@ -86,24 +99,30 @@
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
+    --background: hsl(216 11.6% 8.4%);
+    --foreground: hsl(60 5% 92.2%);
+    --card: hsl(213 12.7% 13.9%);
+    --card-foreground: hsl(60 5% 92.2%);
+    --popover: hsl(213 12.7% 13.9%);
+    --popover-foreground: hsl(60 5% 92.2%);
+    --primary: hsl(206 23.9% 69.6%);
+    --primary-foreground: hsl(216 11.6% 8.4%);
+    --primary-hover: hsl(206 25% 76.5%);
+    --primary-active: hsl(206 26.4% 82.9%);
+    --primary-subtle: hsl(210 20% 13.7%);
+    --secondary: hsl(352 23.5% 13.3%);
+    --secondary-foreground: hsl(355 55.3% 66.7%);
+    --muted: hsl(213 10.6% 16.7%);
+    --muted-foreground: hsl(213 12.2% 67.8%);
+    --accent: hsl(213 10.6% 16.7%);
+    --accent-foreground: hsl(60 5% 92.2%);
+    --destructive: hsl(4 92.5% 68.8%);
+    --destructive-foreground: hsl(216 11.6% 8.4%);
+    --success: hsl(150 57.3% 54.1%);
+    --warning: hsl(39 98.2% 56.3%);
+    --border: hsl(213 10.6% 16.7%);
+    --input: hsl(213 10.6% 16.7%);
+    --ring: hsl(206 23.9% 69.6%);
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -129,4 +148,12 @@
   html {
     @apply font-sans;
     }
+}
+
+/* Fokusring laut Design-System: 2 px in --ring mit 2 px Abstand. Bewusst außerhalb der
+   Layer, damit er die Ring-Klassen der Komponenten ersetzt. */
+:is(a, button, input, textarea, [data-slot="select-trigger"]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
 }

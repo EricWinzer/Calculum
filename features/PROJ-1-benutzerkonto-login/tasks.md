@@ -13,11 +13,11 @@
 - [x] U4 [user]  Supabase: CAPTCHA aktivieren  · where: Supabase → Authentication → Attack Protection → Enable CAPTCHA protection, Anbieter Turnstile, Secret Key aus U3  · → AC-1, AC-4, AC-7
 - [x] U5 [user]  Turnstile-Site-Key eintragen  · where: `.env.local` → `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = Site Key aus U3  · → AC-1, AC-4
 - [x] U6 [user]  Supabase CLI verknüpfen  · where: Terminal: `supabase login`, `supabase link --project-ref <ref>`  · → AC-1, AC-14
-- [ ] T1  `supabase init` (`.temp/` von Git ausgeschlossen), Migration `firmendaten` mit Row Level Security, zwei Richtlinien und Trigger `konto_angelegt`; in das eine Projekt einspielen (ADR-001)  · files: supabase/config.toml, supabase/.gitignore, supabase/migrations/<zeit>_firmendaten.sql  · → AC-1, AC-14
-- [ ] T2 [P]  Formatprüfungen IBAN und USt-IdNr., Länderliste, mit Tests  · files: src/lib/formate/iban.rules.ts, src/lib/formate/ust-idnr.rules.ts, src/lib/formate/laender.rules.ts, src/lib/formate/iban.rules.test.ts, src/lib/formate/ust-idnr.rules.test.ts  · → AC-12, EC-7
-- [ ] T3 [P]  Farb-Tokens, Schriften Inter und JetBrains Mono, Sprache `de`, Toaster, Logo, Fehlerseite  · files: src/app/layout.tsx, src/app/globals.css, src/app/error.tsx, src/components/marke/logo.tsx  · → AC-1, AC-4, EC-3
-- [ ] T4 [P]  Sitzung auffrischen, Zeitlimit 10 Sekunden, `angemeldetenNutzerHolen()`  · files: src/lib/supabase/server.ts, src/lib/supabase/sitzung.ts, src/lib/auth/zugang.ts  · → AC-8, AC-10, EC-3, EC-5
-- [ ] T5  Paket `@marsidev/react-turnstile`, Variablenname in der Beispieldatei, Sicherheits-Header  · files: package.json, package-lock.json, .env.local.example, next.config.ts  · → AC-4, AC-7
+- [x] T1  `supabase init` (`.temp/` von Git ausgeschlossen), Migration `firmendaten` mit Row Level Security, zwei Richtlinien und Trigger `konto_angelegt`; in das eine Projekt einspielen (ADR-001)  · files: supabase/config.toml, supabase/.gitignore, supabase/migrations/<zeit>_firmendaten.sql  · → AC-1, AC-14
+- [x] T2 [P]  Formatprüfungen IBAN und USt-IdNr., Länderliste, mit Tests  · files: src/lib/formate/iban.rules.ts, src/lib/formate/ust-idnr.rules.ts, src/lib/formate/laender.rules.ts, src/lib/formate/iban.rules.test.ts, src/lib/formate/ust-idnr.rules.test.ts  · → AC-12, EC-7
+- [x] T3 [P]  Farb-Tokens, Schriften Inter und JetBrains Mono, Sprache `de`, Toaster, Logo, Fehlerseite  · files: src/app/layout.tsx, src/app/globals.css, src/app/error.tsx, src/components/marke/logo.tsx  · → AC-1, AC-4, EC-3
+- [x] T4 [P]  Sitzung auffrischen, Zeitlimit 10 Sekunden, `angemeldetenNutzerHolen()`  · files: src/lib/supabase/server.ts, src/lib/supabase/sitzung.ts, src/lib/auth/zugang.ts  · → AC-8, AC-10, EC-3, EC-5
+- [x] T5  Paket `@marsidev/react-turnstile`, Variablenname in der Beispieldatei, Sicherheits-Header  · files: package.json, package-lock.json, .env.local.example, next.config.ts  · → AC-4, AC-7
 
 ## Ebene 2 — Regeln
 
