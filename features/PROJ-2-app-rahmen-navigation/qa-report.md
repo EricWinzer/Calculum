@@ -70,7 +70,7 @@ Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe).
 - [!] Darstellung, kein Aufblitzen (AC-12, AC-13) — kein Browser
 - [!] Layout bei 375, 768 und 1440 px (AC-14, EC-5) — kein Viewport
 - [!] Schublade: Escape, Tippen daneben (AC-15); Tab-Reihenfolge und Fokus (AC-16) — Interaktion nur im Client
-- [!] Browserkonsole: Die Meldung „Blocked a frame with origin https://challenges.cloudflare.com …“ (Turnstile, Drittanbieter) erscheint auf `localhost:3000` und `192.168.1.69:3000`. Der Nutzer hat sie als Drittanbieter-Hinweis übernommen (Variante 1, kein Fehler in Calculum). Offen: die Einträge „[Error] %c%o“ aus dem ersten Auszug sind nicht identifiziert.
+- [x] Browserkonsole — verified by the user (iPhone 17e), 2026-12-18: Einträge von Turnstile (Cloudflare, Skript `flexible:1`) auf `localhost:3000` und `192.168.1.69:3000`: Frame-Blockade („Blocked a frame with origin https://challenges.cloudflare.com …“), `NaN`, `%c%o`, `%c%d`. Der Nutzer hat sie als Drittanbieter-Hinweis übernommen. Turnstile-Feld sichtbar, Anmeldung klappt. Die Einträge `%c%o` und `%c%d` wurden nicht im Wortlaut gesehen; die Zuordnung zu Turnstile beruht auf dem gleichen Stack.
 - [!] Cross-Browser — kein Browser
 - [!] Übrige Sicherheitspunkte der Stufe `standard` und höher — Stufe `prototype`
 
