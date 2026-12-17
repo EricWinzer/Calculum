@@ -25,8 +25,13 @@
 
 | ID | Feature | Description | Status | Spec | Created |
 |----|---------|-------------|--------|------|---------|
+| PROJ-1 | Benutzerkonto & Login | Nutzer registrieren sich mit E-Mail und Passwort, melden sich an und pflegen ihre Firmendaten; nur Angemeldete sehen den geschützten Bereich. | Roadmap | — | 2026-12-17 |
+| PROJ-2 | App-Rahmen & Navigation | Gemeinsamer Rahmen mit Logo, Navigation (Rechnungen, Kunden, Firmendaten), Hell/Dunkel und einheitlichem Seitenaufbau. | Roadmap | — | 2026-12-17 |
+| PROJ-3 | Kunden & USt-IdNr.-Prüfung | Nutzer legen ihre Kunden an, pflegen sie und prüfen deren USt-IdNr. über den EU-Dienst VIES. | Roadmap | — | 2026-12-17 |
+| PROJ-4 | Rechnung schreiben | Nutzer schreiben Rechnungen mit Positionen; die App rechnet Summen und Umsatzsteuer, vergibt die Rechnungsnummer, listet die Rechnungen und zeigt sie als Druckansicht. | Roadmap | — | 2026-12-17 |
+| PROJ-5 | E-Rechnung-Download | Eine Rechnung wird über die ZUGFeRD-API als E-Rechnung (XML nach EN 16931) erzeugt und lokal als Datei gespeichert. | Roadmap | — | 2026-12-17 |
 
-**Build order:** _P0 (MVP): PROJ-1 → PROJ-2 · P1: PROJ-3 (needs PROJ-2) · P2: PROJ-4 (needs PROJ-2) — written by `/init`, kept current by `/refine`_
+**Build order:** P0 (MVP): PROJ-1 → PROJ-2 → PROJ-3 → PROJ-4 · P1: PROJ-5 (braucht PROJ-4 und „Rechnung erzeugen“ in der ZUGFeRD-API)
 
 <!-- Add features above this line -->
 
@@ -36,4 +41,4 @@
 
 - _v1.0.0 · 2026-01-31 · https://app.example.com · PROJ-1, PROJ-2_
 
-## Next Available ID: PROJ-1
+## Next Available ID: PROJ-6

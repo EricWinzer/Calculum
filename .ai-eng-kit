@@ -10,7 +10,7 @@
   "platform": "web",
   "stack": {
     "framework": "nextjs",
-    "backend": null,
+    "backend": "supabase",
     "test": "vitest",
     "e2e": "playwright",
     "ui": "shadcn",
@@ -43,7 +43,7 @@
   },
   "layers": [],
   "law": null,
-  "quality": null,
+  "quality": "prototype",
   "featurePrefix": "PROJ",
   "managed": {
     ".claude/skills": [

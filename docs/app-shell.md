@@ -1,64 +1,76 @@
-# App Shell & Navigation
+# App-Rahmen & Navigation
 
-> The app-wide map of **the frame every feature is shown inside** — navigation, layout regions, and the patterns each page repeats.
+> Die app-weite Übersicht über **den Rahmen, in dem jedes Feature angezeigt wird** – Navigation,
+> Layout-Bereiche und das Muster, das jede Seite wiederholt.
 >
-> - Created by `/init` (the first holistic pass: top-level areas + layout).
-> - Refined by `/architecture` as each feature is designed.
-> - **Altitude:** structure, not styling. Which areas exist, where they live, who sees them, what every page shares. Colors, fonts, and component styling belong in `docs/design-system.md`; a single page's internals belong in that feature's `design.md`.
->
-> Without this map the shell grows by accretion — every feature adds a nav item and a header variant in its own `design.md`, and nobody owns the whole. Rebuilding it later is then expensive, because no acceptance criterion says what it is supposed to do.
+> - Erstellt von `/init`, freigegeben am 2026-12-17.
+> - Verfeinert von `/architecture`, wenn ein Feature entworfen wird.
+> - **Flughöhe:** Struktur, nicht Gestaltung. Farben, Schriften und Komponenten-Stil stehen in
+>   `docs/design-system.md`; das Innere einer einzelnen Seite im `design.md` des jeweiligen Features.
 
-## Owning feature
+## Zuständiges Feature
 
-_The feature whose `spec.md` carries the shell's acceptance criteria (e.g. `PROJ-1 App Shell & Navigation`), or "none — shell is trivial" for a single-screen app. Changes to the shell are refined there, not invented per feature._
+Owner: **PROJ-2 App-Rahmen & Navigation.** Änderungen am Rahmen laufen über `/refine PROJ-2`, nie
+direkt im `design.md` eines anderen Features.
 
-Owner: _PROJ-X — always a feature: the App Shell feature if one exists, otherwise the feature that builds the screen the frame sits on. Changes to the frame go through `/refine` on this feature._
+## Bereiche (Navigation)
 
-## Top-Level Areas
+| Bereich | Pfad | Was der Nutzer dort tut | Sichtbar für | Feature |
+|---------|------|-------------------------|--------------|---------|
+| **Rechnungen** (Startseite nach der Anmeldung) | `/rechnungen` | Rechnungen schreiben, ausstellen, drucken und auflisten | angemeldet | PROJ-4 (bis dahin Platzhalter aus PROJ-2) |
+| **Kunden** | `/kunden` | Kunden anlegen und pflegen, USt-IdNr. prüfen | angemeldet | PROJ-3 (bis dahin Platzhalter aus PROJ-2) |
+| **Firmendaten** | `/firmendaten` | eigene Angaben als Rechnungssteller pflegen | angemeldet | PROJ-1 |
 
-_The places a user can navigate to. One row per nav entry — not one row per page._
+**Weitere Seiten (nicht in der Navigation):**
 
-| Area | What the user does there | Visible to | Owning feature |
-|------|--------------------------|------------|----------------|
-| _Dashboard_ | _Overview after login_ | _signed-in users_ | _PROJ-2_ |
-| _..._ | _..._ | _..._ | _..._ |
+| Seite | Pfad | Erreichbar über | Feature |
+|-------|------|-----------------|---------|
+| Anmelden | `/anmelden` | Startseite und jede geschützte Adresse ohne Anmeldung | PROJ-1 |
+| Registrieren | `/registrieren` | Link auf der Anmeldeseite | PROJ-1 |
+| Druckansicht | `/rechnungen/<id>/druck` | „Drucken“ an einer Rechnung, ohne Rahmen | PROJ-4 |
+| Startseite | `/` | leitet angemeldet auf `/rechnungen` weiter, sonst auf `/anmelden` | PROJ-2 |
+| Seite nicht gefunden | jede unbekannte Adresse | ohne Rahmen, mit Logo und „Zur Startseite“ | PROJ-2 |
 
-## Layout Regions
+Weitere Seiten des Anmeldeablaufs (z. B. „Passwort vergessen“) legt PROJ-1 fest.
 
-_The fixed frame. Name each region and what belongs in it._
+## Layout-Bereiche
 
-- **Sidebar:** _the top-level areas, logo at the top, account menu at the bottom_
-- **Header:** _page title, primary action for that page_
-- **Content:** _the feature's own UI_
-- **Mobile:** _how the sidebar behaves below `md` (burger / drawer / bottom bar)_
+- **Sprunglink** „Zum Inhalt springen“ als erstes Ziel der Tab-Taste.
+- **Seitenleiste (links):** oben das ARIES-Logo mit „Calculum“, darunter die Bereiche, unten das
+  Kontomenü (angemeldete E-Mail, Darstellung System/Hell/Dunkel, Abmelden).
+- **Keine durchgehende Kopfzeile:** Seitentitel und Hauptaktion stehen im Seitenkopf des Inhalts.
+- **Hinweisleiste** oben im Inhalt: Solange die Firmendaten unvollständig sind, steht dort
+  „Firmendaten vervollständigen, um Rechnungen auszustellen“ mit Link. Welche Angaben Pflicht sind,
+  legt PROJ-1 fest.
+- **Inhalt:** die Oberfläche des jeweiligen Features.
+- **Mobil (unter 768 px):** Die Seitenleiste wird zur Schublade; eine schmale Leiste oben trägt das
+  Logo und den Knopf „Navigation öffnen“.
 
-## Page Pattern
+## Seitenmuster
 
-_What every page repeats, so features don't each invent their own. `/build` follows this instead of guessing._
+- **Zugang:** Jede geschützte Seite und Aktion prüft die Anmeldung auf dem Server. Row Level Security
+  schützt zusätzlich in der Datenbank.
+- **Seitenkopf:** Titel, ein Satz Erklärung, Hauptaktion rechts (z. B. „Rechnung schreiben“).
+  Browser-Tab: „Seitentitel · Calculum“.
+- **Laden:** Skeleton in der Form des Inhalts.
+- **Leer:** Symbol, ein Satz, passende Aktion.
+- **Fehler:** in Klartext, was passiert ist, plus „Erneut versuchen“. Der Rahmen bleibt bedienbar.
+- **Rückmeldungen:** Toasts unten rechts. Endgültige Aktionen (Löschen, Ausstellen) fragen vorher in
+  einem Dialog nach.
 
-- **Page header:** _title, optional subtitle, primary action on the right_
-- **Loading state:** _skeleton / spinner, and where_
-- **Empty state:** _what an area with no data shows_
-- **Error state:** _how a failed load is presented_
-- **Toasts / feedback:** _where confirmations appear_
+## Anmeldezustände
 
-## Auth States
+- **Abgemeldet:** nur Anmelden und Registrieren, als Karte mit Logo darüber, ohne Navigation.
+- **Angemeldet:** der volle Rahmen. Anmelde- und Registrierseite leiten auf `/rechnungen` weiter.
+- **Darstellung:** System/Hell/Dunkel gilt in jedem Zustand; der Browser merkt sich die Wahl.
+- **Rollen:** keine. Jedes Konto sieht nur seine eigenen Daten (ADR-002).
 
-_The shell usually differs by who is looking. Say how._
+## Rahmen-Komponenten
 
-- **Signed out:** _which areas are reachable, what the shell shows_
-- **Signed in:** _..._
-- **Roles (if any):** _which areas each role sees_
-
-## Shell Components
-
-_The shared building blocks and where they live, so nothing gets rebuilt per feature._
-
-| Component | File | Purpose |
-|-----------|------|---------|
-| _AppSidebar_ | _`src/components/app-sidebar.tsx`_ | _top-level navigation_ |
-| _..._ | _..._ | _..._ |
+Legt `/architecture PROJ-2` fest.
 
 ---
 
-_This is a living document. When `/architecture` designs a feature that adds a nav entry, a layout region, or a new page pattern, it updates this map first, so later features build against an accurate frame. Behavior changes to the shell go through `/refine` on the owning feature — never straight into a feature's `design.md`._
+_Lebendes Dokument. Wenn `/architecture` ein Feature entwirft, das einen Navigationseintrag, einen
+Layout-Bereich oder ein neues Seitenmuster hinzufügt, aktualisiert es zuerst diese Übersicht.
+Verhaltensänderungen am Rahmen laufen über `/refine PROJ-2`._
