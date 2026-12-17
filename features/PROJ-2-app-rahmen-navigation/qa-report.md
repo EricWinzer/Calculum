@@ -61,7 +61,10 @@ Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe).
 ## Aufzeichnung durch den Nutzer
 
 - [x] AC-1, AC-2, AC-3, AC-4, AC-5, AC-11 — verified by the user (Gerät nicht angegeben), 2026-12-17. Der Nutzer meldet: „Alles funktioniert, wie es soll“. Nicht einzeln notiert: Zurück-Taste nach dem Abmelden (AC-11).
-- [ ] AC-12, AC-13, AC-14, AC-15, AC-16, EC-1, EC-3, EC-5 und Browserkonsole — noch offen (Aufzeichnung ausstehend)
+- [x] AC-6 bis AC-10 — verified by the user (iPhone 17e), 2026-12-18.
+- [x] AC-11 (Zurück-Taste) — verified by the user (Mac und iPhone 17e), 2026-12-18: nach dem Abmelden ist nur die Anmeldeseite erreichbar, auch nach mehrmaligem Zurück.
+- [!] Offen, nicht klassifiziert: Auf dem iPhone erschienen beim Abmelden zwei Konsolenmeldungen („stream is closing or closed“, „Cannot close a writable stream that is closed or errored“). Keine Turnstile-Meldung, daher nicht als Drittanbieter-Hinweis übernommen. Zusätzlich „[HMR] connected“ (nur Entwicklungsmodus, Info).
+- [ ] AC-12, AC-13, AC-14, AC-15, AC-16, AC-17, EC-1, EC-3, EC-5 — noch offen (Aufzeichnung ausstehend)
 
 ## Nicht geprüft in diesem Lauf
 
