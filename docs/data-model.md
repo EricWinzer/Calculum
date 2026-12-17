@@ -18,6 +18,9 @@
 | **Rechnung** | eine Rechnung an einen Kunden: Status (Entwurf / ausgestellt), Rechnungsnummer, Rechnungs- und Leistungsdatum, Zahlungsziel, Summen (netto, Umsatzsteuer je Satz, brutto). Ab dem Ausstellen mit einer Kopie der Firmen- und Kundendaten (PROJ-4) | gehört genau einem Konto; nur dessen Nutzer |
 | **Rechnungsposition** | eine Zeile der Rechnung: Beschreibung, Menge, Einheit, Einzelpreis netto, Umsatzsteuersatz (PROJ-4) | gehört genau einer Rechnung; sichtbar wie diese |
 
+Anmeldeversuche sind bewusst **keine** Entität: Der Server zählt Fehlversuche nur im Arbeitsspeicher,
+höchstens 30 Minuten lang (PROJ-1).
+
 ## Beziehungen
 
 - Zu jedem **Konto** gehören genau einmal **Firmendaten** sowie beliebig viele **Kunden** und

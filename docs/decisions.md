@@ -34,3 +34,16 @@
 - **Alternativen:** Calculum erzeugt die XML selbst (doppelter Bau und doppelte Prüfung, das Rechnung-Feature würde für die Prüfung zu groß).
 - **Folgen:** Die Pflichtangaben für die E-Rechnung (Anschriften, Steuernummer bzw. USt-IdNr., IBAN, Einheiten) werden von Anfang an erfasst. Summen und Steuern rechnet Calculum, nicht die API.
 - **Unsicherheit:** „Rechnung erzeugen“ in der ZUGFeRD-API ist noch nicht gebaut; die genauen Pflichtfelder sind dort noch nicht festgelegt.
+
+## ADR-005: Deutsche Fachbegriffe im Code
+
+- **Status:** Accepted · 2026-12-17 · gilt für alle Features
+- **Kontext:** Das Kit sieht englische Bezeichner im Code vor. Die ZUGFeRD-API, mit der Calculum später
+  zusammenarbeitet, verwendet deutsche Fachbegriffe; die Pfade der App (`/rechnungen`, `/anmelden`)
+  sind bereits deutsch.
+- **Entscheidung:** Fachliche Namen in Code, Tabellen und Ordnern sind deutsch (`firmendaten`,
+  `src/features/konto/`, `fehlendePflichtangaben`). Technische Begriffe von Frameworks bleiben, wie sie
+  sind (`page.tsx`, `layout.tsx`, `*.actions.ts`). Kommentare auf Deutsch, Commit-Nachrichten auf Englisch.
+- **Alternativen:** durchgehend englische Bezeichner (Kit-Standard).
+- **Folgen:** Fachbegriffe aus Spec, Oberfläche und Code stimmen überein; Umlaute werden in Bezeichnern
+  umschrieben (`ae`, `oe`, `ue`, `ss`).

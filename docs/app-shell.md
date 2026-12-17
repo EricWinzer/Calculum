@@ -28,7 +28,7 @@ direkt im `design.md` eines anderen Features.
 | Anmelden | `/anmelden` | Startseite und jede geschützte Adresse ohne Anmeldung | PROJ-1 |
 | Registrieren | `/registrieren` | Link auf der Anmeldeseite | PROJ-1 |
 | Druckansicht | `/rechnungen/<id>/druck` | „Drucken“ an einer Rechnung, ohne Rahmen | PROJ-4 |
-| Startseite | `/` | leitet angemeldet auf `/rechnungen` weiter, sonst auf `/anmelden` | PROJ-2 |
+| Startseite | `/` | leitet angemeldet auf `/rechnungen` weiter, sonst auf `/anmelden` | PROJ-2 (bis dahin vorläufig aus PROJ-1 mit Ziel `/firmendaten`) |
 | Seite nicht gefunden | jede unbekannte Adresse | ohne Rahmen, mit Logo und „Zur Startseite“ | PROJ-2 |
 
 Weitere Seiten des Anmeldeablaufs (z. B. „Passwort vergessen“) legt PROJ-1 fest.
@@ -61,7 +61,9 @@ Weitere Seiten des Anmeldeablaufs (z. B. „Passwort vergessen“) legt PROJ-1 f
 ## Anmeldezustände
 
 - **Abgemeldet:** nur Anmelden und Registrieren, als Karte mit Logo darüber, ohne Navigation.
-- **Angemeldet:** der volle Rahmen. Anmelde- und Registrierseite leiten auf `/rechnungen` weiter.
+- **Angemeldet:** der volle Rahmen. Anmelde- und Registrierseite leiten auf die Startseite weiter.
+  Nach der Registrierung geht es direkt zu `/firmendaten`. Bis PROJ-2 trägt ein vorläufiger Rahmen
+  aus PROJ-1 nur Logo, angemeldete E-Mail und „Abmelden“.
 - **Darstellung:** System/Hell/Dunkel gilt in jedem Zustand; der Browser merkt sich die Wahl.
 - **Rollen:** keine. Jedes Konto sieht nur seine eigenen Daten (ADR-002).
 

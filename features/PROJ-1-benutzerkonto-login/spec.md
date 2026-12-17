@@ -49,7 +49,7 @@
 - **EC-7** — Angenommen eine gültige IBAN enthält Leerzeichen oder Kleinbuchstaben, wenn gespeichert wird, dann wird sie angenommen und einheitlich gespeichert.
 
 ## Offene Fragen
-- [ ] Ob die Sperre aus AC-6 auch für Aufrufe direkt bei Supabase durchsetzbar ist, klärt `/architecture`.
+- [x] Ob die Sperre aus AC-6 auch für Aufrufe direkt bei Supabase durchsetzbar ist, klärt `/architecture`. → Im Free Plan nicht; siehe `design.md` → Ausnahme SEC-04.
 
 ## Entscheidungsprotokoll
 
