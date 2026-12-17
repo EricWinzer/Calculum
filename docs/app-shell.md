@@ -28,7 +28,7 @@ direkt im `design.md` eines anderen Features.
 | Anmelden | `/anmelden` | Startseite und jede geschützte Adresse ohne Anmeldung | PROJ-1 |
 | Registrieren | `/registrieren` | Link auf der Anmeldeseite | PROJ-1 |
 | Druckansicht | `/rechnungen/<id>/druck` | „Drucken“ an einer Rechnung, ohne Rahmen | PROJ-4 |
-| Startseite | `/` | leitet angemeldet auf `/rechnungen` weiter, sonst auf `/anmelden` | PROJ-2 (bis dahin vorläufig aus PROJ-1 mit Ziel `/firmendaten`) |
+| Startseite | `/` | leitet angemeldet auf `/rechnungen` weiter, sonst auf `/anmelden` | PROJ-2 |
 | Seite nicht gefunden | jede unbekannte Adresse | ohne Rahmen, mit Logo und „Zur Startseite“ | PROJ-2 |
 
 Weitere Seiten des Anmeldeablaufs (z. B. „Passwort vergessen“) legt PROJ-1 fest.
@@ -41,7 +41,8 @@ Weitere Seiten des Anmeldeablaufs (z. B. „Passwort vergessen“) legt PROJ-1 f
 - **Keine durchgehende Kopfzeile:** Seitentitel und Hauptaktion stehen im Seitenkopf des Inhalts.
 - **Hinweisleiste** oben im Inhalt: Solange die Firmendaten unvollständig sind, steht dort
   „Firmendaten vervollständigen, um Rechnungen auszustellen“ mit Link. Welche Angaben Pflicht sind,
-  legt PROJ-1 fest.
+  legt PROJ-1 fest. Jede Seite im Bereich bindet sie selbst ein, außer „Firmendaten“; sie lässt sich
+  nicht schließen.
 - **Inhalt:** die Oberfläche des jeweiligen Features.
 - **Mobil (unter 768 px):** Die Seitenleiste wird zur Schublade; eine schmale Leiste oben trägt das
   Logo und den Knopf „Navigation öffnen“.
@@ -50,6 +51,7 @@ Weitere Seiten des Anmeldeablaufs (z. B. „Passwort vergessen“) legt PROJ-1 f
 
 - **Zugang:** Jede geschützte Seite und Aktion prüft die Anmeldung auf dem Server. Row Level Security
   schützt zusätzlich in der Datenbank.
+- **Hinweisleiste:** als erstes Element jeder Seite im Bereich, außer „Firmendaten“.
 - **Seitenkopf:** Titel, ein Satz Erklärung, Hauptaktion rechts (z. B. „Rechnung schreiben“).
   Browser-Tab: „Seitentitel · Calculum“.
 - **Laden:** Skeleton in der Form des Inhalts.
@@ -62,14 +64,26 @@ Weitere Seiten des Anmeldeablaufs (z. B. „Passwort vergessen“) legt PROJ-1 f
 
 - **Abgemeldet:** nur Anmelden und Registrieren, als Karte mit Logo darüber, ohne Navigation.
 - **Angemeldet:** der volle Rahmen. Anmelde- und Registrierseite leiten auf die Startseite weiter.
-  Nach der Registrierung geht es direkt zu `/firmendaten`. Bis PROJ-2 trägt ein vorläufiger Rahmen
-  aus PROJ-1 nur Logo, angemeldete E-Mail und „Abmelden“.
+  Nach der Registrierung geht es direkt zu `/firmendaten`.
 - **Darstellung:** System/Hell/Dunkel gilt in jedem Zustand; der Browser merkt sich die Wahl.
+  Gewählt wird im Kontomenü.
 - **Rollen:** keine. Jedes Konto sieht nur seine eigenen Daten (ADR-002).
 
 ## Rahmen-Komponenten
 
-Legt `/architecture PROJ-2` fest.
+Festgelegt in `/architecture PROJ-2`. Spätere Features nutzen diese Bausteine und bauen keine
+eigenen:
+
+| Baustein | Pfad | Wofür |
+|----------|------|-------|
+| Rahmen des geschützten Bereichs | `src/app/(geschuetzt)/layout.tsx` | Sprunglink, Seitenleiste, mobile Leiste, Hauptinhalt; jede neue Seite des Bereichs liegt darunter |
+| Bereiche der Navigation | `src/features/rahmen/navigation.rules.ts` | Ein neuer Bereich ist ein Eintrag hier |
+| Seitenkopf | `src/components/rahmen/seitenkopf.tsx` | Titel, Erklärung, Hauptaktion |
+| Leerer Zustand | `src/components/rahmen/leerer-zustand.tsx` | Symbol, Satz, Aktion |
+| Hinweisleiste | `src/features/rahmen/firmendaten-hinweis.tsx` | Firmendaten unvollständig |
+| Fehler im Rahmen | `src/app/(geschuetzt)/error.tsx` | Klartext und „Erneut versuchen“ |
+| Darstellung | `src/lib/darstellung/` | aktuelle Wahl lesen und ändern |
+| Logo | `src/components/marke/logo.tsx` | Größen „normal“ und „klein“ |
 
 ---
 
