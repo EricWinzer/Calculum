@@ -1,6 +1,6 @@
 # QA-Bericht PROJ-3: Kunden & USt-IdNr.-Prüfung
 
-**Geprüft:** 2026-12-18
+**Geprüft:** 2026-12-18 (erste Prüfung, Nachprüfung nach BUG-3, Nachprüfung nach BUG-5 und BUG-8)
 **App-URL:** `http://localhost:3000` (Dev-Server, `probe.kind: http`). Es standen **weder Anmeldedaten noch ein Browser** zur Verfügung, und in die einzige Cloud-Datenbank (ADR-001) durfte nichts geschrieben werden. Deshalb konnte **keine angemeldete Seite beobachtet werden**. Beobachtet wurde nur der abgemeldete Zustand per `curl`. Alles andere ist durch Code, Schema und Tests belegt, nicht durch Ansehen.
 **Prüfer:** QA Engineer (KI), drei unabhängige Prüfläufe (Akzeptanz, Sicherheit, Regression), zusammengeführt von der Hauptsitzung; Nachprüfung: ein unabhängiger Prüflauf mit allen drei Bereichen
 **Umfang:** Erste Prüfung `full`. Suite einmal vorab: `npm test` → 33 Dateien, 214 Tests grün. Danach kam ein QA-Test hinzu; nur diese Datei lief erneut (`kunden.data.test.ts`, 10 von 10 grün), die ganze Suite nicht. **Nachprüfung am 2026-12-18** nach dem Fix von BUG-3 (Commit `d80bab3`): siehe Abschnitt „Nachprüfung nach dem Fix von BUG-3“. Dort steht auch, was aus der ersten Prüfung unverändert gilt.
@@ -15,7 +15,7 @@
 - [x] **AC-1** Liste mit Spalten, Status, Sortierung — `kunden-liste.tsx:47-75`, `kunden.rules.ts:27-33,68-70`, `kunden/page.tsx:23-30`; Tests `kunden-liste.test.tsx:21`, `ustidnr-status.test.tsx:5` (Code/Test)
 - [x] **AC-2** Leerer Zustand mit Knopf — `kunden-liste.tsx:20-31`, `kunden-liste.test.tsx:53` (Code/Test)
 - [x] **AC-3** Suche über Name und Ort, „Kein Kunde gefunden.“ — `kunden.rules.ts:73-79`, `kunden-liste.tsx:44-45`, `kunden-liste.test.tsx:39,46` (Code/Test); **vom Nutzer bestätigt** am 2026-12-18 (Nutzertest 4): Die Namensuche funktioniert
-- [ ] **AC-4** BUG-5: Ein Klick auf irgendeine Zeile öffnet immer den untersten Kunden — vom Nutzer im Browser gefunden (Nutzertest 2026-12-18). Die Detailseite selbst (Angaben, Status, Verlauf, Bearbeiten, Löschen) ist nur nach Code belegt: `[id]/page.tsx:35-87`. Beim ersten Lauf stand hier fälschlich `[x]` „nur Code“; das Layoutverhalten war ohne Browser nicht prüfbar.
+- [x] **AC-4** Liste führt zur Detailseite — **Nachprüfung 2026-12-18:** Der Sweep zu BUG-5 liefert 0 Treffer, jede Zelle trägt einen eigenen Link zum eigenen Kunden (`kunden-liste.tsx:72-89`, Test `kunden-liste.test.tsx:39-54`); **vom Nutzer bestätigt** am 2026-12-18, Mac/Safari: Die Auswahl der Kunden klappt. Offen bleiben zwei Funde zur Bedienbarkeit derselben Lösung (BUG-9, BUG-10). Die Detailseite selbst (Angaben, Status, Verlauf, Bearbeiten, Löschen) ist nur nach Code belegt: `[id]/page.tsx:35-87`; der Diff berührt sie nicht.
 - [x] **AC-5** Hinweisleiste, Ladezustand, Fehlerzustand — `FirmendatenHinweis` in `kunden/page.tsx:18`, `neu/page.tsx:15`, `[id]/page.tsx:34`, `bearbeiten/page.tsx:19`; `loading.tsx`; `(geschuetzt)/error.tsx:7-12` (nur Code)
 - [x] **AC-6** Anlegen mit Pflichtfeldern — `kunden.schema.ts:32-36`, `kunden-formular.test.tsx:44`, `kunden.schema.test.ts:20` (Code/Test); **vom Nutzer bestätigt** am 2026-12-18 (Nutzertest 1): ein Unternehmen und eine Privatperson angelegt
 - [x] **AC-7** Privatperson ohne USt-IdNr.-Feld — `kunden-formular.tsx:135,178,103`, `kunden.schema.ts:50-51`, DB-Regel `20261218090000_kunden.sql:18`; `kunden-formular.test.tsx:81,88` (Code/Test)
@@ -120,6 +120,43 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 - [!] Server-Aktion ohne Sitzung direkt per HTTP — die Kennung der Aktion ist ohne Browser nicht zu bekommen; EC-6 durch Code und Test belegt
 - [!] BUG-6 und BUG-7 nur aus dem Code abgeleitet, nicht provoziert
 
+## Nachprüfung nach den Fixes von BUG-5 und BUG-8 (2026-12-18)
+
+**Art:** Nachprüfung (Re-verification). Anlass: BUG-5 war `Open`, BUG-8 `Deferred` und vom Diff berührt.
+**Umfang:** `git diff --stat ce4b650..HEAD -- src` (letzter Berichts-Commit `ce4b650`) → 6 Dateien, +77/−16, drei Commits (`e81a0f0`, `45e1320`, `a14ef95`). Produktionsdateien: `src/features/kunden/kunden-liste.tsx`, `src/features/kunden/kunde-loeschen-dialog.tsx`, `src/components/rahmen/seitenkopf.tsx`; dazu drei Testdateien. `seitenkopf.tsx` ist ein **geteiltes Bauteil des App-Rahmens** (PROJ-2, sechs Seiten), deshalb lief die Prüfung mit allen drei Bereichen getrennt (Akzeptanz, Sicherheit, Regression), je ein unabhängiger Prüflauf ohne Kenntnis des Builds, zusammengeführt von der Hauptsitzung. Kein Schema, keine Anmeldung, keine Datenschicht im Diff.
+**Unverändert seit `ce4b650`, nicht erneut geprüft:** alle AC und EC, deren Dateien nicht im Diff liegen (AC-5 bis AC-12, AC-15 bis AC-26, EC-1 bis EC-6, EC-8 bis EC-10). Ihre Haken stammen aus den früheren Läufen. Die Migrationsprüfung entfällt (`supabase/` nicht im Diff).
+**Suite einmal vorab (Hauptsitzung):** `npm test` → 34 Dateien, 224 Tests grün, Exit 0, Stand `a14ef95`. Dazu im Regressionslauf: `npm run typecheck` Exit 0, `npm run lint` Exit 0, `npm run check:structure` 0 Fehler, `npm run build` Exit 0 (alle 10 Routen).
+
+### Geschlossen
+- [x] **BUG-5** — Sweep `grep -rn "after:absolute after:inset-0" src --include=*.tsx | grep -v "\.test\.\|components/ui"` → **0 Treffer** (zusätzlich `TableRow … relative` → 0); jede Zelle trägt ihren Link ohne Positionierung (`kunden-liste.tsx:72-89`); Test `kunden-liste.test.tsx:39-54` (rot auf altem Code in `/build`, hier einzeln grün: 3 Dateien, 15 Tests); **vom Nutzer bestätigt** am 2026-12-18, Mac/Safari: Die Auswahl der Kunden klappt.
+- [x] **BUG-8** — Sweep erneut: nach den im Bug genannten Ausnahmen bleiben 0 Treffer ohne Umbruchregel (Lösch-Fenster `kunde-loeschen-dialog.tsx:73-81`, Seitenkopf `seitenkopf.tsx:15`; beide Regeln stehen im ausgelieferten CSS). Der Test prüft nur Klassen, kein Layout. **Vom Nutzer geprüft** am 2026-12-18: iPhone ausdrücklich „funktioniert“; Mac im privaten Fenster geprüft (ein Befund wurde nicht gemeldet; der Nutzer hat danach `/qa` angefordert). Ein älterer Stylesheet-Stand im normalen Safari-Fenster hatte die Wirkung zeitweise verdeckt.
+
+### Weitere Änderung im Diff (auf Wunsch des Nutzers)
+- Das Lösch-Fenster zeigt jetzt drei Zeilen: „Kunde“ / Name / „und der Prüfverlauf dieses Kunden werden endgültig gelöscht.“ (`kunde-loeschen-dialog.tsx:77-81`). AC-13 legt keinen Wortlaut fest (`spec.md:50`), also kein Widerspruch zur Spec. Test `kunde-loeschen-dialog.test.tsx:51-52` prüft die drei Zeilen; die frühere Prüfung wurde dafür ersetzt, nicht abgeschwächt (im Diff geprüft). Siehe BUG-12 zur Dokumentation.
+
+### Neue Funde im Diff
+- [ ] **BUG-9** (Medium) und **BUG-10** (Medium), beide an der Lösung von BUG-5. BUG-9 haben der Abnahme- und der Regressionslauf unabhängig voneinander gefunden. Außerdem **BUG-11** (Low) und **BUG-12** (Low). Einträge unter „Gefundene Fehler“.
+
+### Sicherheit (`prototype`) — 11 geprüft, 7 NOT VERIFIED (davon 1 entfällt)
+- [x] Geheimnisse in Diff und Verlauf `ce4b650..HEAD` (SEC-01): `git log -p ce4b650..HEAD | grep -cEi '<Muster>'` → 0; gesamter Verlauf (`git log -p --all`) → 0; Quellcode (`git ls-files | grep -v .env | xargs grep`) → 4 Treffer, alle Text oder Platzhalter, kein Wert; `.env.local` und `.next` ignoriert
+- [x] Build und Client-Bundle: Muster über `.next/static`, `.next/dev/static` und die 25 ausgelieferten Skripte von `/anmelden` → 0 Treffer; nur `NEXT_PUBLIC_TURNSTILE_SITE_KEY` erwartungsgemäß im Client
+- [x] Keine Zugangs- oder Personendaten in URLs im Diff (SEC-05): neue Links enthalten nur die Kunden-ID (`kunden-liste.tsx:19,73`), kein Query-String, kein Formular
+- [x] Der Link je Zelle gibt keine Daten preis, die nicht schon in der Zeile standen (gleiche gelesene Felder wie vor dem Diff); kein Nutzertext als HTML (`grep dangerouslySetInnerHTML|innerHTML` → nur eine feste Konstante in `darstellung-skript.tsx:11`, nicht im Diff)
+- [x] Autorisierung, Server-Aktionen, Datenschicht, Konfiguration unverändert (`git diff --name-only ce4b650..HEAD | grep -E 'actions|\.data\.|proxy|supabase/'` → 0 Dateien); Tests nicht abgeschwächt, kein `skip`/`only`/`todo`
+- [x] AC-25 erneut: `curl` auf `/kunden`, `/kunden/neu`, `/kunden/<uuid>`, `/kunden/<uuid>/bearbeiten`, `/kunden?q=test` → jeweils 307 auf `/anmelden`
+- [!] Brute Force: entfällt (PROJ-3 prüft keine Zugangsdaten); Einschleusung per POST, Rate-Limit, Antworten zur Laufzeit, AC-26 mit zwei Konten, Sicherheits-Header: NOT VERIFIED — prototype bzw. keine Zugangsdaten
+
+### Regression (PROJ-1, PROJ-2; nichts „Deployed“)
+- [x] `/anmelden` und `/registrieren` → 200 mit Formular (`method="post"`), geschützte Routen `/`, `/kunden`, `/kunden/neu`, `/firmendaten`, `/rechnungen` → 307 auf `/anmelden`
+- [x] Nachbartests einzeln: `src/features/rahmen`, `proxy.test.ts`, `(geschuetzt)/error.test.tsx`, `src/lib/darstellung` → 8 Dateien, 35 Tests grün
+- [x] `Seitenkopf` rendert Titel, Beschreibung und Aktion unverändert (Gegenprobe außerhalb des Repos, `renderToStaticMarkup`); der Diff ändert nur die Klassen des Textbehälters. Die sechs Seiten mit `Seitenkopf` (`kunden`, `kunden/neu`, `kunden/[id]`, `kunden/[id]/bearbeiten`, `firmendaten`, `rechnungen`) haben keine eigenen Seitentests: NOT VERIFIED
+
+### Nicht geprüft in dieser Nachprüfung
+- [!] Fokusrahmen am Namenslink (BUG-10), Vorlesen der Zeilen und der Beschreibung (BUG-9), Klickbereich bei unterschiedlich hohen Zellen: nur aus Code und CSS abgeleitet, kein Browser, kein Screenreader
+- [!] Abschneiden mit „…“ in Name und Ort (EC-7) nach dem Umbau der Zellen: der Nutzer hat die Liste am 2026-12-18 bestätigt (AC-4), die Kürzung der Namen nach dem Fix aber nicht ausdrücklich genannt
+- [!] Breiten 375 / 768 / 1440 px einzeln, Konsole nach dem Fix, Detailseite angemeldet
+- [!] Keine neuen Unit-Tests in diesem Lauf: Die Tests des Builds sind rot-geprüft (BUG-5 und BUG-8 je einzeln auf altem Code rot). Die Lücke, die BUG-9 offen ließ (`getByText` sieht `aria-hidden` nicht), gehört in den Fix von BUG-9
+
 ## E2E-Tests
 - Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe; es gibt noch keine Playwright-Suite unter `tests/`)
 
@@ -186,7 +223,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-5: Ein Klick in der Kundenliste öffnet immer den untersten Kunden
 - **Schweregrad:** High
-- **Status:** Open
+- **Status:** Closed (Nachprüfung 2026-12-18, Fix `e81a0f0`; Mac/Safari vom Nutzer bestätigt)
 - **Class:** Zeilenlink als absolut positioniertes Überlagerungselement (`after:absolute after:inset-0`), das `position: relative` auf einer Tabellenzeile als Bezugsrahmen voraussetzt; in manchen Browsern (vor allem Safari) ist die Tabellenzeile dafür kein verlässlicher Bezugsrahmen
 - **Control / AC:** AC-4 (und die Liste als Einstieg zu AC-10 bis AC-17)
 - **Sweep:** `grep -rn "after:absolute after:inset-0" src --include=*.tsx | grep -v "\.test\.\|components/ui"` — 1 Treffer (`kunden-liste.tsx:61`); `position: relative` auf der Zeile steht in `:58`
@@ -219,7 +256,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-8: Langer Kundenname läuft im Lösch-Fenster aus dem Rahmen
 - **Schweregrad:** Low
-- **Status:** Deferred (Vorschlag); lässt sich mit BUG-5 zusammen beheben, beide betreffen lange Namen
+- **Status:** Closed (Nachprüfung 2026-12-18, Fixes `e81a0f0`, `45e1320`, `a14ef95`; iPhone vom Nutzer bestätigt, Mac im privaten Fenster geprüft)
 - **Class:** Vom Nutzer eingegebener langer Text ohne Leerzeichen wird ohne Umbruchregel angezeigt, der Behälter wächst oder der Text läuft über
 - **Control / AC:** AC-13 (Rückfrage mit Namen), EC-7 (lange Namen)
 - **Sweep:** `grep -rn "{name}\|kunde\.name" src --include='*.tsx' | grep -v "\.test\."` — Stellen, die den Namen anzeigen: `kunde-loeschen-dialog.tsx:75` (kein Umbruch, **vom Nutzer beobachtet**); `seitenkopf.tsx:16-17` über `[id]/page.tsx:36` und `bearbeiten/page.tsx:20` (Titel und Beschreibung ohne Umbruchregel, **nicht beobachtet**, nach dem Code dieselbe Fehlerart); `[id]/page.tsx:67` hat `break-words`; die Liste kürzt (`truncate`, vom Nutzer bestätigt)
@@ -230,6 +267,43 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
   4. Tatsächlich (vom Nutzer beobachtet, 2026-12-18, Mac/Safari; auf dem iPhone laut Nutzer gleiche Ergebnisse): Das Fenster zeigt den ganzen Namen und er läuft rechts aus dem Rahmen. Die Rückfrage kommt, und das Löschen funktioniert.
 - **Ursache (aus dem Code abgeleitet, nicht im Browser nachgestellt):** Der Name steht als Fließtext im Beschreibungstext (`kunde-loeschen-dialog.tsx:75`). Eine Zeichenkette ohne Leerzeichen hat keine Umbruchstelle. Der Inhalt des Fensters ist ein Raster (`alert-dialog.tsx:55`, `grid w-full`), dessen Zellen nicht unter ihre Mindestbreite schrumpfen, deshalb wächst es oder der Text läuft über.
 - **Hinweis für die Behebung:** `break-words` allein reicht in einem Raster oft nicht; eine Regel, die an beliebiger Stelle umbrechen darf (`overflow-wrap: anywhere`), oder `min-w-0` an der Zelle. Der Nachweis ist ein erneuter Blick im Browser mit einem Namen aus 100 Zeichen ohne Leerzeichen.
+
+#### BUG-9: Ort, Kundenart und USt-IdNr.-Status sind für Screenreader unsichtbar
+- **Schweregrad:** Medium
+- **Status:** Open (Vorschlag; zwei Prüfläufe haben es unabhängig gefunden, entsteht durch den Fix von BUG-5)
+- **Class:** `aria-hidden` auf einem Element, das sichtbaren, nirgends sonst in der Zeile vorhandenen Inhalt trägt, statt nur auf doppeltem oder dekorativem Inhalt
+- **Control / AC:** AC-1 (Spalten und Status der Liste), `docs/design-system.md` (Status immer mit Text)
+- **Sweep:** `grep -rn "aria-hidden" src --include='*.tsx' | grep -v "\.test\.\|components/ui" | grep -v "Icon aria-hidden\|Symbol aria-hidden"` → 1 Fund: `kunden-liste.tsx:19` (`ZeilenLink`, dreimal benutzt in `:78,83,86`); `ustidnr-status.tsx:7` ist nur eine Typangabe
+- **Schritte:** 1. Liste mit mindestens einem Kunden öffnen. 2. Mit VoiceOver durch die Tabellenzellen gehen. 3. Erwartet: Ort, Kundenart und Status werden vorgelesen. Nach dem Code: Nur der Name wird gelesen, die drei anderen Zellen sind leer.
+- **Beleg:** Probe im Scratchpad (`isInaccessible()` je Zelle): „Hamburg“, „Privatperson“, „Keine“, „Köln“, „Gültig“ → verborgen; zugängliche Treffer für „Gültig“ und „Köln“: 0. Mit einem echten Screenreader nicht geprüft.
+- **Hinweis für die Behebung:** `aria-hidden` und `tabIndex` dürfen nicht über den Inhalt der Zelle liegen. Der Test muss den Zugriffsbaum prüfen (`getByRole('cell', { name: … })`), denn `getByText` sieht `aria-hidden` nicht und hat den Verlust nicht bemerkt.
+- **Workaround:** Die Detailseite über den Namenslink öffnen.
+
+#### BUG-10: Fokusrahmen des Namenslinks wird abgeschnitten
+- **Schweregrad:** Medium
+- **Status:** Open (Vorschlag; aus Code und ausgeliefertem CSS abgeleitet, nicht im Browser gesehen)
+- **Class:** Ein fokussierbares Element füllt einen Behälter mit `overflow: hidden` ohne Innenabstand, sodass der außen liegende Fokusrahmen abgeschnitten wird
+- **Control / AC:** `docs/design-system.md:92-93` (Fokusring 2 px, 2 px Abstand, sichtbar); Bedienung per Tastatur
+- **Sweep:** `grep -rn "truncate p-0\|p-0 truncate" src --include='*.tsx' | grep -v components/ui` → 2 Treffer: `kunden-liste.tsx:72` (betroffen, Namenslink fokussierbar), `:77` (Link mit `tabIndex=-1`, ohne Tastaturfolge)
+- **Schritte:** 1. `/kunden` mit mehreren Kunden öffnen. 2. Mit Tab vom Suchfeld in die Tabelle gehen. 3. Erwartet: sichtbarer Ring um den Namen. Nach dem Code: kein sichtbarer Ring, weil die Zelle (`truncate` = `overflow: hidden`) den 2-px-Rahmen außerhalb des Links abschneidet. Vor dem Fix lag der Link inline in einer Zelle mit 8 px Innenabstand.
+- **Hinweis für die Behebung:** Ring innen führen (`focus-visible:outline-offset-[-2px]` oder ein `ring-inset`) oder den Abschnitt der Zelle ohne `overflow: hidden` lassen. Der Nachweis ist ein Tab-Durchgang in Safari.
+
+#### BUG-11: Lange Namen ohne Leerzeichen auf der Kundenseite können Spalte oder Hinweis sprengen
+- **Schweregrad:** Low
+- **Status:** Deferred (Vorschlag); nicht beobachtet, vom Abnahmelauf aus dem Code vermutet, gleiche Fehlerart wie BUG-8
+- **Class:** Vom Nutzer eingegebener langer Text ohne Leerzeichen in einem Raster mit `1fr`-Spalte, nur mit `break-words`
+- **Control / AC:** EC-7 (lange Namen)
+- **Sweep:** `grep -rn "break-words" src --include='*.tsx' | grep -v components/ui` → 2 Treffer: `[id]/page.tsx:67` (Name) und `:69` (Anschrift) in `sm:grid-cols-[10rem_1fr]` (`:63`); dazu `[id]/page.tsx:53` (Namen anderer Kunden im Hinweis zur doppelten USt-IdNr.) im `Alert`-Raster ohne Umbruchregel, vom Sweep von BUG-8 nicht erfasst
+- **Ursache (vermutet):** `1fr` hat als Mindestbreite die Breite des Inhalts, `overflow-wrap: break-word` verkleinert sie nicht (derselbe Mechanismus wie in BUG-8). Nicht im Browser nachgestellt.
+- **Hinweis für die Behebung:** `minmax(0,1fr)` und `[overflow-wrap:anywhere]` wie im Lösch-Fenster; Nachweis mit einem Namen aus 100 Zeichen ohne Leerzeichen.
+
+#### BUG-12: Der Wortlaut des Lösch-Fensters steht in `design.md` anders
+- **Schweregrad:** Low
+- **Status:** Deferred (Vorschlag)
+- **Class:** Wortlaut der Oberfläche ändert sich ohne Eintrag in `design.md`
+- **Control / AC:** AC-13 (Rückfrage; die Spec legt keinen Wortlaut fest, `spec.md:50`)
+- **Sweep:** `grep -rn "endgültig\|Kunde löschen?" features docs src` → `design.md:37`, `tasks.md:30`, Code und Test
+- **Befund:** `design.md:37` nennt „Bestätigen / Abbrechen“, der Knopf heißt „Löschen“ bzw. „Lösche …“ (`kunde-loeschen-dialog.tsx:92`); die neue Dreizeilenform steht in keinem Dokument. Kein Fehler im Programm. Außerdem wird `data-testid="kunde-name"` im Produktions-Bundle ausgeliefert (kosmetisch), und `seitenkopf.tsx` gehört nach `docs/app-shell.md` zu PROJ-2 und wurde in einem `fix(PROJ-3)` geändert (nur Umbruchregel; ob ein Vermerk bei PROJ-2 nötig ist, entscheidet der Nutzer).
 
 #### Außerdem bemerkt (keine Fehler, nicht verifiziert)
 - Kundenart fehlt in einer von Hand gebauten Anfrage → englische Zod-Meldung („Invalid option …“); über die Oberfläche nicht erreichbar (`kunden.schema.ts:11`).
@@ -243,10 +317,10 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 - `features/INDEX.md`, Abschnitt „Deployments“, enthält noch die Vorlagenzeile `v1.0.0 · 2026-01-31 · https://app.example.com · PROJ-1, PROJ-2`, obwohl beide Features nur „Approved“ sind. `/security-check` und `/audit` lesen diese Zeile.
 
 ## Zusammenfassung
-- **Akzeptanzkriterien:** 24/26 belegt (AC-3, AC-6, AC-8, AC-12, AC-13, AC-15 und AC-16 zusätzlich vom Nutzer bestätigt), **AC-4 fehlerhaft (BUG-5)**, AC-14 nicht prüfbar (erst mit PROJ-4).
-- **Randfälle:** 9/10 belegt (EC-7 vom Nutzer bestätigt), EC-3 mit Fehler (BUG-1).
-- **Gefundene Fehler gesamt:** 8 (0 kritisch, 1 hoch, 1 mittel, 6 niedrig). **Geschlossen:** BUG-3 (Nachprüfung). **Open:** BUG-5 (High). **Deferred (Vorschlag):** BUG-1, BUG-2, BUG-4, BUG-6, BUG-7, BUG-8.
-- **Sicherheit:** unverändert 9 Prüfungen belegt, 3 NOT VERIFIED; der Fix-Diff brachte keine Geheimnisse, keine Kundendaten in Protokollen oder URLs.
-- **Regression:** keine gefunden (Suite 221 grün, Typprüfung und Build grün, Abgemeldet-Weiterleitungen unverändert).
-- **Produktionsreif:** **NEIN.** BUG-5 (High) ist offen: Aus der Liste lässt sich nur der unterste Kunde öffnen. Alle Nutzertest-Schritte sind jetzt bestätigt; offen bleibt nur BUG-5.
-- **Empfehlung:** `/build PROJ-3` für BUG-5, danach `/qa` mit enger Nachprüfung (Diff: `kunden-liste.tsx` und ihr Test) und ein Klick auf jeden Kunden im Browser. BUG-6, BUG-7 und BUG-8 sind Vorschläge für `Deferred`; BUG-8 lässt sich bequem mit BUG-5 zusammen beheben, beide betreffen lange Namen.
+- **Akzeptanzkriterien:** 25/26 belegt (AC-4 jetzt belegt; AC-3, AC-4, AC-6, AC-8, AC-12, AC-13, AC-15 und AC-16 zusätzlich vom Nutzer bestätigt), AC-14 nicht prüfbar (erst mit PROJ-4).
+- **Randfälle:** 9/10 belegt (EC-7 vom Nutzer bestätigt), EC-3 mit Fehler (BUG-1, Deferred).
+- **Gefundene Fehler gesamt:** 12 (0 kritisch, 0 hoch, 3 mittel, 9 niedrig; BUG-5 war hoch). **Geschlossen:** BUG-3, BUG-5, BUG-8. **Open (Vorschlag):** BUG-9, BUG-10 (beide Medium, am Fix von BUG-5 entstanden). **Deferred (Vorschlag):** BUG-1, BUG-2, BUG-4, BUG-6, BUG-7, BUG-11, BUG-12.
+- **Sicherheit:** 11 Prüfungen belegt, 7 NOT VERIFIED (1 entfällt); der Diff brachte keine Geheimnisse, keine Daten in URLs, keinen Nutzertext als HTML und keine Änderung an Zugriff oder Datenschicht.
+- **Regression:** keine gefunden (Suite 224 grün, Typprüfung, Lint, Struktur und Build grün, Abgemeldet-Weiterleitungen unverändert).
+- **Produktionsreif:** **Kein blockierender Fehler** (kein Critical, kein High). Das Feature wird erst **Approved**, wenn BUG-9 und BUG-10 laut Entscheidung des Nutzers behoben sind; solange stehen sie `Open` und der Status bleibt „In Review“. Wird einer davon `Deferred`, hält er die Freigabe nicht auf. NOT VERIFIED bleiben vor allem alles, was einen Browser oder zwei Konten braucht (siehe die Abschnitte oben).
+- **Empfehlung:** `/build PROJ-3` für BUG-9 und BUG-10 (ein Fix an `kunden-liste.tsx`, beide Funde betreffen die Zeilenlinks), danach `/qa` mit enger Nachprüfung (Diff: `kunden-liste.tsx` und ihr Test) und ein Tab-Durchgang in Safari. BUG-11 lässt sich mit dem Deferred-Batch beheben.
