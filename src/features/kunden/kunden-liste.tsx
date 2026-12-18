@@ -11,12 +11,15 @@ import { aktuellerStatus, filtereKunden, KUNDENART_TEXT, sortiereKunden } from '
 import type { KundeInListe } from './kunden.data'
 import { UstIdnrStatus } from './ustidnr-status'
 
-const ZELLENLINK = 'block p-2'
+// Der Link füllt die Zelle. Die Zelle schneidet Überlauf ab (truncate) und der Fokusring der Seite steht
+// außerhalb des Links: Ohne den inneren Versatz (mit ! gegen die Regel in globals.css) wäre er abgeschnitten.
+const ZELLENLINK = 'block p-2 focus-visible:-outline-offset-2!'
 
-// Weitere Links derselben Zeile: nur für die Maus. Für Tastatur und Vorlesen zählt der Namenslink.
+// Weitere Links derselben Zeile: nur für die Maus, nicht in der Tab-Reihenfolge. Der Inhalt bleibt für
+// Vorlesen sichtbar (kein aria-hidden): Ort, Kundenart und Status stehen sonst nirgends in der Zeile.
 function ZeilenLink({ kundeId, titel, klasse, children }: { kundeId: string; titel?: string; klasse?: string; children: ReactNode }) {
   return (
-    <Link href={`/kunden/${kundeId}`} title={titel} tabIndex={-1} aria-hidden className={`${ZELLENLINK} ${klasse ?? ''}`}>
+    <Link href={`/kunden/${kundeId}`} title={titel} tabIndex={-1} className={`${ZELLENLINK} ${klasse ?? ''}`}>
       {children}
     </Link>
   )

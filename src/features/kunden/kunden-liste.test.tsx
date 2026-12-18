@@ -49,8 +49,28 @@ describe('Kundenliste', () => {
     // Kein Link darf sich über die Zelle hinaus legen und die Zeile als Bezugsrahmen brauchen.
     expect(container.querySelector('a[class*="after:absolute"]')).toBeNull()
     expect(container.querySelector('tr[class*="relative"]')).toBeNull()
-    // Für Tastatur und Vorlesen bleibt ein Link je Zeile.
-    expect(screen.getAllByRole('link')).toHaveLength(3)
+    // Für die Tastatur bleibt ein Halt je Zeile: der Namenslink; die übrigen Links sind nur für die Maus.
+    expect(container.querySelectorAll('a:not([tabindex="-1"])')).toHaveLength(3)
+  })
+
+  it('lässt Ort, Kundenart und Status im Zugriffsbaum, nichts Sichtbares ist verborgen (AC-1, BUG-9)', () => {
+    const { container } = render(<KundenListe kunden={kunden} />)
+    const namen = (zeile: HTMLElement) => within(zeile).getAllByRole('cell').map((z) => z.textContent)
+    expect(namen(zeilen()[2])).toEqual(['Zeta GmbH', 'Köln', 'Unternehmen', 'Gültig'])
+    // Über die Rolle, nicht über den Text: getByText sieht aria-hidden nicht.
+    expect(within(zeilen()[2]).getByRole('cell', { name: 'Köln' })).toBeInTheDocument()
+    expect(within(zeilen()[2]).getByRole('cell', { name: 'Gültig' })).toBeInTheDocument()
+    expect(within(zeilen()[1]).getByRole('cell', { name: 'Privatperson' })).toBeInTheDocument()
+    // Verborgen darf nur sein, was keinen Text trägt (Symbole).
+    const verborgenMitText = [...container.querySelectorAll('[aria-hidden="true"]')].filter((e) => e.textContent?.trim())
+    expect(verborgenMitText).toEqual([])
+  })
+
+  it('führt den Fokusring der Links nach innen, damit die Zelle ihn nicht abschneidet (BUG-10)', () => {
+    const { container } = render(<KundenListe kunden={kunden} />)
+    const links = [...container.querySelectorAll('tbody a')]
+    expect(links).toHaveLength(12)
+    for (const link of links) expect(link.className).toContain('focus-visible:-outline-offset-2!')
   })
 
   it('filtert beim Tippen nach Name oder Ort, ohne auf Groß- und Kleinschreibung zu achten (AC-3)', () => {
