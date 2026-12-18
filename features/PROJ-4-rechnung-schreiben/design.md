@@ -383,3 +383,23 @@ Abweichungen und Belege, die beim Bauen entstanden sind. Keine Änderung an Spec
     `eingabe_ungueltig`. Nicht im Probelauf: gleichzeitige Aufrufe (EC-1), das bleibt bei `/qa`.
 - **Sicherheits-Advisor von Supabase** nach dem Einspielen: keine neue Meldung (nur die bekannte zu „Leaked Password
   Protection“).
+- **Action:** Eine ungültige Absendekennung (keine UUID) gilt als `eingabe_ungueltig` ohne Feldfehler; über die App
+  kommt sie nicht vor.
+- **Summen-Vorschau:** Unlesbare Mengen und Preise zählen als 0 (wie im Design), ein unbekannter Steuersatz als 19 %.
+  Gespeichert wird ohnehin nur, was Schema und Datenbank annehmen.
+- **Breiten in Formularkarten:** Positionen-Editor und Karte „Rechnung“ richten ihre Spalten nach der Kartenbreite
+  (Container-Abfragen), nicht nach der Fensterbreite, weil die Karte neben der Seitenleiste schmaler ist als das Fenster.
+- **Positionen entfernen:** Danach springt der Fokus auf die Beschreibung der Nachbarposition, damit er nicht mit dem
+  Knopf verschwindet.
+- **Formular:** Ob das Leistungsdatum selbst geändert wurde, merkt sich ein State-Wert. „Erneut versuchen“ sendet
+  sofort, ohne neuen Dialog, die aktuellen Werte mit derselben Absendekennung (Entscheidung 8). Bei
+  `kunde_nicht_gefunden` steht der Grund am Kundenfeld und zusätzlich „Bitte die markierten Felder prüfen.“ über den
+  Knöpfen, ohne „Erneut versuchen“. Die Kundenauswahl zeigt „Name, Ort“ und ohne Auswahl „Kunden wählen“.
+- **Druckansicht:** Ränder 20 mm oben und unten, 18 mm links und rechts; beim Druck ist der Grund immer weiß. Der Stil
+  steht als `<style>` im Layout der Routengruppe `(druck)` und verschwindet mit ihr. Der Seitentitel ist
+  „Rechnung 20260001“, damit „Als PDF speichern“ diesen Dateinamen vorschlägt; Titel und Seite laden die Rechnung
+  dank React `cache` nur einmal. „Rechnung ansehen“ hat den festen Titel „Rechnung“ (wie „Kunde“).
+- **Rauchtest der gebauten App** ohne Anmeldung: `/rechnungen`, `/rechnungen/neu`, `/rechnungen/<id>` und
+  `/rechnungen/<id>/druck` leiten auf `/anmelden` um. **Nicht geprüft beim Bauen:** die Seiten mit Anmeldung bei 375,
+  768 und 1440 px, die Browser-Konsole, die Druckvorschau (A4, 50 Positionen, lange Texte) und Prüfpunkt (a) im
+  Browser. Das bleibt bei `/qa`.
