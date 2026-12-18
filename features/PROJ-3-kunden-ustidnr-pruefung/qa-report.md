@@ -4,7 +4,7 @@
 **App-URL:** `http://localhost:3000` (Dev-Server, `probe.kind: http`). Es standen **weder Anmeldedaten noch ein Browser** zur Verfügung, und in die einzige Cloud-Datenbank (ADR-001) durfte nichts geschrieben werden. Deshalb konnte **keine angemeldete Seite beobachtet werden**. Beobachtet wurde nur der abgemeldete Zustand per `curl`. Alles andere ist durch Code, Schema und Tests belegt, nicht durch Ansehen.
 **Prüfer:** QA Engineer (KI), drei unabhängige Prüfläufe (Akzeptanz, Sicherheit, Regression), zusammengeführt von der Hauptsitzung; Nachprüfung: ein unabhängiger Prüflauf mit allen drei Bereichen
 **Umfang:** Erste Prüfung `full`. Suite einmal vorab: `npm test` → 33 Dateien, 214 Tests grün. Danach kam ein QA-Test hinzu; nur diese Datei lief erneut (`kunden.data.test.ts`, 10 von 10 grün), die ganze Suite nicht. **Nachprüfung am 2026-12-18** nach dem Fix von BUG-3 (Commit `d80bab3`): siehe Abschnitt „Nachprüfung nach dem Fix von BUG-3“. Dort steht auch, was aus der ersten Prüfung unverändert gilt.
-**Nutzertest:** Eric hat am 2026-12-18 begonnen, die Schritte selbst durchzuspielen (Gerät und Browser bisher nicht genannt). Sein Fund steht als BUG-5.
+**Nutzertest:** Eric hat am 2026-12-18 begonnen, die Schritte selbst durchzuspielen (Gerät und Browser bisher nicht genannt). Bestätigt: Schritt 1 (Anlegen, „Gültig“), Schritt 2 (erfundene Nummer, „Erneut prüfen“), Schritt 4 teilweise (Namensuche, Meldung bei zu langem Namen, gekürzte Anzeige). Sein Fund aus der Liste steht als BUG-5, die Beobachtung zu Schritt 3 bei AC-12. Offen: Schritt 5, 6, 7, der Rest von Schritt 4 (leere Suche, Breiten) und die Klärung von Schritt 3.
 **Qualitätsstufe:** `prototype` (nur Geheimnisse, Git-Verlauf und Zugangsdaten in der URL sind Pflicht; zusätzlich wurde Row Level Security gelesen, weil das PRD sie vorschreibt).
 
 > Legende: `[x]` in diesem Lauf belegt (Beleg steht in der Zeile) · `[ ] BUG` als fehlerhaft belegt · `[!] NOT VERIFIED` nicht prüfbar, mit Grund
@@ -14,20 +14,20 @@
 
 - [x] **AC-1** Liste mit Spalten, Status, Sortierung — `kunden-liste.tsx:47-75`, `kunden.rules.ts:27-33,68-70`, `kunden/page.tsx:23-30`; Tests `kunden-liste.test.tsx:21`, `ustidnr-status.test.tsx:5` (Code/Test)
 - [x] **AC-2** Leerer Zustand mit Knopf — `kunden-liste.tsx:20-31`, `kunden-liste.test.tsx:53` (Code/Test)
-- [x] **AC-3** Suche über Name und Ort, „Kein Kunde gefunden.“ — `kunden.rules.ts:73-79`, `kunden-liste.tsx:44-45`, `kunden-liste.test.tsx:39,46` (Code/Test)
+- [x] **AC-3** Suche über Name und Ort, „Kein Kunde gefunden.“ — `kunden.rules.ts:73-79`, `kunden-liste.tsx:44-45`, `kunden-liste.test.tsx:39,46` (Code/Test); **vom Nutzer bestätigt** am 2026-12-18 (Nutzertest 4): Die Namensuche funktioniert
 - [ ] **AC-4** BUG-5: Ein Klick auf irgendeine Zeile öffnet immer den untersten Kunden — vom Nutzer im Browser gefunden (Nutzertest 2026-12-18). Die Detailseite selbst (Angaben, Status, Verlauf, Bearbeiten, Löschen) ist nur nach Code belegt: `[id]/page.tsx:35-87`. Beim ersten Lauf stand hier fälschlich `[x]` „nur Code“; das Layoutverhalten war ohne Browser nicht prüfbar.
 - [x] **AC-5** Hinweisleiste, Ladezustand, Fehlerzustand — `FirmendatenHinweis` in `kunden/page.tsx:18`, `neu/page.tsx:15`, `[id]/page.tsx:34`, `bearbeiten/page.tsx:19`; `loading.tsx`; `(geschuetzt)/error.tsx:7-12` (nur Code)
 - [x] **AC-6** Anlegen mit Pflichtfeldern — `kunden.schema.ts:32-36`, `kunden-formular.test.tsx:44`, `kunden.schema.test.ts:20` (Code/Test); **vom Nutzer bestätigt** am 2026-12-18 (Nutzertest 1): ein Unternehmen und eine Privatperson angelegt
 - [x] **AC-7** Privatperson ohne USt-IdNr.-Feld — `kunden-formular.tsx:135,178,103`, `kunden.schema.ts:50-51`, DB-Regel `20261218090000_kunden.sql:18`; `kunden-formular.test.tsx:81,88` (Code/Test)
-- [x] **AC-8** Alle Feldfehler auf einmal, kein Speichern — `kunden.schema.ts:23-67`, `kunden.actions.ts:87-88`; Probe: leeres Formular → 7 Feldfehler; `kunden.actions.test.ts:64`
+- [x] **AC-8** Alle Feldfehler auf einmal, kein Speichern — `kunden.schema.ts:23-67`, `kunden.actions.ts:87-88`; Probe: leeres Formular → 7 Feldfehler; `kunden.actions.test.ts:64`; **vom Nutzer bestätigt** am 2026-12-18 (Nutzertest 4): Ein zu langer Name ergibt beim Anlegen die Meldung „Höchstens 100 Zeichen“
 - [x] **AC-9** Erfolg zeigt „Kunde gespeichert.“ und öffnet den Kunden — `kunden-formular.tsx:55-57`, `kunden.actions.ts:93`; `kunden-formular.test.tsx:44` (Code/Test)
 - [x] **AC-10** Ändern, Kundenart fest — `kunden-formular.tsx:110-114`, `kunden.actions.ts:105-107`, `kunden.data.ts:98`, Spaltenrecht Migration `:34-35`; `kunden.actions.test.ts:106`, `kunden.data.test.ts:58` (Code/Test)
 - [x] **AC-11** USt-IdNr. wird vereinheitlicht — `ust-idnr.rules.ts:7-9`, `kunden.schema.ts:17`; Probe mit geschütztem Leerzeichen und Tab; `kunden.schema.test.ts:49`
-- [x] **AC-12** Hinweis auf doppelte USt-IdNr. mit Namen, Speichern bleibt möglich — `[id]/page.tsx:28,49-56`, `kunden.data.ts:73-83`, Index nicht eindeutig `Migration:24`; **neuer QA-Test** `kunden.data.test.ts` („AC-12“), rot geprüft (Gegenprobe: Ausschluss des eigenen Kunden entfernt und Treffer gekürzt → Test schlägt fehl)
+- [!] **AC-12** Hinweis auf doppelte USt-IdNr. mit Namen, Speichern bleibt möglich — **Nutzertest 3 (2026-12-18): Beim Anlegen erschien kein Hinweis, erst beim erneuten Öffnen des Kunden in den Stammdaten. Einordnung offen (Rückfrage an Eric).** Nach dem Code steht der Hinweis nur auf der Kundenseite, die sich nach dem Speichern öffnet (Design-Entscheidung `design.md:250`); Beleg dafür: `[id]/page.tsx:28,49-56`, `kunden.data.ts:73-83`, Index nicht eindeutig `Migration:24`; **neuer QA-Test** `kunden.data.test.ts` („AC-12“), rot geprüft (Gegenprobe: Ausschluss des eigenen Kunden entfernt und Treffer gekürzt → Test schlägt fehl)
 - [!] **AC-14** Löschen bei vorhandener Rechnung gesperrt — Code vorhanden (`kunden.data.ts:116` übersetzt 23503, `kunde-loeschen-dialog.tsx:51,85` sperrt), nur mit Mocks getestet. Laut Spec erst mit PROJ-4 prüfbar, weil es vorher keine Rechnungen gibt.
 - [x] **AC-13** Löschen mit Rückfrage, Verlauf wird mit gelöscht — `kunde-loeschen-dialog.tsx:41-90`, Kaskade Migration `:93-94`; `kunde-loeschen-dialog.test.tsx:38,45,54` (Code/Test)
 - [x] **AC-15** Prüfung nach dem Speichern, Ergebnis mit Zeitpunkt — `kunden.actions.ts:90-92`, `ustidnr-karte.tsx:62-65`, `kunden.rules.ts:81-93` (Europe/Berlin); `kunden.actions.test.ts:51`, `ustidnr-karte.test.tsx:37`; Live-Antwort von VIES auf eine Dummy-Nummer → „Ungültig“ (Probe); **vom Nutzer bestätigt** am 2026-12-18 (Nutzertest 1): Bei einem Unternehmen mit USt-IdNr. erscheint „Gültig“ (den Zeitpunkt hat er nicht ausdrücklich genannt)
-- [x] **AC-16** „Erneut prüfen“, neueste Prüfung gilt — `kunden.actions.ts:121-133`, `ustidnr-karte.tsx:32-48`, `kunden.rules.ts:46-56`; `kunden.actions.test.ts:126`, `ustidnr-karte.test.tsx:69` (Code/Test)
+- [x] **AC-16** „Erneut prüfen“, neueste Prüfung gilt — **vom Nutzer bestätigt** am 2026-12-18 (Nutzertest 2: erfundene Nummer, „Erneut prüfen“ funktioniert); Code/Test: `kunden.actions.ts:121-133`, `ustidnr-karte.tsx:32-48`, `kunden.rules.ts:46-56`; `kunden.actions.test.ts:126`, `ustidnr-karte.test.tsx:69` (Code/Test)
 - [x] **AC-17** Wartezeit höchstens 10 s, „Prüfe …“ — `vies.integration.ts:7,54`; gemessen: keine Antwort → `nicht_pruefbar/zeitueberschreitung` nach **10013 ms**; `ustidnr-karte.tsx:74-76`, `ustidnr-karte.test.tsx:79`. **Zwei Abweichungen, siehe BUG-2 und BUG-4.**
 - [x] **AC-18** VIES-Ausfall verhindert das Speichern nie — `kunden.actions.ts:90-92`, `vies.integration.ts:56-62,66-68`; `kunden.actions.test.ts:71`, `vies.integration.test.ts:39,46`. Der frühere Vorbehalt (Ausfall von Supabase zwischen den zwei Schreibschritten, BUG-3) ist seit `d80bab3` behoben, siehe Nachprüfung.
 - [x] **AC-19** „Nicht prüfbar“ mit passendem Grund — `vies.integration.ts:27-28,45`, Texte `kunden.rules.ts:39-40`; `vies.integration.test.ts:25,54`. **Hinweis zur Spec:** Die zweite Hälfte („VIES deckt das Präfix nicht ab“) ist über die Oberfläche nicht erreichbar, weil das Schema jedes Präfix außerhalb der EU vorher ablehnt (Probe: CHE…, XI…, GR… → Feldfehler, EC-10). Der Code-Zweig existiert. Das ist ein Widerspruch in der Spec, kein Programmfehler.
@@ -39,7 +39,7 @@
 - [x] **AC-25** Abgemeldet kein Zugriff — **Laufzeit:** `curl -i` auf `/kunden`, `/kunden/neu`, `/kunden/<uuid>`, `/kunden/<uuid>/bearbeiten`, `/kunden/keine-uuid`, `/kunden?x=1` → jeweils `307 location: /anmelden`; auch mit Header `RSC: 1` und mit falschem Cookie; `/kunden/x.png` → 307 über den Layout-Schutz; `curl -L /kunden` landet auf „Anmelden · Calculum“ ohne Kundeninhalt. Code `proxy.ts:14`, `zugang.ts:15-21`.
 - [x] **AC-26** Nur eigene Kunden sichtbar — Row-Level-Security-Policies Migration `:37-56,107-115` (`to authenticated`, `auth.uid() = konto_id`), App nutzt nur die Nutzersitzung (`server.ts:11-13`), fremde Kennung → `notFound()` (`[id]/page.tsx:22-23`). **Laufzeit mit zweitem Konto fehlt**, siehe NOT VERIFIED.
 
-**Ergebnis Akzeptanz:** 24 von 26 Kriterien durch Code, Test oder Schema belegt (AC-25 zusätzlich zur Laufzeit; AC-6 und AC-15 zusätzlich vom Nutzer bestätigt); **AC-4 fehlerhaft (BUG-5)**; **AC-14 NOT VERIFIED** (laut Spec erst mit PROJ-4 prüfbar). Die Prüfer haben keine angemeldete Seite angesehen; vom Nutzer sind bisher Schritt 1 und das Öffnen eines Kunden aus der Liste durchgespielt.
+**Ergebnis Akzeptanz:** 23 von 26 Kriterien durch Code, Test oder Schema belegt (AC-25 zusätzlich zur Laufzeit; AC-3, AC-6, AC-8, AC-15 und AC-16 zusätzlich vom Nutzer bestätigt); **AC-4 fehlerhaft (BUG-5)**; **AC-12 offen** (Nutzertest 3, Rückfrage an Eric); **AC-14 NOT VERIFIED** (laut Spec erst mit PROJ-4 prüfbar). Die Prüfer haben keine angemeldete Seite angesehen; vom Nutzer sind bisher Schritt 1, Schritt 2 und ein Teil von Schritt 4 durchgespielt, dazu das Öffnen eines Kunden aus der Liste und Schritt 3 mit der Rückfrage zu AC-12.
 
 ## Randfälle
 
@@ -49,7 +49,7 @@
 - [x] **EC-4** Nummer geändert, während die Prüfung läuft — `kunden.rules.ts:51-53` (nur Prüfungen zur heutigen Nummer zählen, Status wird nicht gespeichert); `kunden.rules.test.ts:35`
 - [x] **EC-5** Gleichzeitiges Speichern, der letzte Stand gilt — `kunden.data.ts:95-107` (keine Versionsprüfung, so in der Spec entschieden). Kein eigener Test.
 - [x] **EC-6** Sitzung abgelaufen → Anmeldeseite — erste Anweisung jeder Aktion `angemeldetenNutzerHolen()` (`kunden.actions.ts:86,100,123,138`, `zugang.ts:20`), Clients reichen die Weiterleitung weiter; `kunden.actions.test.ts:88`. Mit echter abgelaufener Sitzung nicht geprüft.
-- [!] **EC-7** Sehr langer Name wird gekürzt — Code `kunden-liste.tsx:59,65` (`max-w-64 truncate`). **Braucht Browser.** Risiko: `max-width` auf Tabellenzellen wirkt in der automatischen Tabellenbreite meist nicht, dann scrollt die Tabelle waagrecht statt zu kürzen.
+- [x] **EC-7** Sehr langer Name wird gekürzt — **vom Nutzer bestätigt** am 2026-12-18 (Nutzertest 4, Gerät nicht genannt): Der Name wird gekürzt angezeigt. Code `kunden-liste.tsx:59,65` (`max-w-64 truncate`). Die Breiten 375, 768 und 1440 px sind nicht bestätigt.
 - [x] **EC-8** Privatperson hat keine Prüfung — `ustidnr-karte.tsx:56-60,73`, `kunden.rules.ts:50`, `kunden.actions.ts:126-128`; `ustidnr-karte.test.tsx:62`, `kunden.actions.test.ts:130`
 - [x] **EC-9** Ungültige Eingabe löst weder Speichern noch VIES-Abruf aus — `kunden.actions.ts:87-88`; `kunden.actions.test.ts:64`
 - [x] **EC-10** Unternehmen ohne EU-Nummer, Nicht-EU-Präfix wird abgelehnt — `laender.rules.ts`, `ust-idnr.rules.ts:12-17`; Probe CHE…, XI…, GR… → Feldfehler; `kunden.schema.test.ts:54`
@@ -125,12 +125,12 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 ## Nicht geprüft in diesem Lauf
 
-- [!] Alle angemeldeten Seiten und ihre Darstellung (AC-1 bis AC-13, AC-15 bis AC-22 live) für die Prüfer — keine Zugangsdaten, kein Schreiben in die einzige Cloud-Datenbank. **Nutzertest:** Schritt 1 ist bestätigt; Schritt 2 (erfundene Nummer, „Erneut prüfen“), 3 (doppelte Nummer), 4 (Suche, lange Namen, Breiten), 5 (Löschen), 6 (PROJ-2 AC-3 und AC-7) und 7 (Konsole) stehen noch aus.
+- [!] Alle angemeldeten Seiten und ihre Darstellung (AC-1 bis AC-13, AC-15 bis AC-22 live) für die Prüfer — keine Zugangsdaten, kein Schreiben in die einzige Cloud-Datenbank. **Nutzertest:** Schritt 1 und 2 sind bestätigt, Schritt 4 teilweise (Namensuche, Meldung und Kürzung bei langem Namen). Offen sind Schritt 3 (Klärung zu AC-12), der Rest von Schritt 4 (leere Suche, Breiten), 5 (Löschen), 6 (PROJ-2 AC-3 und AC-7) und 7 (Konsole).
 - [!] AC-14 — erst mit PROJ-4 prüfbar (Spec)
 - [!] AC-23 und AC-26 zur Laufzeit (Änderungs-/Löschversuch am Verlauf und Abfrage als zweites Konto direkt bei Supabase) — keine Zugangsdaten; die Policies wurden nur als Datei gelesen
 - [!] Ob `20261218090000_kunden.sql` in der Cloud-Datenbank genau so liegt — kein Datenbankzugang für die Prüfer. Beim Einspielen am Build-Tag wurden beide Tabellen per MCP geprüft und der Sicherheitshinweis zeigte nur die bekannte Warnung „Leaked Password Protection disabled“.
 - [!] AC-21 elfte Prüfung in echter Sitzung, EC-6 mit echter abgelaufener Sitzung
-- [!] EC-7 und alle Breiten (375 / 768 / 1440 px) — kein Browser
+- [!] Alle Breiten (375 / 768 / 1440 px) — kein Browser; EC-7 selbst hat der Nutzer bestätigt
 - [!] AC-4 Klick irgendwo in der Zeile (`position: relative` auf `<tr>`), AC-17 Knopfzustand, BUG-1 im Browser
 - [!] Browserkonsole und DevTools (Pflicht aus der globalen CLAUDE.md) — nicht verfügbar
 - [!] Server-Aktionen ohne Sitzung zur Laufzeit — auf dem Dev-Server ist das Aktionen-Manifest für die Kundenseiten noch nicht kompiliert, ein POST mit erfundener ID ergibt nur 400. Durch Code und `kunden.actions.test.ts:88` belegt.
@@ -197,7 +197,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
   4. Tatsächlich (vom Nutzer im Browser beobachtet, 2026-12-18, Gerät nicht genannt): Es öffnet sich immer der unterste Kunde.
 - **Ursache (aus dem Code abgeleitet, nicht im Browser nachgestellt):** Jeder Link überdeckt mit seinem `::after` den nächsten positionierten Vorfahren. Ist die Zeile keiner, überdecken alle Links dieselbe große Fläche, und der zuletzt gezeichnete (unterste) liegt oben. Die Links selbst zeigen auf die richtigen Kunden (`kunden-liste.test.tsx:34`); ein Test ohne Browser rechnet kein Layout und sieht den Fehler nicht.
 - **Hinweis für die Behebung:** Der Test muss die Struktur prüfen (zum Beispiel ein Link in jeder Zelle der Zeile oder ein Zeilenklick, der selbst zum Kunden führt), weil kein Test hier Layout sieht. Der Nachweis, dass es behoben ist, ist ein erneuter Klick im Browser.
-- **Workaround:** Mit der Suche auf einen Kunden eingrenzen, dann ist er der unterste.
+- **Workaround:** Mit der Suche auf einen Kunden eingrenzen, dann ist er der unterste. Vom Nutzer bestätigt (Nutzertest 4, 2026-12-18): Mit der Namensuche auf einen Kunden eingegrenzt öffnet sich seine Seite richtig. Das passt zur Ursache.
 
 #### BUG-6: Doppeltes Anlegen bei verlorener Antwort oder Sitzungsende direkt nach dem Anlegen
 - **Schweregrad:** Low
@@ -229,10 +229,10 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 - `features/INDEX.md`, Abschnitt „Deployments“, enthält noch die Vorlagenzeile `v1.0.0 · 2026-01-31 · https://app.example.com · PROJ-1, PROJ-2`, obwohl beide Features nur „Approved“ sind. `/security-check` und `/audit` lesen diese Zeile.
 
 ## Zusammenfassung
-- **Akzeptanzkriterien:** 24/26 belegt (AC-6 und AC-15 zusätzlich vom Nutzer bestätigt), **AC-4 fehlerhaft (BUG-5)**, AC-14 nicht prüfbar (erst mit PROJ-4).
-- **Randfälle:** 8/10 belegt, EC-3 mit Fehler (BUG-1), EC-7 nicht prüfbar (Browser; die lange Namensspalte liegt in derselben Tabelle wie BUG-5 und gehört nach der Behebung mit geprüft).
+- **Akzeptanzkriterien:** 23/26 belegt (AC-3, AC-6, AC-8, AC-15 und AC-16 zusätzlich vom Nutzer bestätigt), **AC-4 fehlerhaft (BUG-5)**, **AC-12 offen** (Rückfrage an Eric zu Nutzertest 3), AC-14 nicht prüfbar (erst mit PROJ-4).
+- **Randfälle:** 9/10 belegt (EC-7 vom Nutzer bestätigt), EC-3 mit Fehler (BUG-1).
 - **Gefundene Fehler gesamt:** 7 (0 kritisch, 1 hoch, 1 mittel, 5 niedrig). **Geschlossen:** BUG-3 (Nachprüfung). **Open:** BUG-5 (High). **Deferred (Vorschlag):** BUG-1, BUG-2, BUG-4, BUG-6, BUG-7.
 - **Sicherheit:** unverändert 9 Prüfungen belegt, 3 NOT VERIFIED; der Fix-Diff brachte keine Geheimnisse, keine Kundendaten in Protokollen oder URLs.
 - **Regression:** keine gefunden (Suite 221 grün, Typprüfung und Build grün, Abgemeldet-Weiterleitungen unverändert).
-- **Produktionsreif:** **NEIN.** BUG-5 (High) ist offen: Aus der Liste lässt sich nur der unterste Kunde öffnen. Zusätzlich fehlen noch Schritte 2 bis 7 des Nutzertests.
-- **Empfehlung:** `/build PROJ-3` für BUG-5, danach `/qa` mit enger Nachprüfung (Diff: `kunden-liste.tsx` und ihr Test) und ein Klick auf jeden Kunden im Browser. Den Nutzertest (Schritte 2, 3, 5, 6, 7 und die Suche mit langen Namen) danach oder parallel durchspielen. BUG-6 und BUG-7 sind Vorschläge für `Deferred`.
+- **Produktionsreif:** **NEIN.** BUG-5 (High) ist offen: Aus der Liste lässt sich nur der unterste Kunde öffnen. Zusätzlich fehlen noch Schritt 5, 6 und 7, der Rest von Schritt 4 (leere Suche, Breiten) und die Klärung von Schritt 3 (AC-12).
+- **Empfehlung:** `/build PROJ-3` für BUG-5, danach `/qa` mit enger Nachprüfung (Diff: `kunden-liste.tsx` und ihr Test) und ein Klick auf jeden Kunden im Browser. Den Nutzertest (Klärung von Schritt 3, dann 5, 6, 7 und der Rest von 4) danach oder parallel durchspielen. BUG-6 und BUG-7 sind Vorschläge für `Deferred`.
