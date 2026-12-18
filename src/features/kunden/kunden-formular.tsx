@@ -21,12 +21,14 @@ import { kundeSchema, type Kunde, type KundeEingabe } from './kunden.schema'
 const LANDAUSWAHL = LAENDER.map(({ code, name }) => ({ value: code, label: name }))
 const DIENSTFEHLER = 'Der Dienst ist gerade nicht erreichbar. Bitte gleich erneut versuchen.'
 const GEDROSSELT = 'Zu viele Prüfungen, bitte in einer Minute erneut versuchen.'
+const KUNDE_FEHLT = 'Dieser Kunde existiert nicht mehr.'
 const NICHT_ABGESCHLOSSEN = 'Die USt-IdNr. ließ sich nicht prüfen. Bitte auf der Kundenseite erneut prüfen.'
 
 // Die Kundenart wählt man nur beim Anlegen; beim Ändern steht sie fest (AC-10).
 export function KundenFormular({ anfang, kundeId }: { anfang: KundeEingabe; kundeId?: string }) {
   const router = useRouter()
   const [dienstfehler, setDienstfehler] = useState<string | null>(null)
+  const [kundeFehlt, setKundeFehlt] = useState(false)
   const [laeuft, starten] = useTransition()
   const {
     register,
@@ -47,12 +49,17 @@ export function KundenFormular({ anfang, kundeId }: { anfang: KundeEingabe; kund
 
   const absenden = handleSubmit(() => {
     setDienstfehler(null)
+    setKundeFehlt(false)
     starten(async () => {
       try {
         // Die Rohwerte senden: der Server prüft und vereinheitlicht selbst noch einmal.
         const werte = getValues()
         const ergebnis = kundeId ? await kundeAendern(kundeId, werte) : await kundeAnlegen(werte)
-        if (ergebnis.ok) {
+        if (ergebnis.ok && ergebnis.pruefung?.art === 'kunde_fehlt') {
+          // Der Kunde wurde während der Prüfung gelöscht: nicht auf seine Seite wechseln, kein „gespeichert“, kein
+          // „Erneut versuchen“ (beim Anlegen entstünde sonst ein zweiter Kunde) (BUG-16, EC-3).
+          setKundeFehlt(true)
+        } else if (ergebnis.ok) {
           toast.success('Kunde gespeichert.')
           if (ergebnis.pruefung?.art === 'gedrosselt') toast.warning(GEDROSSELT)
           if (ergebnis.pruefung?.art === 'nicht_abgeschlossen') toast.warning(NICHT_ABGESCHLOSSEN)
@@ -185,6 +192,12 @@ export function KundenFormular({ anfang, kundeId }: { anfang: KundeEingabe; kund
           {eingabe('email', 'E-Mail-Adresse (freiwillig)', { autoComplete: 'email', type: 'email' })}
         </div>
       </FieldSet>
+
+      {kundeFehlt && (
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>{KUNDE_FEHLT}</AlertDescription>
+        </Alert>
+      )}
 
       {dienstfehler && (
         <Alert variant="destructive">

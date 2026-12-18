@@ -135,7 +135,8 @@ export async function kundeAendern(id: string, eingabe: unknown): Promise<Speich
         ? await pruefungNachSpeichern(nutzer.id, id, daten.ust_idnr)
         : null
     revalidatePath('/kunden')
-    revalidatePath(`/kunden/${id}`)
+    // Fehlt der Kunde inzwischen, bleibt das Formular stehen: Ein Neu-Rendern zeigte „nicht gefunden“ (BUG-16, EC-3).
+    if (pruefung?.art !== 'kunde_fehlt') revalidatePath(`/kunden/${id}`)
     return { ok: true as const, kundeId: id, pruefung }
   })
 }

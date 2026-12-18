@@ -153,6 +153,15 @@ describe('Prüfung scheitert, nachdem der Kunde gespeichert ist (BUG-3)', () => 
 })
 
 describe('Kunde ändern', () => {
+  // BUG-16: Ein Neu-Rendern der Seite eines gelöschten Kunden ersetzt das Formular durch „nicht gefunden“.
+  it('lädt die Kundenseite nicht neu, wenn der Kunde während der Prüfung gelöscht wurde (BUG-16)', async () => {
+    pruefungSpeichern.mockResolvedValue('kunde_fehlt')
+    expect(await kundeAendern('k1', { ...unternehmen, ust_idnr: 'DE987654321' })).toMatchObject({
+      ok: true,
+      pruefung: { art: 'kunde_fehlt' },
+    })
+    expect(neuLaden).not.toHaveBeenCalledWith('/kunden/k1')
+  })
   it('prüft nur bei geänderter Nummer neu (AC-10, AC-20)', async () => {
     expect(await kundeAendern('k1', { ...unternehmen, ust_idnr: 'DE123456789' })).toMatchObject({ ok: true, pruefung: null })
     expect(viesPruefen).not.toHaveBeenCalled()

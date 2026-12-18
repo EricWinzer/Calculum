@@ -157,6 +157,19 @@ describe('Kundenformular', () => {
     expect(screen.queryByText(/Dienst ist gerade nicht erreichbar/)).not.toBeInTheDocument()
   })
 
+  // BUG-16: Wurde der Kunde während der Prüfung gelöscht, führt „gespeichert“ auf eine Seite, die es nicht mehr gibt.
+  it('bleibt auf dem Formular und meldet einen während der Prüfung gelöschten Kunden (BUG-16, EC-3)', async () => {
+    mocks.anlegen.mockResolvedValue({ ok: true, kundeId: 'k6', pruefung: { art: 'kunde_fehlt' } })
+    render(<KundenFormular anfang={LEERER_KUNDE} />)
+    ausfuellen()
+    await absenden()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Dieser Kunde existiert nicht mehr.')
+    expect(mocks.push).not.toHaveBeenCalled()
+    expect(mocks.erfolg).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: 'Erneut versuchen' })).not.toBeInTheDocument()
+  })
+
   it('zeigt Feldfehler des Servers an den Feldern (AC-8)', async () => {
     mocks.anlegen.mockResolvedValue({
       ok: false,

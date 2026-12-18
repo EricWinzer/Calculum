@@ -34,7 +34,7 @@ bleibt „Kunden“ und ist auch auf den Unterseiten aktiv (Regel aus PROJ-2: Ad
 +-- Karte „USt-IdNr.“ (nur Unternehmen): Nummer, Status mit Zeitpunkt, Grund bei „Nicht prüfbar“,
 |   Knopf „Erneut prüfen“ (nur wenn eine Nummer eingetragen ist)
 +-- Karte „Prüfverlauf“ (nur Unternehmen): Tabelle Zeitpunkt · Nummer · Ergebnis · Grund, neueste oben
-+-- Dialog „Kunde löschen?“ (Bestätigen / Abbrechen)
++-- Dialog „Kunde löschen?“ (drei Zeilen: „Kunde“, Name, „und der Prüfverlauf dieses Kunden werden endgültig gelöscht.“; Knöpfe „Löschen“ bzw. „Lösche …“ und „Abbrechen“)
 
 /kunden/[id]/bearbeiten  (Kunde ändern)
 +-- wie „Kunde anlegen“, Kundenart steht nur als Text da und lässt sich nicht ändern
@@ -279,3 +279,11 @@ Abweichungen von der Skizze oben, die beim Bauen entstanden sind. Keine Änderun
   weiter nach oben (EC-6). „Erneut prüfen“ bleibt ein gewöhnlicher Fehler, denn dort ist nichts gespeichert worden.
   Nicht abgedeckt: Geht die Antwort der Aktion auf dem Weg zum Browser verloren, bleibt ein doppeltes Absenden
   möglich. Das bräuchte eine vom Browser vergebene Kennung und damit eine Änderung der Spaltenrechte.
+- **Kunde während der Prüfung gelöscht (BUG-14, BUG-16, EC-3):** Wird der Kunde gelöscht, während die Prüfung läuft,
+  endet sie mit `kunde_fehlt`; gespeichert wird nichts. Die Aktionen laden die Seite des Kunden dann nicht neu, denn
+  das Neu-Rendern ersetzte die Meldung durch „Seite nicht gefunden“. Die Karte „USt-IdNr.“ und das Formular zeigen
+  „Dieser Kunde existiert nicht mehr.“ Das Formular wechselt nicht auf die Kundenseite und bietet kein „Erneut
+  versuchen“ an (beim Anlegen entstünde sonst ein zweiter Kunde).
+- **Lösch-Fenster (BUG-12):** Der Knopf heißt „Löschen“ bzw. „Lösche …“ (nicht „Bestätigen“), der Text steht in drei
+  Zeilen. `seitenkopf.tsx` gehört nach `docs/app-shell.md` zu PROJ-2; in einem `fix(PROJ-3)` kam dort nur eine
+  Umbruchregel für lange Namen hinzu. Ob PROJ-2 dafür einen Vermerk braucht, entscheidet der Nutzer.
