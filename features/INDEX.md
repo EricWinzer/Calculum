@@ -29,9 +29,8 @@
 | PROJ-2 | App-Rahmen & Navigation | Gemeinsamer Rahmen mit Logo, Navigation (Rechnungen, Kunden, Firmendaten), Hell/Dunkel und einheitlichem Seitenaufbau. | Approved | [PROJ-2-app-rahmen-navigation](PROJ-2-app-rahmen-navigation/) | 2026-12-17 |
 | PROJ-3 | Kunden & USt-IdNr.-Prüfung | Nutzer legen ihre Kunden an, pflegen sie und prüfen deren USt-IdNr. über den EU-Dienst VIES. | Approved | [PROJ-3-kunden-ustidnr-pruefung](PROJ-3-kunden-ustidnr-pruefung/) | 2026-12-17 |
 | PROJ-4 | Rechnung schreiben | Nutzer schreiben Rechnungen mit Positionen; die App rechnet Summen und Umsatzsteuer, vergibt die Rechnungsnummer, listet die Rechnungen und zeigt sie als Druckansicht. | Roadmap | — | 2026-12-17 |
-| PROJ-5 | E-Rechnung-Download | Eine Rechnung wird über die ZUGFeRD-API als E-Rechnung (XML nach EN 16931) erzeugt und lokal als Datei gespeichert. | Roadmap | — | 2026-12-17 |
 
-**Build order:** P0 (MVP): PROJ-1 → PROJ-2 → PROJ-3 → PROJ-4 · P1: PROJ-5 (braucht PROJ-4 und „Rechnung erzeugen“ in der ZUGFeRD-API)
+**Build order:** PROJ-1 → PROJ-2 → PROJ-3 → PROJ-4. Die E-Rechnung (frühere ID PROJ-5, ZUGFeRD-API) ist ein späteres Vorhaben und steht im PRD unter „Nicht-Ziele in Version 1“; die ID PROJ-5 wird nicht neu vergeben.
 
 <!-- Add features above this line -->
 
@@ -39,6 +38,6 @@
 
 > One line per release, written by `/deploy` — **the single deployment record**: tag · date · production URL · the features it shipped. `/security-check` reads the production URL here, `/audit` expects every Deployed feature on one line. A feature that was live before the kit arrived (reconstructed from code) gets its line from `/qa`: `live before the kit — verified by /qa on <date> · PROJ-X`.
 
-- _v1.0.0 · 2026-01-31 · https://app.example.com · PROJ-1, PROJ-2_
+_Noch kein Release: Die Vorgabe verlangt kein Deployment._
 
 ## Next Available ID: PROJ-6
