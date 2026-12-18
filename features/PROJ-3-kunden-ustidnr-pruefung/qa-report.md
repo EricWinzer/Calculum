@@ -277,7 +277,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-4: Knopftext beim Speichern weicht von der Spec ab
 - **Schweregrad:** Low
-- **Status:** Deferred (Vorschlag)
+- **Status:** Deferred (Entscheidung des Nutzers 2026-12-18: Spec anpassen, Text „Speichere und prüfe …“ bleibt; Umsetzung per `/refine PROJ-3`, nicht per `/build`)
 - **Class:** Abweichung des Builds von der Spec, nur im Design notiert
 - **Control / AC:** AC-17
 - **Sweep:** `grep -rn "prüfe …\|Prüfe …" src --include=*.tsx | grep -v .test.` — 2 Treffer
@@ -300,7 +300,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-6: Doppeltes Anlegen bei verlorener Antwort oder Sitzungsende direkt nach dem Anlegen
 - **Schweregrad:** Low
-- **Status:** Deferred (Vorschlag)
+- **Status:** Deferred (Entscheidung des Nutzers 2026-12-18: als bekannt belassen, keine Änderung der Spaltenrechte; `/build` fasst es nicht an)
 - **Class:** Wie BUG-3: Mehrstufige Anlege-Aktion, deren Wiederholung nach einem Teilerfolg doppelt anlegt (Restfälle, die der Fix nicht erfasst)
 - **Control / AC:** AC-6, EC-6
 - **Sweep:** `grep -rn "\.insert(" src --include=*.ts | grep -v .test.` — 2 Treffer (`kunden.data.ts:89`, `:131`)
@@ -369,7 +369,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-13: Die Maus-Links der Zeile verlängern die Linkliste für Screenreader
 - **Schweregrad:** Low
-- **Status:** Deferred (Vorschlag; entsteht durch den Fix von BUG-9)
+- **Status:** Deferred (Entscheidung des Nutzers 2026-12-18: belassen, Klickverhalten bleibt wie bestätigt; entsteht durch den Fix von BUG-9)
 - **Class:** Reine Maus-Links (`tabindex="-1"`) bleiben im Zugriffsbaum und vervielfachen die Linkliste mit Namen, die nur in der Tabelle verständlich sind
 - **Control / AC:** AC-1 (Liste), WCAG 2.4.4 (Stufe A bleibt erfüllt, weil der Zweck im Tabellenkontext erkennbar ist)
 - **Sweep:** `grep -rn "<ZeilenLink" src --include='*.tsx' | grep -v "\.test\."` → 3 Treffer (`kunden-liste.tsx:81,86,89`)
