@@ -186,7 +186,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 ## Nachprüfung nach den Fixes von BUG-1, BUG-2, BUG-7 und BUG-11 (2026-12-18)
 
-**Art:** Nachprüfung (Re-verification). Anlass: Batch `/build PROJ-3 deferred` (Commit `5a7e2c1`-Nachfolger von `fe339b4`, Titel „fix(PROJ-3): BUG-1, BUG-2, BUG-7, BUG-11“).
+**Art:** Nachprüfung (Re-verification). Anlass: Batch `/build PROJ-3 deferred` (Commit `48a6d97`, „fix(PROJ-3): BUG-1, BUG-2, BUG-7, BUG-11“).
 **Umfang:** `git diff --stat fe339b4..HEAD` → 7 Dateien, +52/−9. Produktionsdateien: `ustidnr-karte.tsx`, `vies.integration.ts`, `kunden.actions.ts`, `src/app/(geschuetzt)/kunden/[id]/page.tsx`. Kein gemeinsamer Code, keine Datenschicht, kein Schema. Zwei unabhängige Prüfläufe (Abnahme; Sicherheit mit Regression), zusammengeführt von der Hauptsitzung.
 **Unverändert seit `fe339b4`, nicht erneut geprüft:** alle übrigen AC und EC. Migrationsprüfung entfällt (`supabase/` nicht im Diff).
 **Suite einmal vorab (Hauptsitzung):** `npm test` → 34 Dateien, 229 Tests grün. Beim Build zusätzlich `npm run check` (Lint, Typen, Struktur, Tests, Build) Exit 0. Rot-Beweis der drei neuen Tests im Build: ohne Fix schlagen genau diese drei fehl.
