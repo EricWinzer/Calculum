@@ -20,7 +20,7 @@
 
 ## Ebene 3 — Daten und Aktionen
 
-- [ ] T8  Datenzugriff und Server Actions: `kundeAnlegen`, `kundeAendern`, `ustIdnrPruefen`, `kundeLoeschen`, gemeinsame Prüfung (Drosselung, VIES, Verlaufseintrag), doppelte Nummer, mit Test (Supabase und VIES nachgebildet)  · files: src/features/kunden/kunden.data.ts, src/features/kunden/kunden.actions.ts, src/features/kunden/kunden.actions.test.ts  · → AC-9, AC-10, AC-12, AC-13, AC-14, AC-15, AC-16, AC-18, AC-20, AC-21, AC-24, AC-25, AC-26, EC-2, EC-3, EC-5, EC-6
+- [x] T8  Datenzugriff und Server Actions: `kundeAnlegen`, `kundeAendern`, `ustIdnrPruefen`, `kundeLoeschen`, gemeinsame Prüfung (Drosselung, VIES, Verlaufseintrag), doppelte Nummer, mit Test (Supabase und VIES nachgebildet)  · files: src/features/kunden/kunden.data.ts, src/features/kunden/kunden.actions.ts, src/features/kunden/kunden.actions.test.ts  · → AC-9, AC-10, AC-12, AC-13, AC-14, AC-15, AC-16, AC-18, AC-20, AC-21, AC-24, AC-25, AC-26, EC-2, EC-3, EC-5, EC-6
 
 ## Ebene 4 — Komponenten
 
