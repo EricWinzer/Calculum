@@ -14,13 +14,14 @@ import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { LAENDER } from '@/lib/formate/laender.rules'
-import { kundeAendern, kundeAnlegen, type PruefAusgang } from './kunden.actions'
+import { kundeAendern, kundeAnlegen } from './kunden.actions'
 import { KUNDENART_TEXT, type Kundenart } from './kunden.rules'
 import { kundeSchema, type Kunde, type KundeEingabe } from './kunden.schema'
 
 const LANDAUSWAHL = LAENDER.map(({ code, name }) => ({ value: code, label: name }))
 const DIENSTFEHLER = 'Der Dienst ist gerade nicht erreichbar. Bitte gleich erneut versuchen.'
 const GEDROSSELT = 'Zu viele Prüfungen, bitte in einer Minute erneut versuchen.'
+const NICHT_ABGESCHLOSSEN = 'Die USt-IdNr. ließ sich nicht prüfen. Bitte auf der Kundenseite erneut prüfen.'
 
 // Die Kundenart wählt man nur beim Anlegen; beim Ändern steht sie fest (AC-10).
 export function KundenFormular({ anfang, kundeId }: { anfang: KundeEingabe; kundeId?: string }) {
@@ -53,7 +54,8 @@ export function KundenFormular({ anfang, kundeId }: { anfang: KundeEingabe; kund
         const ergebnis = kundeId ? await kundeAendern(kundeId, werte) : await kundeAnlegen(werte)
         if (ergebnis.ok) {
           toast.success('Kunde gespeichert.')
-          if ((ergebnis.pruefung as PruefAusgang | null)?.art === 'gedrosselt') toast.warning(GEDROSSELT)
+          if (ergebnis.pruefung?.art === 'gedrosselt') toast.warning(GEDROSSELT)
+          if (ergebnis.pruefung?.art === 'nicht_abgeschlossen') toast.warning(NICHT_ABGESCHLOSSEN)
           router.push(`/kunden/${ergebnis.kundeId}`)
         } else if (ergebnis.code === 'eingabe_ungueltig') {
           for (const [feld, meldung] of Object.entries(ergebnis.feldfehler ?? {})) {

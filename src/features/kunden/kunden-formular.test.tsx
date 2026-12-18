@@ -143,6 +143,20 @@ describe('Kundenformular', () => {
     expect(mocks.warnung).toHaveBeenCalledWith('Zu viele Prüfungen, bitte in einer Minute erneut versuchen.')
   })
 
+  it('weist darauf hin, dass die Prüfung nicht abgeschlossen werden konnte, der Kunde ist gespeichert (BUG-3)', async () => {
+    mocks.anlegen.mockResolvedValue({ ok: true, kundeId: 'k5', pruefung: { art: 'nicht_abgeschlossen' } })
+    render(<KundenFormular anfang={LEERER_KUNDE} />)
+    ausfuellen()
+    await absenden()
+
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/kunden/k5'))
+    expect(mocks.erfolg).toHaveBeenCalledWith('Kunde gespeichert.')
+    expect(mocks.warnung).toHaveBeenCalledWith(
+      'Die USt-IdNr. ließ sich nicht prüfen. Bitte auf der Kundenseite erneut prüfen.',
+    )
+    expect(screen.queryByText(/Dienst ist gerade nicht erreichbar/)).not.toBeInTheDocument()
+  })
+
   it('zeigt Feldfehler des Servers an den Feldern (AC-8)', async () => {
     mocks.anlegen.mockResolvedValue({
       ok: false,

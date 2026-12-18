@@ -271,3 +271,11 @@ Abweichungen von der Skizze oben, die beim Bauen entstanden sind. Keine Änderun
   der Status lautet „Noch nicht geprüft“ (AC-21).
 - **Hilfsfunktionen für das Formular** (`LEERER_KUNDE`, `fuersFormular`) liegen in `kunden.rules.ts`, weil die
   Seiten (Server) sie brauchen und eine Client-Datei sie nicht herausgeben kann.
+- **Prüfung scheitert nach dem Speichern (BUG-3):** Ist der Kunde angelegt oder geändert und scheitert danach das
+  Schreiben der Prüfung (Dienst nicht erreichbar oder anderer Fehler), meldet die Aktion „gespeichert“ mit dem
+  Ausgang `nicht_abgeschlossen`. Eine Fehlermeldung mit „Erneut versuchen“ hätte beim zweiten Absenden einen
+  doppelten Kunden angelegt. Das Formular zeigt eine Warnung („Die USt-IdNr. ließ sich nicht prüfen. Bitte auf der
+  Kundenseite erneut prüfen.“), der Status lautet „Noch nicht geprüft“. Nur die Weiterleitung zur Anmeldung geht
+  weiter nach oben (EC-6). „Erneut prüfen“ bleibt ein gewöhnlicher Fehler, denn dort ist nichts gespeichert worden.
+  Nicht abgedeckt: Geht die Antwort der Aktion auf dem Weg zum Browser verloren, bleibt ein doppeltes Absenden
+  möglich. Das bräuchte eine vom Browser vergebene Kennung und damit eine Änderung der Spaltenrechte.

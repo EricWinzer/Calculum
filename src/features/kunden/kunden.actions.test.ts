@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation'
 import { kundeAendern, kundeAnlegen, kundeLoeschen, ustIdnrPruefen } from './kunden.actions'
 
 const nutzerHolen = vi.fn()
@@ -8,13 +9,14 @@ const loeschen = vi.fn()
 const pruefungSpeichern = vi.fn()
 const pruefungBeginnen = vi.fn()
 const viesPruefen = vi.fn()
+const neuLaden = vi.fn()
 
 const { DienstNichtErreichbar } = vi.hoisted(() => ({
   DienstNichtErreichbar: class DienstNichtErreichbar extends Error {},
 }))
 
 vi.mock('server-only', () => ({}))
-vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
+vi.mock('next/cache', () => ({ revalidatePath: (...a: unknown[]) => neuLaden(...a) }))
 vi.mock('@/lib/auth/zugang', () => ({
   angemeldetenNutzerHolen: () => nutzerHolen(),
   DienstNichtErreichbar,
@@ -93,6 +95,40 @@ describe('Kunde anlegen', () => {
   it('meldet, wenn der Dienst nicht erreichbar ist', async () => {
     anlegen.mockRejectedValue(new DienstNichtErreichbar())
     expect(await kundeAnlegen(unternehmen)).toMatchObject({ ok: false, code: 'dienst_nicht_erreichbar' })
+  })
+})
+
+// BUG-3: Ist der Kunde gespeichert und scheitert danach nur die Prüfung, ist das ein Teilerfolg.
+// Eine Fehlermeldung mit „Erneut versuchen“ würde den Kunden beim zweiten Absenden doppelt anlegen.
+describe('Prüfung scheitert, nachdem der Kunde gespeichert ist (BUG-3)', () => {
+  it('meldet das Anlegen als gespeichert, auch wenn der Dienst beim Schreiben der Prüfung ausfällt', async () => {
+    pruefungSpeichern.mockRejectedValue(new DienstNichtErreichbar())
+    expect(await kundeAnlegen(unternehmen)).toEqual({ ok: true, kundeId: 'k1', pruefung: { art: 'nicht_abgeschlossen' } })
+    expect(anlegen).toHaveBeenCalledTimes(1)
+    expect(neuLaden).toHaveBeenCalledWith('/kunden')
+  })
+  it('gilt auch für jeden anderen Fehler beim Schreiben der Prüfung', async () => {
+    pruefungSpeichern.mockRejectedValue(new Error('Kunden Speichern der Prüfung fehlgeschlagen'))
+    expect(await kundeAnlegen(unternehmen)).toEqual({ ok: true, kundeId: 'k1', pruefung: { art: 'nicht_abgeschlossen' } })
+  })
+  it('meldet das Ändern als gespeichert, auch wenn die Prüfung danach scheitert', async () => {
+    pruefungSpeichern.mockRejectedValue(new DienstNichtErreichbar())
+    expect(await kundeAendern('k1', { ...unternehmen, ust_idnr: 'DE987654321' })).toEqual({
+      ok: true,
+      kundeId: 'k1',
+      pruefung: { art: 'nicht_abgeschlossen' },
+    })
+    expect(neuLaden).toHaveBeenCalledWith('/kunden/k1')
+  })
+  it('leitet bei beendeter Sitzung weiter, statt einen Teilerfolg zu melden (EC-6)', async () => {
+    pruefungSpeichern.mockImplementation(() => {
+      redirect('/anmelden')
+    })
+    await expect(kundeAnlegen(unternehmen)).rejects.toMatchObject({ digest: expect.stringContaining('NEXT_REDIRECT') })
+  })
+  it('meldet beim Erneut-Prüfen weiter einen Fehler, denn dort ist nichts gespeichert worden (AC-16)', async () => {
+    pruefungSpeichern.mockRejectedValue(new DienstNichtErreichbar())
+    expect(await ustIdnrPruefen('k1')).toMatchObject({ ok: false, code: 'dienst_nicht_erreichbar' })
   })
 })
 

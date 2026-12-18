@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { unstable_rethrow } from 'next/navigation'
 import { angemeldetenNutzerHolen, DienstNichtErreichbar } from '@/lib/auth/zugang'
 import {
   kundeAendern as aendern,
@@ -22,12 +23,15 @@ export type PruefAusgang =
   | { art: 'gedrosselt' }
   | { art: 'kunde_fehlt' }
 
+// Nach dem Speichern kommt noch die Prüfung. Scheitert sie, ist der Kunde trotzdem gespeichert.
+export type PruefNachSpeichern = PruefAusgang | { art: 'nicht_abgeschlossen' }
+
 type Fehler =
   | { ok: false; code: 'eingabe_ungueltig'; meldung: string; feldfehler: Feldfehler }
   | { ok: false; code: 'kunde_nicht_gefunden'; meldung: string }
   | { ok: false; code: 'dienst_nicht_erreichbar'; meldung: string }
 
-export type SpeicherErgebnis = { ok: true; kundeId: string; pruefung: PruefAusgang | null } | Fehler
+export type SpeicherErgebnis = { ok: true; kundeId: string; pruefung: PruefNachSpeichern | null } | Fehler
 export type PruefErgebnis =
   | { ok: true; pruefung: PruefAusgang }
   | Fehler
@@ -81,6 +85,18 @@ async function pruefungDurchfuehren(kontoId: string, kundeId: string, nummer: st
   return { art: 'geprueft', ergebnis: antwort.ergebnis, grund }
 }
 
+// Die Prüfung nach dem Speichern. Ein Fehler hier ist ein Teilerfolg und kein Fehlschlag: Meldete die
+// Aktion „nicht erreichbar“, würde ein zweites Absenden den Kunden doppelt anlegen (BUG-3).
+// Nur die Weiterleitung zur Anmeldung geht weiter nach oben (EC-6).
+async function pruefungNachSpeichern(kontoId: string, kundeId: string, nummer: string): Promise<PruefNachSpeichern> {
+  try {
+    return await pruefungDurchfuehren(kontoId, kundeId, nummer)
+  } catch (ursache) {
+    unstable_rethrow(ursache)
+    return { art: 'nicht_abgeschlossen' }
+  }
+}
+
 export async function kundeAnlegen(eingabe: unknown): Promise<SpeicherErgebnis> {
   return mitDienstfehler(async () => {
     const nutzer = await angemeldetenNutzerHolen()
@@ -89,7 +105,7 @@ export async function kundeAnlegen(eingabe: unknown): Promise<SpeicherErgebnis> 
 
     const kundeId = await anlegen(daten)
     // Zuerst gespeichert, dann geprüft: Der Kunde bleibt auch bei einem Ausfall von VIES erhalten.
-    const pruefung = daten.ust_idnr ? await pruefungDurchfuehren(nutzer.id, kundeId, daten.ust_idnr) : null
+    const pruefung = daten.ust_idnr ? await pruefungNachSpeichern(nutzer.id, kundeId, daten.ust_idnr) : null
     revalidatePath('/kunden')
     return { ok: true as const, kundeId, pruefung }
   })
@@ -110,7 +126,7 @@ export async function kundeAendern(id: string, eingabe: unknown): Promise<Speich
     if (!(await aendern(id, daten))) return kundeNichtGefunden()
     const pruefung =
       daten.ust_idnr && pruefungNoetig(alt.ust_idnr, daten.ust_idnr)
-        ? await pruefungDurchfuehren(nutzer.id, id, daten.ust_idnr)
+        ? await pruefungNachSpeichern(nutzer.id, id, daten.ust_idnr)
         : null
     revalidatePath('/kunden')
     revalidatePath(`/kunden/${id}`)
