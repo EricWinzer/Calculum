@@ -4,7 +4,7 @@
 **App-URL:** `http://localhost:3000` (Dev-Server, `probe.kind: http`). Es standen **weder Anmeldedaten noch ein Browser** zur Verfügung, und in die einzige Cloud-Datenbank (ADR-001) durfte nichts geschrieben werden. Deshalb konnte **keine angemeldete Seite beobachtet werden**. Beobachtet wurde nur der abgemeldete Zustand per `curl`. Alles andere ist durch Code, Schema und Tests belegt, nicht durch Ansehen.
 **Prüfer:** QA Engineer (KI), drei unabhängige Prüfläufe (Akzeptanz, Sicherheit, Regression), zusammengeführt von der Hauptsitzung; Nachprüfung: ein unabhängiger Prüflauf mit allen drei Bereichen
 **Umfang:** Erste Prüfung `full`. Suite einmal vorab: `npm test` → 33 Dateien, 214 Tests grün. Danach kam ein QA-Test hinzu; nur diese Datei lief erneut (`kunden.data.test.ts`, 10 von 10 grün), die ganze Suite nicht. **Nachprüfung am 2026-12-18** nach dem Fix von BUG-3 (Commit `d80bab3`): siehe Abschnitt „Nachprüfung nach dem Fix von BUG-3“. Dort steht auch, was aus der ersten Prüfung unverändert gilt.
-**Nutzertest:** Eric hat am 2026-12-18 begonnen, die Schritte selbst durchzuspielen (Gerät und Browser bisher nicht genannt). Bestätigt: Schritt 1 (Anlegen, „Gültig“), Schritt 2 (erfundene Nummer, „Erneut prüfen“), Schritt 4 teilweise (Namensuche, Meldung bei zu langem Namen, gekürzte Anzeige), Schritt 5 (Löschen mit Rückfrage). Sein Fund aus der Liste steht als BUG-5, der aus dem Löschfenster als BUG-8, die Beobachtung zu Schritt 3 bei AC-12. Offen: Schritt 6, 7, der Rest von Schritt 4 (leere Suche, Breiten) und die Klärung von Schritt 3.
+**Nutzertest:** Eric hat am 2026-12-18 begonnen, die Schritte selbst durchzuspielen (Geräte: Mac mit Safari und iPhone; der Browser auf dem iPhone ist nicht genannt, die Ergebnisse waren dort gleich, nur BUG-5 trat dort nicht auf). Bestätigt: Schritt 1 (Anlegen, „Gültig“), Schritt 2 (erfundene Nummer, „Erneut prüfen“), Schritt 4 teilweise (Namensuche, Meldung bei zu langem Namen, gekürzte Anzeige), Schritt 5 (Löschen mit Rückfrage). Sein Fund aus der Liste steht als BUG-5, der aus dem Löschfenster als BUG-8, die Beobachtung zu Schritt 3 bei AC-12. Schritt 7 (Konsole) ist auf beiden Geräten bestätigt: keine roten Fehler. Offen: Schritt 6 (PROJ-2 AC-3 und AC-7), der Rest von Schritt 4 (leere Suche, genaue Breiten) und die Klärung von Schritt 3.
 **Qualitätsstufe:** `prototype` (nur Geheimnisse, Git-Verlauf und Zugangsdaten in der URL sind Pflicht; zusätzlich wurde Row Level Security gelesen, weil das PRD sie vorschreibt).
 
 > Legende: `[x]` in diesem Lauf belegt (Beleg steht in der Zeile) · `[ ] BUG` als fehlerhaft belegt · `[!] NOT VERIFIED` nicht prüfbar, mit Grund
@@ -39,7 +39,7 @@
 - [x] **AC-25** Abgemeldet kein Zugriff — **Laufzeit:** `curl -i` auf `/kunden`, `/kunden/neu`, `/kunden/<uuid>`, `/kunden/<uuid>/bearbeiten`, `/kunden/keine-uuid`, `/kunden?x=1` → jeweils `307 location: /anmelden`; auch mit Header `RSC: 1` und mit falschem Cookie; `/kunden/x.png` → 307 über den Layout-Schutz; `curl -L /kunden` landet auf „Anmelden · Calculum“ ohne Kundeninhalt. Code `proxy.ts:14`, `zugang.ts:15-21`.
 - [x] **AC-26** Nur eigene Kunden sichtbar — Row-Level-Security-Policies Migration `:37-56,107-115` (`to authenticated`, `auth.uid() = konto_id`), App nutzt nur die Nutzersitzung (`server.ts:11-13`), fremde Kennung → `notFound()` (`[id]/page.tsx:22-23`). **Laufzeit mit zweitem Konto fehlt**, siehe NOT VERIFIED.
 
-**Ergebnis Akzeptanz:** 23 von 26 Kriterien durch Code, Test oder Schema belegt (AC-25 zusätzlich zur Laufzeit; AC-3, AC-6, AC-8, AC-15 und AC-16 zusätzlich vom Nutzer bestätigt); **AC-4 fehlerhaft (BUG-5)**; **AC-12 offen** (Nutzertest 3, Rückfrage an Eric); **AC-14 NOT VERIFIED** (laut Spec erst mit PROJ-4 prüfbar). Die Prüfer haben keine angemeldete Seite angesehen; vom Nutzer sind bisher Schritt 1, Schritt 2 und ein Teil von Schritt 4 durchgespielt, dazu das Öffnen eines Kunden aus der Liste und Schritt 3 mit der Rückfrage zu AC-12.
+**Ergebnis Akzeptanz:** 23 von 26 Kriterien durch Code, Test oder Schema belegt (AC-25 zusätzlich zur Laufzeit; AC-3, AC-6, AC-8, AC-15 und AC-16 zusätzlich vom Nutzer bestätigt); **AC-4 fehlerhaft (BUG-5)**; **AC-12 offen** (Nutzertest 3, Rückfrage an Eric); **AC-14 NOT VERIFIED** (laut Spec erst mit PROJ-4 prüfbar). Die Prüfer haben keine angemeldete Seite angesehen; vom Nutzer sind Schritt 1, 2, 5 und 7 und ein Teil von Schritt 4 durchgespielt (Mac/Safari und iPhone), dazu Schritt 3 mit der Rückfrage zu AC-12.
 
 ## Randfälle
 
@@ -49,7 +49,7 @@
 - [x] **EC-4** Nummer geändert, während die Prüfung läuft — `kunden.rules.ts:51-53` (nur Prüfungen zur heutigen Nummer zählen, Status wird nicht gespeichert); `kunden.rules.test.ts:35`
 - [x] **EC-5** Gleichzeitiges Speichern, der letzte Stand gilt — `kunden.data.ts:95-107` (keine Versionsprüfung, so in der Spec entschieden). Kein eigener Test.
 - [x] **EC-6** Sitzung abgelaufen → Anmeldeseite — erste Anweisung jeder Aktion `angemeldetenNutzerHolen()` (`kunden.actions.ts:86,100,123,138`, `zugang.ts:20`), Clients reichen die Weiterleitung weiter; `kunden.actions.test.ts:88`. Mit echter abgelaufener Sitzung nicht geprüft.
-- [x] **EC-7** Sehr langer Name wird gekürzt — **vom Nutzer bestätigt** am 2026-12-18 (Nutzertest 4, Gerät nicht genannt): Der Name wird gekürzt angezeigt. Code `kunden-liste.tsx:59,65` (`max-w-64 truncate`). Die Breiten 375, 768 und 1440 px sind nicht bestätigt.
+- [x] **EC-7** Sehr langer Name wird gekürzt — **vom Nutzer bestätigt** am 2026-12-18 (Nutzertest 4, Mac/Safari und iPhone): Der Name wird gekürzt angezeigt. Code `kunden-liste.tsx:59,65` (`max-w-64 truncate`). Die Breiten 375, 768 und 1440 px sind nicht bestätigt.
 - [x] **EC-8** Privatperson hat keine Prüfung — `ustidnr-karte.tsx:56-60,73`, `kunden.rules.ts:50`, `kunden.actions.ts:126-128`; `ustidnr-karte.test.tsx:62`, `kunden.actions.test.ts:130`
 - [x] **EC-9** Ungültige Eingabe löst weder Speichern noch VIES-Abruf aus — `kunden.actions.ts:87-88`; `kunden.actions.test.ts:64`
 - [x] **EC-10** Unternehmen ohne EU-Nummer, Nicht-EU-Präfix wird abgelehnt — `laender.rules.ts`, `ust-idnr.rules.ts:12-17`; Probe CHE…, XI…, GR… → Feldfehler; `kunden.schema.test.ts:54`
@@ -125,14 +125,14 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 ## Nicht geprüft in diesem Lauf
 
-- [!] Alle angemeldeten Seiten und ihre Darstellung (AC-1 bis AC-13, AC-15 bis AC-22 live) für die Prüfer — keine Zugangsdaten, kein Schreiben in die einzige Cloud-Datenbank. **Nutzertest:** Schritt 1 und 2 sind bestätigt, Schritt 4 teilweise (Namensuche, Meldung und Kürzung bei langem Namen). Schritt 5 ist bestätigt (mit BUG-8). Offen sind Schritt 3 (Klärung zu AC-12), der Rest von Schritt 4 (leere Suche, Breiten), 6 (PROJ-2 AC-3 und AC-7) und 7 (Konsole).
+- [!] Alle angemeldeten Seiten und ihre Darstellung (AC-1 bis AC-13, AC-15 bis AC-22 live) für die Prüfer — keine Zugangsdaten, kein Schreiben in die einzige Cloud-Datenbank. **Nutzertest:** Schritt 1, 2, 5 (mit BUG-8) und 7 sind bestätigt, Schritt 4 teilweise (Namensuche, Meldung und Kürzung bei langem Namen); alles auf Mac/Safari und iPhone. Offen sind Schritt 3 (Klärung zu AC-12), der Rest von Schritt 4 (leere Suche, genaue Breiten) und 6 (PROJ-2 AC-3 und AC-7).
 - [!] AC-14 — erst mit PROJ-4 prüfbar (Spec)
 - [!] AC-23 und AC-26 zur Laufzeit (Änderungs-/Löschversuch am Verlauf und Abfrage als zweites Konto direkt bei Supabase) — keine Zugangsdaten; die Policies wurden nur als Datei gelesen
 - [!] Ob `20261218090000_kunden.sql` in der Cloud-Datenbank genau so liegt — kein Datenbankzugang für die Prüfer. Beim Einspielen am Build-Tag wurden beide Tabellen per MCP geprüft und der Sicherheitshinweis zeigte nur die bekannte Warnung „Leaked Password Protection disabled“.
 - [!] AC-21 elfte Prüfung in echter Sitzung, EC-6 mit echter abgelaufener Sitzung
 - [!] Alle Breiten (375 / 768 / 1440 px) — kein Browser; EC-7 selbst hat der Nutzer bestätigt
 - [!] AC-4 Klick irgendwo in der Zeile (`position: relative` auf `<tr>`), AC-17 Knopfzustand, BUG-1 im Browser
-- [!] Browserkonsole und DevTools (Pflicht aus der globalen CLAUDE.md) — nicht verfügbar
+- [x] Browserkonsole (Pflicht aus der globalen CLAUDE.md) — **vom Nutzer bestätigt** am 2026-12-18 (Nutzertest 7), Mac/Safari und iPhone: keine roten Fehler auf den von ihm besuchten Seiten. Die Prüfer hatten keine DevTools.
 - [!] Server-Aktionen ohne Sitzung zur Laufzeit — auf dem Dev-Server ist das Aktionen-Manifest für die Kundenseiten noch nicht kompiliert, ein POST mit erfundener ID ergibt nur 400. Durch Code und `kunden.actions.test.ts:88` belegt.
 - [!] Seitenübergreifend: Cross-Browser (Chrome, Firefox, Safari) — kein Browser
 
@@ -194,9 +194,9 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
   1. Mindestens zwei Kunden anlegen und die Liste `/kunden` öffnen.
   2. Auf irgendeinen Kunden klicken.
   3. Erwartet: Der angeklickte Kunde öffnet sich.
-  4. Tatsächlich (vom Nutzer im Browser beobachtet, 2026-12-18, Gerät nicht genannt): Es öffnet sich immer der unterste Kunde.
-- **Ursache (aus dem Code abgeleitet, nicht im Browser nachgestellt):** Jeder Link überdeckt mit seinem `::after` den nächsten positionierten Vorfahren. Ist die Zeile keiner, überdecken alle Links dieselbe große Fläche, und der zuletzt gezeichnete (unterste) liegt oben. Die Links selbst zeigen auf die richtigen Kunden (`kunden-liste.test.tsx:34`); ein Test ohne Browser rechnet kein Layout und sieht den Fehler nicht.
-- **Hinweis für die Behebung:** Der Test muss die Struktur prüfen (zum Beispiel ein Link in jeder Zelle der Zeile oder ein Zeilenklick, der selbst zum Kunden führt), weil kein Test hier Layout sieht. Der Nachweis, dass es behoben ist, ist ein erneuter Klick im Browser.
+  4. Tatsächlich (vom Nutzer beobachtet, 2026-12-18, **Mac/Safari**): Es öffnet sich immer der unterste Kunde. **Auf dem iPhone lässt sich jeder Kunde korrekt öffnen (Nutzer, 2026-12-18).**
+- **Ursache (aus dem Code abgeleitet, nicht im Browser nachgestellt):** Jeder Link überdeckt mit seinem `::after` den nächsten positionierten Vorfahren. Ist die Zeile keiner, überdecken alle Links dieselbe große Fläche, und der zuletzt gezeichnete (unterste) liegt oben. **Nicht bestätigt:** Dass es auf dem iPhone geht und auf dem Mac nicht, passt zu einer Browserversion, die die Zeile nicht als Bezugsrahmen nimmt, ist aber kein Beweis; die Ursache kann auch am Layout (Breite, Zeigergerät) liegen. Die Links selbst zeigen auf die richtigen Kunden (`kunden-liste.test.tsx:34`); ein Test ohne Browser rechnet kein Layout und sieht den Fehler nicht.
+- **Hinweis für die Behebung:** Der Test muss die Struktur prüfen (zum Beispiel ein Link in jeder Zelle der Zeile oder ein Zeilenklick, der selbst zum Kunden führt), weil kein Test hier Layout sieht. Der Nachweis, dass es behoben ist, ist ein erneuter Klick auf jeden Kunden auf dem Mac in Safari, wo der Fehler auftritt; das iPhone zeigt ihn nicht.
 - **Workaround:** Mit der Suche auf einen Kunden eingrenzen, dann ist er der unterste. Vom Nutzer bestätigt (Nutzertest 4, 2026-12-18): Mit der Namensuche auf einen Kunden eingegrenzt öffnet sich seine Seite richtig. Das passt zur Ursache.
 
 #### BUG-6: Doppeltes Anlegen bei verlorener Antwort oder Sitzungsende direkt nach dem Anlegen
@@ -227,7 +227,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
   1. Einen Kunden mit sehr langem Namen anlegen (der Nutzer hat bis zur Grenze von 100 Zeichen getestet).
   2. Dessen Seite öffnen und „Löschen“ wählen.
   3. Erwartet: Das Fenster zeigt den Namen innerhalb des Rahmens, zum Beispiel umbrochen.
-  4. Tatsächlich (vom Nutzer beobachtet, 2026-12-18, Gerät nicht genannt): Das Fenster zeigt den ganzen Namen und er läuft rechts aus dem Rahmen. Die Rückfrage kommt, und das Löschen funktioniert.
+  4. Tatsächlich (vom Nutzer beobachtet, 2026-12-18, Mac/Safari; auf dem iPhone laut Nutzer gleiche Ergebnisse): Das Fenster zeigt den ganzen Namen und er läuft rechts aus dem Rahmen. Die Rückfrage kommt, und das Löschen funktioniert.
 - **Ursache (aus dem Code abgeleitet, nicht im Browser nachgestellt):** Der Name steht als Fließtext im Beschreibungstext (`kunde-loeschen-dialog.tsx:75`). Eine Zeichenkette ohne Leerzeichen hat keine Umbruchstelle. Der Inhalt des Fensters ist ein Raster (`alert-dialog.tsx:55`, `grid w-full`), dessen Zellen nicht unter ihre Mindestbreite schrumpfen, deshalb wächst es oder der Text läuft über.
 - **Hinweis für die Behebung:** `break-words` allein reicht in einem Raster oft nicht; eine Regel, die an beliebiger Stelle umbrechen darf (`overflow-wrap: anywhere`), oder `min-w-0` an der Zelle. Der Nachweis ist ein erneuter Blick im Browser mit einem Namen aus 100 Zeichen ohne Leerzeichen.
 
@@ -248,5 +248,5 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 - **Gefundene Fehler gesamt:** 8 (0 kritisch, 1 hoch, 1 mittel, 6 niedrig). **Geschlossen:** BUG-3 (Nachprüfung). **Open:** BUG-5 (High). **Deferred (Vorschlag):** BUG-1, BUG-2, BUG-4, BUG-6, BUG-7, BUG-8.
 - **Sicherheit:** unverändert 9 Prüfungen belegt, 3 NOT VERIFIED; der Fix-Diff brachte keine Geheimnisse, keine Kundendaten in Protokollen oder URLs.
 - **Regression:** keine gefunden (Suite 221 grün, Typprüfung und Build grün, Abgemeldet-Weiterleitungen unverändert).
-- **Produktionsreif:** **NEIN.** BUG-5 (High) ist offen: Aus der Liste lässt sich nur der unterste Kunde öffnen. Zusätzlich fehlen noch Schritt 6 und 7, der Rest von Schritt 4 (leere Suche, Breiten) und die Klärung von Schritt 3 (AC-12).
-- **Empfehlung:** `/build PROJ-3` für BUG-5, danach `/qa` mit enger Nachprüfung (Diff: `kunden-liste.tsx` und ihr Test) und ein Klick auf jeden Kunden im Browser. Den Nutzertest (Klärung von Schritt 3, dann 6, 7 und der Rest von 4) danach oder parallel durchspielen. BUG-6, BUG-7 und BUG-8 sind Vorschläge für `Deferred`; BUG-8 lässt sich bequem mit BUG-5 zusammen beheben, beide betreffen lange Namen.
+- **Produktionsreif:** **NEIN.** BUG-5 (High) ist offen: Aus der Liste lässt sich nur der unterste Kunde öffnen. Zusätzlich fehlen noch Schritt 6, der Rest von Schritt 4 (leere Suche, genaue Breiten) und die Klärung von Schritt 3 (AC-12).
+- **Empfehlung:** `/build PROJ-3` für BUG-5, danach `/qa` mit enger Nachprüfung (Diff: `kunden-liste.tsx` und ihr Test) und ein Klick auf jeden Kunden im Browser. Den Nutzertest (Klärung von Schritt 3, dann 6 und der Rest von 4) danach oder parallel durchspielen. BUG-6, BUG-7 und BUG-8 sind Vorschläge für `Deferred`; BUG-8 lässt sich bequem mit BUG-5 zusammen beheben, beide betreffen lange Namen.
