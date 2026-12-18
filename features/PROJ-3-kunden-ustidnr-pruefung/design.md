@@ -25,7 +25,7 @@ bleibt „Kunden“ und ist auch auf den Unterseiten aktiv (Regel aus PROJ-2: Ad
 +-- Hinweisleiste · Seitenkopf „Kunde anlegen“
 +-- Auswahl Kundenart: „Unternehmen“ | „Privatperson“ (Optionsfelder, Vorauswahl Unternehmen)
 +-- Formular: Name · Straße und Hausnummer · PLZ · Ort · Land · USt-IdNr. (nur Unternehmen) · E-Mail
-+-- Knöpfe „Speichern“ (zeigt „Speichere …“ bzw. „Prüfe …“, solange die Anfrage läuft) und „Abbrechen“
++-- Knöpfe „Speichern“ (zeigt „Speichere …“ bzw. „Speichere und prüfe …“, solange die Anfrage läuft) und „Abbrechen“
 
 /kunden/[id]  (Kunde ansehen)
 +-- Hinweisleiste · Seitenkopf: Name, Aktionen „Bearbeiten“ und „Löschen“
