@@ -14,9 +14,9 @@
 
 ## Ebene 2 — Eingabe und Anbindung
 
-- [ ] T5 [P]  VIES-Integration: Abfrage mit Zeitlimit 10 Sekunden, Abbildung auf gültig, ungültig, nicht prüfbar mit Grund, mit Test (nachgebildete Antworten)  · files: src/features/kunden/vies.integration.ts, src/features/kunden/vies.integration.test.ts  · → AC-15, AC-17, AC-18, AC-19, EC-1
-- [ ] T6 [P]  Kunden-Schema: Felder je Kundenart, Normalisierung, alle Fehler auf einmal, mit Test  · files: src/features/kunden/kunden.schema.ts, src/features/kunden/kunden.schema.test.ts  · → AC-6, AC-7, AC-8, AC-11, EC-9
-- [ ] T7 [P]  Status-Badge mit Text (Gültig, Ungültig, Nicht prüfbar, Noch nicht geprüft, Keine)  · files: src/features/kunden/ustidnr-status.tsx  · → AC-1
+- [x] T5 [P]  VIES-Integration: Abfrage mit Zeitlimit 10 Sekunden, Abbildung auf gültig, ungültig, nicht prüfbar mit Grund, mit Test (nachgebildete Antworten)  · files: src/features/kunden/vies.integration.ts, src/features/kunden/vies.integration.test.ts  · → AC-15, AC-17, AC-18, AC-19, EC-1
+- [x] T6 [P]  Kunden-Schema: Felder je Kundenart, Normalisierung, alle Fehler auf einmal, mit Test  · files: src/features/kunden/kunden.schema.ts, src/features/kunden/kunden.schema.test.ts  · → AC-6, AC-7, AC-8, AC-11, EC-9
+- [x] T7 [P]  Status-Badge mit Text (Gültig, Ungültig, Nicht prüfbar, Noch nicht geprüft, Keine)  · files: src/features/kunden/ustidnr-status.tsx  · → AC-1
 
 ## Ebene 3 — Daten und Aktionen
 
