@@ -1,4 +1,4 @@
-import { kundeAendern, kundeAnlegen, kundeLaden, kundeLoeschen, kundenListe, pruefungSpeichern } from './kunden.data'
+import { andereKundenMitNummer, kundeAendern, kundeAnlegen, kundeLaden, kundeLoeschen, kundenListe, pruefungSpeichern } from './kunden.data'
 
 const antwort = vi.fn()
 type Schritt = [string, ...any[]]
@@ -86,6 +86,17 @@ describe('Kunden-Daten', () => {
     expect(await pruefungSpeichern(eintrag)).toBe('kunde_fehlt')
     antwort.mockReturnValue({ data: null, error: null, status: 201 })
     expect(await pruefungSpeichern(eintrag)).toBe('gespeichert')
+  })
+  it('nennt die Namen anderer Kunden mit derselben USt-IdNr. und schließt den eigenen aus (AC-12)', async () => {
+    antwort.mockReturnValue({ data: [{ name: 'Filiale Nord' }, { name: 'Filiale Süd' }], error: null, status: 200 })
+    expect(await andereKundenMitNummer(KUNDE, 'DE123456789')).toEqual(['Filiale Nord', 'Filiale Süd'])
+    const schritte = aufrufe[0]
+    expect(schritte).toContainEqual(['eq', 'ust_idnr', 'DE123456789'])
+    expect(schritte).toContainEqual(['neq', 'id', KUNDE])
+    antwort.mockReturnValue({ data: [], error: null, status: 200 })
+    expect(await andereKundenMitNummer(KUNDE, 'DE123456789')).toEqual([])
+    antwort.mockReturnValue({ data: null, error: { code: '42501' }, status: 403 })
+    await expect(andereKundenMitNummer(KUNDE, 'DE123456789')).rejects.toThrow('fehlgeschlagen')
   })
   it('meldet unerwartete Fehler und gibt Dienstausfälle als solche weiter (EC-1)', async () => {
     antwort.mockReturnValue({ data: null, error: { code: 'XX000' }, status: 500 })
