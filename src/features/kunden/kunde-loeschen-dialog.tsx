@@ -71,7 +71,7 @@ export function KundeLoeschenDialog({ kundeId, name }: { kundeId: string; name: 
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Kunde löschen?</AlertDialogTitle>
-          <AlertDialogDescription>
+          <AlertDialogDescription className="[overflow-wrap:anywhere]">
             „{name}“ und der Prüfverlauf dieses Kunden werden endgültig gelöscht.
           </AlertDialogDescription>
         </AlertDialogHeader>

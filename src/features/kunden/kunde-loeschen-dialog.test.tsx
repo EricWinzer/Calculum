@@ -35,6 +35,11 @@ beforeEach(() => {
 })
 
 describe('Kunde löschen', () => {
+  it('erlaubt dem Namen, an beliebiger Stelle umzubrechen (BUG-8)', async () => {
+    const dialog = await dialogOeffnen()
+    expect(dialog.querySelector('[data-slot="alert-dialog-description"]')?.className).toContain('[overflow-wrap:anywhere]')
+  })
+
   it('fragt vor dem Löschen nach und nennt den Kunden (AC-13)', async () => {
     const dialog = await dialogOeffnen()
     expect(dialog).toHaveTextContent('Kunde löschen?')

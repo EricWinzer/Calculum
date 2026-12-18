@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { UsersIcon } from 'lucide-react'
 import { LeererZustand } from '@/components/rahmen/leerer-zustand'
 import { buttonVariants } from '@/components/ui/button'
@@ -10,6 +10,17 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { aktuellerStatus, filtereKunden, KUNDENART_TEXT, sortiereKunden } from './kunden.rules'
 import type { KundeInListe } from './kunden.data'
 import { UstIdnrStatus } from './ustidnr-status'
+
+const ZELLENLINK = 'block p-2'
+
+// Weitere Links derselben Zeile: nur für die Maus. Für Tastatur und Vorlesen zählt der Namenslink.
+function ZeilenLink({ kundeId, titel, klasse, children }: { kundeId: string; titel?: string; klasse?: string; children: ReactNode }) {
+  return (
+    <Link href={`/kunden/${kundeId}`} title={titel} tabIndex={-1} aria-hidden className={`${ZELLENLINK} ${klasse ?? ''}`}>
+      {children}
+    </Link>
+  )
+}
 
 // Alle Kunden sind geladen; Sortierung und Suche laufen im Browser (design.md → Annahme Listengröße).
 export function KundenListe({ kunden }: { kunden: KundeInListe[] }) {
@@ -55,19 +66,26 @@ export function KundenListe({ kunden }: { kunden: KundeInListe[] }) {
           </TableHeader>
           <TableBody>
             {sichtbar.map((kunde) => (
-              <TableRow key={kunde.id} className="relative">
-                <TableCell className="max-w-64 truncate font-medium">
-                  {/* Der Link überdeckt die ganze Zeile: Klick irgendwo in der Zeile öffnet den Kunden. */}
-                  <Link href={`/kunden/${kunde.id}`} title={kunde.name} className="after:absolute after:inset-0">
+              <TableRow key={kunde.id}>
+                {/* Jede Zelle trägt ihren eigenen Link: Klick irgendwo in der Zeile öffnet den Kunden, ganz ohne
+                    Positionierung (ein überlagernder Link brauchte die Zeile als Bezugsrahmen, Safari liefert den nicht). */}
+                <TableCell className="max-w-64 truncate p-0 font-medium">
+                  <Link href={`/kunden/${kunde.id}`} title={kunde.name} className={`${ZELLENLINK} truncate`}>
                     {kunde.name}
                   </Link>
                 </TableCell>
-                <TableCell className="max-w-48 truncate" title={kunde.ort}>
-                  {kunde.ort}
+                <TableCell className="max-w-48 truncate p-0">
+                  <ZeilenLink kundeId={kunde.id} titel={kunde.ort} klasse="truncate">
+                    {kunde.ort}
+                  </ZeilenLink>
                 </TableCell>
-                <TableCell>{KUNDENART_TEXT[kunde.kundenart]}</TableCell>
-                <TableCell>
-                  <UstIdnrStatus status={aktuellerStatus(kunde.ust_idnr, kunde.pruefungen).status} />
+                <TableCell className="p-0">
+                  <ZeilenLink kundeId={kunde.id}>{KUNDENART_TEXT[kunde.kundenart]}</ZeilenLink>
+                </TableCell>
+                <TableCell className="p-0">
+                  <ZeilenLink kundeId={kunde.id}>
+                    <UstIdnrStatus status={aktuellerStatus(kunde.ust_idnr, kunde.pruefungen).status} />
+                  </ZeilenLink>
                 </TableCell>
               </TableRow>
             ))}

@@ -36,6 +36,23 @@ describe('Kundenliste', () => {
     expect(screen.getByRole('link', { name: 'Zeta GmbH' })).toHaveAttribute('href', '/kunden/k1')
   })
 
+  it('führt jede Zelle jeder Zeile zum eigenen Kunden, ohne Überlagerung (AC-4, BUG-5)', () => {
+    const { container } = render(<KundenListe kunden={kunden} />)
+    // Sortiert: alpha AG (k2), Erika Mustermann (k3), Zeta GmbH (k1)
+    const erwartet = ['/kunden/k2', '/kunden/k3', '/kunden/k1']
+    zeilen().forEach((zeile, index) => {
+      for (const zelle of within(zeile).getAllByRole('cell')) {
+        const link = zelle.querySelector('a')
+        expect(link).toHaveAttribute('href', erwartet[index])
+      }
+    })
+    // Kein Link darf sich über die Zelle hinaus legen und die Zeile als Bezugsrahmen brauchen.
+    expect(container.querySelector('a[class*="after:absolute"]')).toBeNull()
+    expect(container.querySelector('tr[class*="relative"]')).toBeNull()
+    // Für Tastatur und Vorlesen bleibt ein Link je Zeile.
+    expect(screen.getAllByRole('link')).toHaveLength(3)
+  })
+
   it('filtert beim Tippen nach Name oder Ort, ohne auf Groß- und Kleinschreibung zu achten (AC-3)', () => {
     render(<KundenListe kunden={kunden} />)
     fireEvent.change(screen.getByLabelText('Kunden suchen'), { target: { value: 'HAMBURG' } })
