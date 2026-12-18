@@ -103,5 +103,7 @@ describe('Kunden-Daten', () => {
     await expect(kundenListe()).rejects.toThrow()
     antwort.mockReturnValue({ data: null, error: { code: '42501' }, status: 403 })
     await expect(pruefungSpeichern({ kundeId: KUNDE, nummer: 'DE1', ergebnis: 'gueltig', grund: null })).rejects.toThrow('fehlgeschlagen')
+    // BUG-15: Der Fehler trägt die Marke, dass die Datenschicht ihn schon protokolliert hat.
+    await expect(pruefungSpeichern({ kundeId: KUNDE, nummer: 'DE1', ergebnis: 'gueltig', grund: null })).rejects.toMatchObject({ protokolliert: true })
   })
 })

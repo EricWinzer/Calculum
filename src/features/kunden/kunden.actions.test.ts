@@ -123,6 +123,14 @@ describe('Prüfung scheitert, nachdem der Kunde gespeichert ist (BUG-3)', () => 
     expect(protokoll.mock.calls[0].join(' ')).toContain('TypeError')
     protokoll.mockRestore()
   })
+  // BUG-15: Die Datenschicht hat ihren Fehler schon mit Code und Status protokolliert.
+  it('protokolliert einen Fehler der Datenschicht nicht noch einmal (BUG-15)', async () => {
+    const protokoll = vi.spyOn(console, 'error').mockImplementation(() => {})
+    pruefungSpeichern.mockRejectedValue(Object.assign(new Error('Kunden Speichern der Prüfung fehlgeschlagen'), { protokolliert: true }))
+    expect(await kundeAnlegen(unternehmen)).toMatchObject({ ok: true, pruefung: { art: 'nicht_abgeschlossen' } })
+    expect(protokoll).not.toHaveBeenCalled()
+    protokoll.mockRestore()
+  })
   it('meldet das Ändern als gespeichert, auch wenn die Prüfung danach scheitert', async () => {
     pruefungSpeichern.mockRejectedValue(new DienstNichtErreichbar())
     expect(await kundeAendern('k1', { ...unternehmen, ust_idnr: 'DE987654321' })).toEqual({
@@ -174,6 +182,12 @@ describe('Erneut prüfen', () => {
   it('prüft die heutige Nummer erneut (AC-16)', async () => {
     expect(await ustIdnrPruefen('k1')).toMatchObject({ ok: true, pruefung: { art: 'geprueft', ergebnis: 'gueltig' } })
     expect(viesPruefen).toHaveBeenCalledWith('DE123456789')
+  })
+  // BUG-14: Ein Neu-Rendern der Seite eines gelöschten Kunden ersetzt die Meldung durch „nicht gefunden“.
+  it('lädt nichts neu, wenn der Kunde während der Prüfung gelöscht wurde (BUG-14, EC-3)', async () => {
+    pruefungSpeichern.mockResolvedValue('kunde_fehlt')
+    expect(await ustIdnrPruefen('k1')).toEqual({ ok: true, pruefung: { art: 'kunde_fehlt' } })
+    expect(neuLaden).not.toHaveBeenCalled()
   })
   it('prüft nichts ohne Nummer oder bei Privatpersonen (EC-8)', async () => {
     kundeLaden.mockResolvedValue({ ...stand, ust_idnr: null })

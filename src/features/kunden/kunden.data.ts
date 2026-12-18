@@ -29,7 +29,8 @@ export type KundeInListe = Pick<KundeStand, 'id' | 'kundenart' | 'name' | 'ort' 
 function ablehnen(aktion: string, status: number, code?: string): never {
   console.error(`[kunden] ${aktion} fehlgeschlagen:`, code, status)
   if (status === 0 || status >= 500) throw new DienstNichtErreichbar()
-  throw new Error(`Kunden ${aktion} fehlgeschlagen`)
+  // „protokolliert“: Der Aufrufer oben in der Kette protokolliert diesen Fehler nicht noch einmal (BUG-15).
+  throw Object.assign(new Error(`Kunden ${aktion} fehlgeschlagen`), { protokolliert: true })
 }
 
 // Eine Kennung, die keine ist, kann zu keinem Kunden gehören (AC-26).

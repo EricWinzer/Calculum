@@ -94,8 +94,9 @@ async function pruefungNachSpeichern(kontoId: string, kundeId: string, nummer: s
   } catch (ursache) {
     unstable_rethrow(ursache)
     // Nicht verschlucken: Ein Programmfehler in der Prüfung soll im Protokoll stehen (Supabase-Fehler tragen schon ihr eigenes).
-    if (!(ursache instanceof DienstNichtErreichbar)) {
-      const fehler = ursache as { name?: string; code?: string } | null
+    // Fehler der Datenschicht stehen schon mit Code und Status im Protokoll (BUG-15).
+    const fehler = ursache as { name?: string; code?: string; protokolliert?: boolean } | null
+    if (!(ursache instanceof DienstNichtErreichbar) && !fehler?.protokolliert) {
       console.error('[kunden] Prüfung nach dem Speichern fehlgeschlagen:', fehler?.code || fehler?.name)
     }
     return { art: 'nicht_abgeschlossen' }
@@ -148,6 +149,8 @@ export async function ustIdnrPruefen(id: string): Promise<PruefErgebnis> {
       return { ok: false as const, code: 'keine_ust_idnr' as const, meldung: 'Für diesen Kunden ist keine USt-IdNr. eingetragen.' }
     }
     const pruefung = await pruefungDurchfuehren(nutzer.id, id, kunde.ust_idnr)
+    // Fehlt der Kunde inzwischen, bleibt die Seite stehen: Ein Neu-Rendern zeigte „nicht gefunden“ statt der Meldung (BUG-14, EC-3).
+    if (pruefung.art === 'kunde_fehlt') return { ok: true as const, pruefung }
     revalidatePath('/kunden')
     revalidatePath(`/kunden/${id}`)
     return { ok: true as const, pruefung }
