@@ -2,8 +2,9 @@
 
 **Geprüft:** 2026-12-18
 **App-URL:** `http://localhost:3000` (Dev-Server, `probe.kind: http`). Es standen **weder Anmeldedaten noch ein Browser** zur Verfügung, und in die einzige Cloud-Datenbank (ADR-001) durfte nichts geschrieben werden. Deshalb konnte **keine angemeldete Seite beobachtet werden**. Beobachtet wurde nur der abgemeldete Zustand per `curl`. Alles andere ist durch Code, Schema und Tests belegt, nicht durch Ansehen.
-**Prüfer:** QA Engineer (KI), drei unabhängige Prüfläufe (Akzeptanz, Sicherheit, Regression), zusammengeführt von der Hauptsitzung
-**Umfang:** `full` (erste Prüfung). Suite einmal vorab: `npm test` → 33 Dateien, 214 Tests grün. Danach kam ein QA-Test hinzu; nur diese Datei lief erneut (`kunden.data.test.ts`, 10 von 10 grün), die ganze Suite nicht.
+**Prüfer:** QA Engineer (KI), drei unabhängige Prüfläufe (Akzeptanz, Sicherheit, Regression), zusammengeführt von der Hauptsitzung; Nachprüfung: ein unabhängiger Prüflauf mit allen drei Bereichen
+**Umfang:** Erste Prüfung `full`. Suite einmal vorab: `npm test` → 33 Dateien, 214 Tests grün. Danach kam ein QA-Test hinzu; nur diese Datei lief erneut (`kunden.data.test.ts`, 10 von 10 grün), die ganze Suite nicht. **Nachprüfung am 2026-12-18** nach dem Fix von BUG-3 (Commit `d80bab3`): siehe Abschnitt „Nachprüfung nach dem Fix von BUG-3“. Dort steht auch, was aus der ersten Prüfung unverändert gilt.
+**Nutzertest:** Eric hat am 2026-12-18 begonnen, die Schritte selbst durchzuspielen (Gerät und Browser bisher nicht genannt). Sein Fund steht als BUG-5.
 **Qualitätsstufe:** `prototype` (nur Geheimnisse, Git-Verlauf und Zugangsdaten in der URL sind Pflicht; zusätzlich wurde Row Level Security gelesen, weil das PRD sie vorschreibt).
 
 > Legende: `[x]` in diesem Lauf belegt (Beleg steht in der Zeile) · `[ ] BUG` als fehlerhaft belegt · `[!] NOT VERIFIED` nicht prüfbar, mit Grund
@@ -14,9 +15,9 @@
 - [x] **AC-1** Liste mit Spalten, Status, Sortierung — `kunden-liste.tsx:47-75`, `kunden.rules.ts:27-33,68-70`, `kunden/page.tsx:23-30`; Tests `kunden-liste.test.tsx:21`, `ustidnr-status.test.tsx:5` (Code/Test)
 - [x] **AC-2** Leerer Zustand mit Knopf — `kunden-liste.tsx:20-31`, `kunden-liste.test.tsx:53` (Code/Test)
 - [x] **AC-3** Suche über Name und Ort, „Kein Kunde gefunden.“ — `kunden.rules.ts:73-79`, `kunden-liste.tsx:44-45`, `kunden-liste.test.tsx:39,46` (Code/Test)
-- [x] **AC-4** Klick auf Zeile öffnet Kunde mit Angaben, Status, Verlauf, Bearbeiten, Löschen — `kunden-liste.tsx:58-63`, `[id]/page.tsx:35-87` (nur Code; die Detailseite hat keinen Test)
+- [ ] **AC-4** BUG-5: Ein Klick auf irgendeine Zeile öffnet immer den untersten Kunden — vom Nutzer im Browser gefunden (Nutzertest 2026-12-18). Die Detailseite selbst (Angaben, Status, Verlauf, Bearbeiten, Löschen) ist nur nach Code belegt: `[id]/page.tsx:35-87`. Beim ersten Lauf stand hier fälschlich `[x]` „nur Code“; das Layoutverhalten war ohne Browser nicht prüfbar.
 - [x] **AC-5** Hinweisleiste, Ladezustand, Fehlerzustand — `FirmendatenHinweis` in `kunden/page.tsx:18`, `neu/page.tsx:15`, `[id]/page.tsx:34`, `bearbeiten/page.tsx:19`; `loading.tsx`; `(geschuetzt)/error.tsx:7-12` (nur Code)
-- [x] **AC-6** Anlegen mit Pflichtfeldern — `kunden.schema.ts:32-36`, `kunden-formular.test.tsx:44`, `kunden.schema.test.ts:20` (Code/Test)
+- [x] **AC-6** Anlegen mit Pflichtfeldern — `kunden.schema.ts:32-36`, `kunden-formular.test.tsx:44`, `kunden.schema.test.ts:20` (Code/Test); **vom Nutzer bestätigt** am 2026-12-18 (Nutzertest 1): ein Unternehmen und eine Privatperson angelegt
 - [x] **AC-7** Privatperson ohne USt-IdNr.-Feld — `kunden-formular.tsx:135,178,103`, `kunden.schema.ts:50-51`, DB-Regel `20261218090000_kunden.sql:18`; `kunden-formular.test.tsx:81,88` (Code/Test)
 - [x] **AC-8** Alle Feldfehler auf einmal, kein Speichern — `kunden.schema.ts:23-67`, `kunden.actions.ts:87-88`; Probe: leeres Formular → 7 Feldfehler; `kunden.actions.test.ts:64`
 - [x] **AC-9** Erfolg zeigt „Kunde gespeichert.“ und öffnet den Kunden — `kunden-formular.tsx:55-57`, `kunden.actions.ts:93`; `kunden-formular.test.tsx:44` (Code/Test)
@@ -25,10 +26,10 @@
 - [x] **AC-12** Hinweis auf doppelte USt-IdNr. mit Namen, Speichern bleibt möglich — `[id]/page.tsx:28,49-56`, `kunden.data.ts:73-83`, Index nicht eindeutig `Migration:24`; **neuer QA-Test** `kunden.data.test.ts` („AC-12“), rot geprüft (Gegenprobe: Ausschluss des eigenen Kunden entfernt und Treffer gekürzt → Test schlägt fehl)
 - [!] **AC-14** Löschen bei vorhandener Rechnung gesperrt — Code vorhanden (`kunden.data.ts:116` übersetzt 23503, `kunde-loeschen-dialog.tsx:51,85` sperrt), nur mit Mocks getestet. Laut Spec erst mit PROJ-4 prüfbar, weil es vorher keine Rechnungen gibt.
 - [x] **AC-13** Löschen mit Rückfrage, Verlauf wird mit gelöscht — `kunde-loeschen-dialog.tsx:41-90`, Kaskade Migration `:93-94`; `kunde-loeschen-dialog.test.tsx:38,45,54` (Code/Test)
-- [x] **AC-15** Prüfung nach dem Speichern, Ergebnis mit Zeitpunkt — `kunden.actions.ts:90-92`, `ustidnr-karte.tsx:62-65`, `kunden.rules.ts:81-93` (Europe/Berlin); `kunden.actions.test.ts:51`, `ustidnr-karte.test.tsx:37`; Live-Antwort von VIES auf eine Dummy-Nummer → „Ungültig“ (Probe)
+- [x] **AC-15** Prüfung nach dem Speichern, Ergebnis mit Zeitpunkt — `kunden.actions.ts:90-92`, `ustidnr-karte.tsx:62-65`, `kunden.rules.ts:81-93` (Europe/Berlin); `kunden.actions.test.ts:51`, `ustidnr-karte.test.tsx:37`; Live-Antwort von VIES auf eine Dummy-Nummer → „Ungültig“ (Probe); **vom Nutzer bestätigt** am 2026-12-18 (Nutzertest 1): Bei einem Unternehmen mit USt-IdNr. erscheint „Gültig“ (den Zeitpunkt hat er nicht ausdrücklich genannt)
 - [x] **AC-16** „Erneut prüfen“, neueste Prüfung gilt — `kunden.actions.ts:121-133`, `ustidnr-karte.tsx:32-48`, `kunden.rules.ts:46-56`; `kunden.actions.test.ts:126`, `ustidnr-karte.test.tsx:69` (Code/Test)
 - [x] **AC-17** Wartezeit höchstens 10 s, „Prüfe …“ — `vies.integration.ts:7,54`; gemessen: keine Antwort → `nicht_pruefbar/zeitueberschreitung` nach **10013 ms**; `ustidnr-karte.tsx:74-76`, `ustidnr-karte.test.tsx:79`. **Zwei Abweichungen, siehe BUG-2 und BUG-4.**
-- [x] **AC-18** VIES-Ausfall verhindert das Speichern nie — `kunden.actions.ts:90-92`, `vies.integration.ts:56-62,66-68`; `kunden.actions.test.ts:71`, `vies.integration.test.ts:39,46`. Ausnahme: ein Ausfall von Supabase zwischen den zwei Schreibschritten, siehe BUG-3.
+- [x] **AC-18** VIES-Ausfall verhindert das Speichern nie — `kunden.actions.ts:90-92`, `vies.integration.ts:56-62,66-68`; `kunden.actions.test.ts:71`, `vies.integration.test.ts:39,46`. Der frühere Vorbehalt (Ausfall von Supabase zwischen den zwei Schreibschritten, BUG-3) ist seit `d80bab3` behoben, siehe Nachprüfung.
 - [x] **AC-19** „Nicht prüfbar“ mit passendem Grund — `vies.integration.ts:27-28,45`, Texte `kunden.rules.ts:39-40`; `vies.integration.test.ts:25,54`. **Hinweis zur Spec:** Die zweite Hälfte („VIES deckt das Präfix nicht ab“) ist über die Oberfläche nicht erreichbar, weil das Schema jedes Präfix außerhalb der EU vorher ablehnt (Probe: CHE…, XI…, GR… → Feldfehler, EC-10). Der Code-Zweig existiert. Das ist ein Widerspruch in der Spec, kein Programmfehler.
 - [x] **AC-20** Status wird berechnet, neue Nummer ohne Prüfung → „Noch nicht geprüft“ — `kunden.rules.ts:46-61`, `kunden.actions.ts:111-114`; Probe aller drei Fälle; `kunden.rules.test.ts:21,24,35`
 - [x] **AC-21** Drosselung 10 pro Minute und Konto — `ustidnr-drosselung.ts:9-22`, `ustidnr-drosselung.rules.ts:1-7`, `kunden.actions.ts:74`; Probe: 12 Versuche → 10 frei, dann gesperrt, nach dem Fenster wieder frei; `ustidnr-drosselung.test.ts:9,27`, `kunden.actions.test.ts:77`. Die elfte Prüfung in einer echten Sitzung wurde nicht beobachtet. Der Zähler liegt im Arbeitsspeicher und gilt je Server-Instanz (Entscheidung im Design).
@@ -38,7 +39,7 @@
 - [x] **AC-25** Abgemeldet kein Zugriff — **Laufzeit:** `curl -i` auf `/kunden`, `/kunden/neu`, `/kunden/<uuid>`, `/kunden/<uuid>/bearbeiten`, `/kunden/keine-uuid`, `/kunden?x=1` → jeweils `307 location: /anmelden`; auch mit Header `RSC: 1` und mit falschem Cookie; `/kunden/x.png` → 307 über den Layout-Schutz; `curl -L /kunden` landet auf „Anmelden · Calculum“ ohne Kundeninhalt. Code `proxy.ts:14`, `zugang.ts:15-21`.
 - [x] **AC-26** Nur eigene Kunden sichtbar — Row-Level-Security-Policies Migration `:37-56,107-115` (`to authenticated`, `auth.uid() = konto_id`), App nutzt nur die Nutzersitzung (`server.ts:11-13`), fremde Kennung → `notFound()` (`[id]/page.tsx:22-23`). **Laufzeit mit zweitem Konto fehlt**, siehe NOT VERIFIED.
 
-**Ergebnis Akzeptanz:** 25 von 26 Kriterien durch Code, Test oder Schema belegt (nur AC-25 zusätzlich zur Laufzeit); **AC-14 NOT VERIFIED** (laut Spec erst mit PROJ-4 prüfbar). **Keine einzige angemeldete Seite wurde angesehen.**
+**Ergebnis Akzeptanz:** 24 von 26 Kriterien durch Code, Test oder Schema belegt (AC-25 zusätzlich zur Laufzeit; AC-6 und AC-15 zusätzlich vom Nutzer bestätigt); **AC-4 fehlerhaft (BUG-5)**; **AC-14 NOT VERIFIED** (laut Spec erst mit PROJ-4 prüfbar). Die Prüfer haben keine angemeldete Seite angesehen; vom Nutzer sind bisher Schritt 1 und das Öffnen eines Kunden aus der Liste durchgespielt.
 
 ## Randfälle
 
@@ -80,12 +81,51 @@ Abzweigpunkt `d87af60`, 41 Dateien (+2593/−33) in 6 Commits, keine Datei gelö
 - [x] **Tests nicht abgeschwächt** — `git diff d87af60..HEAD -- '*.test.*' vitest.config.* package.json eslint.config.* tsconfig.json`: keine bestehende Testdatei und keine Konfiguration geändert; `grep -rnE '\b(it|test|describe)\.(skip|only|todo)' src` → 0 Treffer
 - [!] **PROJ-1 und PROJ-2 angemeldet** (AC-1 bis AC-6, AC-9 bis AC-14, EC-1 bis EC-7 von PROJ-1; AC-1 bis AC-5, AC-7 bis AC-17, EC-2 bis EC-7 von PROJ-2) — NOT VERIFIED, braucht Anmeldung oder Browser. Ihre implementierenden Dateien liegen nicht im Diff und ihre Tests sind grün. **PROJ-2 AC-3 nach `/refine`:** Die Kundenseite benutzt `LeererZustand` nicht mehr, `rechnungen/page.tsx` ist unverändert.
 
+## Nachprüfung nach dem Fix von BUG-3 (2026-12-18)
+
+**Art:** Nachprüfung (Re-verification), nicht die erste Prüfung. Anlass: BUG-3 war `Open`, und seit diesem Bericht kam ein Commit dazu.
+**Umfang:** `git diff --stat 0275189e593b93fdcd27573ba31628eb317d1a87..HEAD` → 5 Dateien, +82/−6 (Commit `d80bab3`). Produktionsdateien: `kunden.actions.ts`, `kunden-formular.tsx`. Kein gemeinsamer Code (weder Rahmen noch Anmeldung noch Migration), deshalb ein einziger Prüflauf mit den Bereichen Funktion, Sicherheit und Regression, beschränkt auf den Diff und die Angriffspunkte von BUG-3. Der Prüfer kannte den Build nicht.
+**Unverändert seit `0275189`, nicht erneut geprüft:** alle übrigen AC und EC dieses Berichts, deren Dateien nicht im Diff liegen. Ihre Haken stammen aus dem ersten Lauf und sind hier nicht neu gesetzt.
+**Suite einmal vorab:** `npm test` → 33 Dateien, 221 Tests grün, Exit 0, Stand `d80bab3`. Dazu `npm run typecheck` → Exit 0 und `npm run build` → Exit 0 („Compiled successfully“). Die Migration lief nicht erneut: Der Diff berührt `supabase/` nicht.
+
+### BUG-3 geschlossen
+- [x] **BUG-3 geschlossen.** Auf das Anlegen folgt jetzt `pruefungNachSpeichern` (`kunden.actions.ts:91-98`, aufgerufen in `:108` und `:129`). Scheitert die Prüfung, endet die Aktion mit `ok: true` und `nicht_abgeschlossen`, nicht mit `dienst_nicht_erreichbar`. Beleg: `kunden.actions.test.ts` 23 von 23 grün; Sweep `grep -rn "\.insert(" src --include=*.ts | grep -v .test.` → weiterhin 2 Treffer (`kunden.data.ts:89`, `:131`), beide im geprüften Ablauf.
+- [x] **Gleiche Fehlerart an anderer Stelle:** Ändern ist durch denselben Fix abgedeckt (`:129`). Löschen (`:152-165`), „Erneut prüfen“ (`:137-150`) und Firmendaten (`firmendaten.actions.ts:17-41`) haben nur einen Schreibschritt. Zwei Restfälle: BUG-6.
+- [x] **Alle Verbraucher des neuen Ergebnistyps behandelt:** `grep -rn "\.pruefung\|art ===\|PruefNachSpeichern\|SpeicherErgebnis" src` → nur `kunden-formular.tsx:57-58`, dort mit Zweig für `nicht_abgeschlossen`. `ustidnr-karte.tsx` nutzt `PruefAusgang` ohne die neue Variante.
+
+### AC/EC im Umfang des Diffs
+- [x] **AC-6, AC-9, AC-10, EC-9** unverändert in ihrem Verhalten — `kunden-formular.test.tsx` 13 von 13, `kunden.actions.test.ts:53,66-72,114-122`
+- [x] **AC-15, AC-16, AC-20** — Im Normalfall reicht der Wrapper das Ergebnis unverändert durch (`kunden.actions.ts:93`); „Erneut prüfen“ meldet einen Ausfall weiter als Fehler (`:145`, Test `:129-132`, Gegenprobe M5 rot); bei `nicht_abgeschlossen` entsteht kein Verlaufseintrag, der Status lautet „Noch nicht geprüft“ (`design.md:277`)
+- [x] **AC-18, EC-1** — VIES-Ausfall bleibt ein Ergebnis („nicht prüfbar“, `vies.integration.ts:41-77`); Supabase-Ausfall nach dem Speichern lässt den Kunden stehen und liefert `ok: true` (`kunden.actions.ts:94-97`, Tests `:104-113`)
+- [x] **AC-21** — Die Drosselung kommt vor dem `try` (`kunden.actions.ts:78`), liefert `gedrosselt` und wird nicht zu `nicht_abgeschlossen` umgedeutet; `kunden.actions.test.ts:79-85`
+- [x] **EC-3** — `kunde_fehlt` wird zurückgegeben und vom Wrapper unverändert durchgereicht (`kunden.data.ts:138`, `kunden.actions.ts:83`, Test `:86-89`)
+- [x] **EC-6** — Die Weiterleitung geht weiter nach oben (`unstable_rethrow`, `kunden.actions.ts:95`; Test `kunden.actions.test.ts:123-128` mit echtem `redirect()`); Sonderfall nach dem Anlegen: BUG-6
+- [x] **Nach einem Teilerfolg wird die Liste neu geladen** — `revalidatePath` in `:109` und `:131-132`, Tests `:108,:121`
+- [x] **Formular** zeigt „Kunde gespeichert.“, die Warnung „Die USt-IdNr. ließ sich nicht prüfen …“ und führt auf die Kundenseite, ohne „Dienst nicht erreichbar“ — `kunden-formular.test.tsx` (neuer Test, Code/Test; im Browser nicht gesehen)
+
+### Gegenprobe der Tests (nur einzelne Dateien)
+Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestellt: `try/catch` entfernt → 3 Tests rot; `unstable_rethrow` entfernt → 1 rot (EC-6); Warnung im Formular entfernt → 1 rot; „Erneut prüfen“ über den Wrapper geleitet → 1 rot (AC-16); `revalidatePath` bei Teilerfolg weggelassen → 1 rot. Wiederherstellung belegt: `shasum` identisch mit dem Stand vorher, `git status --short` zeigt nur `?? .claude/off.settings.local.json`, `git diff --stat` leer. Tests nicht abgeschwächt: `git diff --numstat 0275189..HEAD -- '*.test.*' vitest.config.* package.json eslint.config.* tsconfig.json` → 14/0 und 37/1; die eine gelöschte Zeile ist der Mock von `next/cache`, der jetzt auf `neuLaden` zeigt. Der alte Stand hatte keine Aussage über `revalidatePath`.
+
+### Sicherheit und Regression (`prototype`)
+- [x] **Geheimnisse** in den neuen Commits: `git log -p 0275189..HEAD` mit Mustern für Schlüssel, Tokens und Passwörter → 0 Treffer
+- [x] **Keine Kundendaten in Protokollen oder Antworten:** Der Diff fügt keine `console.`-Ausgabe hinzu; die Antwort bei Teilerfolg ist `{ ok, kundeId, pruefung: { art } }` (`kunden.actions.ts:96,110`); die vorhandene Ausgabe `kunden.data.ts:30` schreibt nur Aktion, Code und Status
+- [x] **Keine Zugangs- oder Personendaten in der URL:** `kunden-formular.tsx:109` `method="post"`, Ziel nur die UUID (`:59`)
+- [x] **Abgemeldet** leitet weiter: `curl` auf `/kunden`, `/kunden/neu`, `/kunden/<uuid>`, `/kunden/<uuid>/bearbeiten` → jeweils `307 …/anmelden`
+- [x] **Regression:** Andere Verbraucher von `kunden.actions` (`kunde-loeschen-dialog.tsx:20`, `ustidnr-karte.tsx:9`) nutzen unveränderte Exporte; Suite 221 grün; kein Deployed-Feature im INDEX
+- [!] Alles darüber hinaus (Zugriff auf fremde Kunden, Einschleusen, Drosselung, Brute Force) — NOT VERIFIED — prototype; der Diff berührt keine Anmeldung
+
+### Nicht geprüft in der Nachprüfung
+- [!] Teilerfolg gegen die echte Datenbank (Ausfall zwischen den zwei Schreibschritten) — es gibt nur eine Cloud-Datenbank (ADR-001); nur mit Mocks belegt
+- [!] Toast-Meldungen, Weiterleitung und neuer Kunde in der Liste im Browser — nur Code und Tests; **offen im Nutzertest**
+- [!] Server-Aktion ohne Sitzung direkt per HTTP — die Kennung der Aktion ist ohne Browser nicht zu bekommen; EC-6 durch Code und Test belegt
+- [!] BUG-6 und BUG-7 nur aus dem Code abgeleitet, nicht provoziert
+
 ## E2E-Tests
 - Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe; es gibt noch keine Playwright-Suite unter `tests/`)
 
 ## Nicht geprüft in diesem Lauf
 
-- [!] Alle angemeldeten Seiten und ihre Darstellung (AC-1 bis AC-13, AC-15 bis AC-22 live) — keine Zugangsdaten, kein Schreiben in die einzige Cloud-Datenbank
+- [!] Alle angemeldeten Seiten und ihre Darstellung (AC-1 bis AC-13, AC-15 bis AC-22 live) für die Prüfer — keine Zugangsdaten, kein Schreiben in die einzige Cloud-Datenbank. **Nutzertest:** Schritt 1 ist bestätigt; Schritt 2 (erfundene Nummer, „Erneut prüfen“), 3 (doppelte Nummer), 4 (Suche, lange Namen, Breiten), 5 (Löschen), 6 (PROJ-2 AC-3 und AC-7) und 7 (Konsole) stehen noch aus.
 - [!] AC-14 — erst mit PROJ-4 prüfbar (Spec)
 - [!] AC-23 und AC-26 zur Laufzeit (Änderungs-/Löschversuch am Verlauf und Abfrage als zweites Konto direkt bei Supabase) — keine Zugangsdaten; die Policies wurden nur als Datei gelesen
 - [!] Ob `20261218090000_kunden.sql` in der Cloud-Datenbank genau so liegt — kein Datenbankzugang für die Prüfer. Beim Einspielen am Build-Tag wurden beide Tabellen per MCP geprüft und der Sicherheitshinweis zeigte nur die bekannte Warnung „Leaked Password Protection disabled“.
@@ -100,6 +140,7 @@ Abzweigpunkt `d87af60`, 41 Dateien (+2593/−33) in 6 Commits, keine Datei gelö
 
 - Neu: `kunden.data.test.ts` → „nennt die Namen anderer Kunden mit derselben USt-IdNr. und schließt den eigenen aus (AC-12)“. Vorher hatte weder der Hinweis noch `andereKundenMitNummer` einen Test.
 - **Rotbeweis** (nur diese Datei): Die Ausschlusszeile des eigenen Kunden entfernt und die Trefferliste gekürzt → der Test schlägt fehl (`expected [ 'Filiale Nord' ] to deeply equal [ 'Filiale Nord', 'Filiale Süd' ]`), danach Original wiederhergestellt → 10 von 10 Tests grün, `git diff` auf `kunden.data.ts` leer. Die Prüfung der Aufrufschritte (`eq`, `neq`) wurde dabei nicht einzeln rot gemacht, weil die erste Zeile schon abbrach.
+- Mit dem Fix von BUG-3 kamen 6 Tests dazu (5 in `kunden.actions.test.ts`, 1 in `kunden-formular.test.tsx`). In der Nachprüfung wurden sie einzeln gebrochen und wurden rot, siehe Nachprüfung.
 
 ## Gefundene Fehler
 
@@ -125,7 +166,7 @@ Abzweigpunkt `d87af60`, 41 Dateien (+2593/−33) in 6 Commits, keine Datei gelö
 
 #### BUG-3: Erneutes Absenden nach einem Teilerfolg legt den Kunden doppelt an
 - **Schweregrad:** Medium
-- **Status:** Open (Vorschlag)
+- **Status:** Closed (2026-12-18, Nachprüfung des Fixes `d80bab3`; Restfälle als BUG-6)
 - **Class:** Mehrstufige Anlege-Aktion ohne Idempotenz: Ein Teilerfolg wird als Fehler gemeldet, Wiederholen legt doppelt an
 - **Control / AC:** AC-18 (Kunde bleibt erhalten), AC-6
 - **Sweep:** `grep -rn "\.insert(" src --include=*.ts | grep -v .test.` — 2 Treffer (`kunden.data.ts:89`, `:131`); betroffen ist die Folge in `kunden.actions.ts:90-92`
@@ -143,6 +184,39 @@ Abzweigpunkt `d87af60`, 41 Dateien (+2593/−33) in 6 Commits, keine Datei gelö
 - **Sweep:** `grep -rn "prüfe …\|Prüfe …" src --include=*.tsx | grep -v .test.` — 2 Treffer
 - **Schritte:** AC-17 verlangt „Prüfe …“. Bei der automatischen Prüfung nach dem Speichern zeigt der Formularknopf „Speichere und prüfe …“ (`kunden-formular.tsx:199`). Das steht unter „Umsetzungshinweise“ im Design, die Spec wurde nicht angepasst. Entscheidung offen: Spec per `/refine` anpassen oder den Text ändern.
 
+#### BUG-5: Ein Klick in der Kundenliste öffnet immer den untersten Kunden
+- **Schweregrad:** High
+- **Status:** Open
+- **Class:** Zeilenlink als absolut positioniertes Überlagerungselement (`after:absolute after:inset-0`), das `position: relative` auf einer Tabellenzeile als Bezugsrahmen voraussetzt; in manchen Browsern (vor allem Safari) ist die Tabellenzeile dafür kein verlässlicher Bezugsrahmen
+- **Control / AC:** AC-4 (und die Liste als Einstieg zu AC-10 bis AC-17)
+- **Sweep:** `grep -rn "after:absolute after:inset-0" src --include=*.tsx | grep -v "\.test\.\|components/ui"` — 1 Treffer (`kunden-liste.tsx:61`); `position: relative` auf der Zeile steht in `:58`
+- **Schritte:**
+  1. Mindestens zwei Kunden anlegen und die Liste `/kunden` öffnen.
+  2. Auf irgendeinen Kunden klicken.
+  3. Erwartet: Der angeklickte Kunde öffnet sich.
+  4. Tatsächlich (vom Nutzer im Browser beobachtet, 2026-12-18, Gerät nicht genannt): Es öffnet sich immer der unterste Kunde.
+- **Ursache (aus dem Code abgeleitet, nicht im Browser nachgestellt):** Jeder Link überdeckt mit seinem `::after` den nächsten positionierten Vorfahren. Ist die Zeile keiner, überdecken alle Links dieselbe große Fläche, und der zuletzt gezeichnete (unterste) liegt oben. Die Links selbst zeigen auf die richtigen Kunden (`kunden-liste.test.tsx:34`); ein Test ohne Browser rechnet kein Layout und sieht den Fehler nicht.
+- **Hinweis für die Behebung:** Der Test muss die Struktur prüfen (zum Beispiel ein Link in jeder Zelle der Zeile oder ein Zeilenklick, der selbst zum Kunden führt), weil kein Test hier Layout sieht. Der Nachweis, dass es behoben ist, ist ein erneuter Klick im Browser.
+- **Workaround:** Mit der Suche auf einen Kunden eingrenzen, dann ist er der unterste.
+
+#### BUG-6: Doppeltes Anlegen bei verlorener Antwort oder Sitzungsende direkt nach dem Anlegen
+- **Schweregrad:** Low
+- **Status:** Deferred (Vorschlag)
+- **Class:** Wie BUG-3: Mehrstufige Anlege-Aktion, deren Wiederholung nach einem Teilerfolg doppelt anlegt (Restfälle, die der Fix nicht erfasst)
+- **Control / AC:** AC-6, EC-6
+- **Sweep:** `grep -rn "\.insert(" src --include=*.ts | grep -v .test.` — 2 Treffer (`kunden.data.ts:89`, `:131`)
+- **Fälle (aus dem Code abgeleitet, nicht provoziert):**
+  1. *Verlorene Antwort:* Das Anlegen geht in der Datenbank durch, die Antwort geht verloren (Abbruch nach 10 s, `src/lib/supabase/server.ts:15`; Status 0 oder 5xx). `ablehnen` wirft `DienstNichtErreichbar` (`kunden.data.ts:31`), das Formular zeigt „Erneut versuchen“, das zweite Absenden legt doppelt an. Im Design bewusst als „nicht abgedeckt“ vermerkt (`design.md:280-281`); eine Behebung bräuchte eine vom Browser vergebene Kennung und damit andere Spaltenrechte (SEC-08, ausdrückliche Zustimmung).
+  2. *Sitzung endet zwischen den zwei Schritten:* `pruefungSpeichern` ruft erneut `angemeldetenNutzerHolen` auf (`kunden.data.ts:129`); führt das zur Weiterleitung, ist der Kunde schon angelegt, der Nutzer erfährt es nicht (`kunden.actions.ts:95` reicht sie bewusst weiter). Zeitfenster: Millisekunden.
+
+#### BUG-7: Neuer Sammel-`catch` verschluckt unerwartete Fehler ohne Protokoll
+- **Schweregrad:** Low
+- **Status:** Deferred (Vorschlag)
+- **Class:** Sammel-`catch` auf dem Server wandelt unerwartete Ausnahmen ohne Protokoll in ein Ergebnisobjekt
+- **Control / AC:** Design „Unerwarteter Fehler: wird nicht verschluckt … Der Server protokolliert einmal mit Fehlercode und Quelle“ (`design.md:122-123`)
+- **Sweep:** `grep -rn "catch" src --include=*.ts | grep -v "\.test\."` — 7 Treffer in Server-Dateien; ohne Protokoll und ohne Typfilter fängt nur `kunden.actions.ts:94` alles ab (die anderen fangen nur `DienstNichtErreichbar`, protokollieren oder sind gewollte Wege zu „nicht prüfbar“)
+- **Schritte (aus dem Code abgeleitet, nicht provoziert):** In `pruefungDurchfuehren` tritt nach dem Anlegen eine Ausnahme auf, die nicht aus Supabase kommt (zum Beispiel ein Programmfehler in `viesPruefen`). Die Aktion meldet `nicht_abgeschlossen`, Konsole und Fehlerseite zeigen nichts. Supabase-Fehler sind unproblematisch: Sie werden schon in `kunden.data.ts:30` mit Code und Status protokolliert. Folge: Ein dauerhafter Programmfehler in der Prüfung bliebe unbemerkt; jede Neuanlage endete mit „ließ sich nicht prüfen“.
+
 #### Außerdem bemerkt (keine Fehler, nicht verifiziert)
 - Kundenart fehlt in einer von Hand gebauten Anfrage → englische Zod-Meldung („Invalid option …“); über die Oberfläche nicht erreichbar (`kunden.schema.ts:11`).
 - Ein NUL-Zeichen in einem Textfeld löst vermutlich einen 400-Fehler der Datenbank aus und zeigt irreführend „Dienst nicht erreichbar“ (`kunden.data.ts:32`). Nicht zur Laufzeit geprüft.
@@ -150,13 +224,15 @@ Abzweigpunkt `d87af60`, 41 Dateien (+2593/−33) in 6 Commits, keine Datei gelö
 - Der Browser-Tab der Detailseite zeigt immer „Kunde · Calculum“, nicht den Namen (`[id]/page.tsx:17`).
 - Die Liste lädt alle Prüfungen aller Kunden mit (`kunden.data.ts:43`); wächst ohne Grenze, im Design als Annahme vermerkt.
 - Die Kunden-Abfragen filtern nicht zusätzlich nach `konto_id`, nur Row Level Security schützt (`firmendaten.data.ts:24,36` filtert doppelt). Nach SEC-03 zulässig, aber uneinheitlich.
+- Bei `nicht_abgeschlossen` verbraucht die Prüfung einen Platz im Drosselungszähler (`ustidnr-drosselung.ts:20`), obwohl kein Verlaufseintrag entsteht. Kosmetisch.
+- `kunden-formular.tsx:55-59` behandelt `kunde_fehlt` nach dem Anlegen als Erfolg und führt auf eine Kundenseite, die es nicht mehr gibt. Älter als der Fix, verwandt mit BUG-1.
 - `features/INDEX.md`, Abschnitt „Deployments“, enthält noch die Vorlagenzeile `v1.0.0 · 2026-01-31 · https://app.example.com · PROJ-1, PROJ-2`, obwohl beide Features nur „Approved“ sind. `/security-check` und `/audit` lesen diese Zeile.
 
 ## Zusammenfassung
-- **Akzeptanzkriterien:** 25/26 durch Code, Test oder Schema belegt (AC-25 auch zur Laufzeit), 1 nicht prüfbar (AC-14, erst mit PROJ-4). **Keine angemeldete Seite wurde angesehen.**
-- **Randfälle:** 8/10 belegt, EC-3 mit Fehler (BUG-1), EC-7 nicht prüfbar (Browser).
-- **Gefundene Fehler:** 4 (0 kritisch, 0 hoch, 1 mittel, 3 niedrig). Vorschlag: Open 1 (BUG-3), Deferred 3 (BUG-1, BUG-2, BUG-4).
-- **Sicherheit:** 9 Prüfungen belegt, 3 NOT VERIFIED (Brute Force nicht anwendbar; Laufzeit-Autorisierung und Injection `prototype`).
-- **Regression:** keine Regression gefunden; angemeldete Seiten von PROJ-1 und PROJ-2 nicht prüfbar.
-- **Produktionsreif:** **NEIN, noch nicht: „nicht verifiziert“.** Es gibt keinen kritischen oder hohen Fehler, aber keine einzige angemeldete Seite und kein Kundenfluss im laufenden Betrieb wurde beobachtet. Laut QA-Regel bleibt das Feature **In Review**, bis du die Schritte der Liste unten selbst durchgespielt und zurückgemeldet hast.
-- **Empfehlung:** Erst den Nutzertest (folgt im Chat) durchführen. Danach `/build PROJ-3`, um BUG-3 zu beheben, dann `/qa` mit enger Nachprüfung.
+- **Akzeptanzkriterien:** 24/26 belegt (AC-6 und AC-15 zusätzlich vom Nutzer bestätigt), **AC-4 fehlerhaft (BUG-5)**, AC-14 nicht prüfbar (erst mit PROJ-4).
+- **Randfälle:** 8/10 belegt, EC-3 mit Fehler (BUG-1), EC-7 nicht prüfbar (Browser; die lange Namensspalte liegt in derselben Tabelle wie BUG-5 und gehört nach der Behebung mit geprüft).
+- **Gefundene Fehler gesamt:** 7 (0 kritisch, 1 hoch, 1 mittel, 5 niedrig). **Geschlossen:** BUG-3 (Nachprüfung). **Open:** BUG-5 (High). **Deferred (Vorschlag):** BUG-1, BUG-2, BUG-4, BUG-6, BUG-7.
+- **Sicherheit:** unverändert 9 Prüfungen belegt, 3 NOT VERIFIED; der Fix-Diff brachte keine Geheimnisse, keine Kundendaten in Protokollen oder URLs.
+- **Regression:** keine gefunden (Suite 221 grün, Typprüfung und Build grün, Abgemeldet-Weiterleitungen unverändert).
+- **Produktionsreif:** **NEIN.** BUG-5 (High) ist offen: Aus der Liste lässt sich nur der unterste Kunde öffnen. Zusätzlich fehlen noch Schritte 2 bis 7 des Nutzertests.
+- **Empfehlung:** `/build PROJ-3` für BUG-5, danach `/qa` mit enger Nachprüfung (Diff: `kunden-liste.tsx` und ihr Test) und ein Klick auf jeden Kunden im Browser. Den Nutzertest (Schritte 2, 3, 5, 6, 7 und die Suche mit langen Namen) danach oder parallel durchspielen. BUG-6 und BUG-7 sind Vorschläge für `Deferred`.
