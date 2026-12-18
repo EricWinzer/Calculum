@@ -255,3 +255,19 @@ ist eine Netzvoraussetzung und kein Dashboard-Schritt.
   `/refine PROJ-2` die Spec anpassen, sonst meldet die Regression einen falschen Fehler.
 - [x] `/refine PROJ-3`: AC-19 und EC-10 (Schweiz kommt nicht vor, VIES-Abdeckung nur als Ausfall eines Mitgliedstaats)
   und der fünfte Status „Noch nicht geprüft“ in AC-1 und AC-20 → erledigt am 2026-12-18 (AC-4 nennt keine Status).
+
+## Umsetzungshinweise (aus `/build`)
+
+Abweichungen von der Skizze oben, die beim Bauen entstanden sind. Keine Änderung an Spec oder Datenmodell.
+
+- **Knopf im Formular:** Beim Speichern steht „Speichere …“, bei eingetragener USt-IdNr. „Speichere und prüfe …“.
+  Speichern und Prüfen laufen in einer Server-Aktion, die Oberfläche sieht nur ein Ergebnis. „Prüfe …“ allein
+  erscheint bei „Erneut prüfen“ auf der Seite des Kunden (AC-17).
+- **„Kunde anlegen“ im Seitenkopf:** nur bei mindestens einem Kunden. Ohne Kunden trägt der leere Zustand die
+  Aktion, damit sie nicht doppelt dasteht.
+- **Link statt Knopf:** Aktionen, die zu einer Seite führen („Kunde anlegen“, „Abbrechen“), sind echte Links im
+  Aussehen eines Knopfes. Der Knopf-Baustein mit `render={<Link />}` vergibt sonst die Rolle „button“.
+- **Abgelehnte Prüfung nach dem Speichern:** Der Kunde ist gespeichert; eine Meldung weist auf die Drosselung hin,
+  der Status lautet „Noch nicht geprüft“ (AC-21).
+- **Hilfsfunktionen für das Formular** (`LEERER_KUNDE`, `fuersFormular`) liegen in `kunden.rules.ts`, weil die
+  Seiten (Server) sie brauchen und eine Client-Datei sie nicht herausgeben kann.

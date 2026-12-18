@@ -123,6 +123,16 @@ describe('Kundenformular', () => {
     expect(mocks.push).toHaveBeenCalledWith('/kunden/k3')
   })
 
+  it('führt „Abbrechen“ ohne Speichern zur Liste bzw. zum Kunden', () => {
+    const { unmount } = render(<KundenFormular anfang={LEERER_KUNDE} />)
+    expect(screen.getByRole('link', { name: 'Abbrechen' })).toHaveAttribute('href', '/kunden')
+    unmount()
+    render(<KundenFormular anfang={LEERER_KUNDE} kundeId="k9" />)
+    expect(screen.getByRole('link', { name: 'Abbrechen' })).toHaveAttribute('href', '/kunden/k9')
+    expect(mocks.anlegen).not.toHaveBeenCalled()
+    expect(mocks.aendern).not.toHaveBeenCalled()
+  })
+
   it('weist auf eine abgelehnte Prüfung hin, der Kunde ist trotzdem gespeichert (AC-21)', async () => {
     mocks.anlegen.mockResolvedValue({ ok: true, kundeId: 'k4', pruefung: { art: 'gedrosselt' } })
     render(<KundenFormular anfang={LEERER_KUNDE} />)

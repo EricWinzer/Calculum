@@ -31,9 +31,9 @@
 
 ## Ebene 5 — Seiten
 
-- [ ] T13 [P]  Seite „Kunden“ (ersetzt den Platzhalter) mit Hinweisleiste, Seitenkopf und Ladeanzeige  · files: src/app/(geschuetzt)/kunden/page.tsx, src/app/(geschuetzt)/kunden/loading.tsx  · → AC-1, AC-2, AC-5, AC-25
-- [ ] T14 [P]  Seiten „Kunde anlegen“ und „Kunde ändern“  · files: src/app/(geschuetzt)/kunden/neu/page.tsx, src/app/(geschuetzt)/kunden/[id]/bearbeiten/page.tsx  · → AC-5, AC-6, AC-7, AC-9, AC-10, AC-25, AC-26
-- [ ] T15 [P]  Seite „Kunde ansehen“: Angaben, Status, Verlauf, Hinweis bei doppelter Nummer, Löschen, Ladeanzeige  · files: src/app/(geschuetzt)/kunden/[id]/page.tsx, src/app/(geschuetzt)/kunden/[id]/loading.tsx  · → AC-4, AC-5, AC-12, AC-13, AC-15, AC-16, AC-22, AC-25, AC-26, EC-8
+- [x] T13 [P]  Seite „Kunden“ (ersetzt den Platzhalter) mit Hinweisleiste, Seitenkopf und Ladeanzeige  · files: src/app/(geschuetzt)/kunden/page.tsx, src/app/(geschuetzt)/kunden/loading.tsx  · → AC-1, AC-2, AC-5, AC-25
+- [x] T14 [P]  Seiten „Kunde anlegen“ und „Kunde ändern“  · files: src/app/(geschuetzt)/kunden/neu/page.tsx, src/app/(geschuetzt)/kunden/[id]/bearbeiten/page.tsx  · → AC-5, AC-6, AC-7, AC-9, AC-10, AC-25, AC-26
+- [x] T15 [P]  Seite „Kunde ansehen“: Angaben, Status, Verlauf, Hinweis bei doppelter Nummer, Löschen, Ladeanzeige  · files: src/app/(geschuetzt)/kunden/[id]/page.tsx, src/app/(geschuetzt)/kunden/[id]/loading.tsx  · → AC-4, AC-5, AC-12, AC-13, AC-15, AC-16, AC-22, AC-25, AC-26, EC-8
 
 ## Parallelisierung
 

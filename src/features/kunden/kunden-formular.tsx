@@ -1,13 +1,14 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import Link from 'next/link'
 import { unstable_rethrow, useRouter } from 'next/navigation'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { FeldFehler } from '@/components/formular/feld-fehler'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
@@ -193,9 +194,15 @@ export function KundenFormular({ anfang, kundeId }: { anfang: KundeEingabe; kund
           </AlertDescription>
         </Alert>
       )}
-      <Button type="submit" size="lg" disabled={laeuft} className="self-start">
-        {laeuft ? (hatNummer ? 'Speichere und prüfe …' : 'Speichere …') : 'Speichern'}
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" size="lg" disabled={laeuft}>
+          {laeuft ? (hatNummer ? 'Speichere und prüfe …' : 'Speichere …') : 'Speichern'}
+        </Button>
+        {/* Zurück zum Kunden bzw. zur Liste, ohne etwas zu speichern. */}
+        <Link href={kundeId ? `/kunden/${kundeId}` : '/kunden'} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+          Abbrechen
+        </Link>
+      </div>
     </form>
   )
 }
