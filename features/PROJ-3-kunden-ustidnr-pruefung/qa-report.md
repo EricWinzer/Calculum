@@ -219,6 +219,54 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 - [!] Lange Namen auf der Kundenseite bei 375 / 768 / 1440 px (BUG-11): kein Browser
 - [!] Der Test für BUG-1 mockt die Aktion und kann den `revalidatePath`-Fall nicht sehen (siehe BUG-14)
 
+## Nachprüfung nach den Fixes von BUG-1, BUG-14 und BUG-15 und der Anpassung von AC-17 (2026-12-18)
+
+**Art:** Nachprüfung (Re-verification). Anlass: `/refine PROJ-3` (Commit `390adb8`, AC-17 an den gebauten Knopftext angeglichen, BUG-4) und `/build PROJ-3 deferred` (Commit `3e27680`).
+**Umfang:** `git diff --stat b01c688..HEAD` → 7 Dateien, +27/−6. Produktionsdateien: `src/features/kunden/kunden.actions.ts`, `src/features/kunden/kunden.data.ts`. Dazu `spec.md` (AC-17, Entscheidungsprotokoll), `design.md:28`. Kein gemeinsamer Code, keine Migration. Ein unabhängiger Prüflauf mit allen drei Bereichen (Abnahme, Sicherheit, Regression), zusammengeführt von der Hauptsitzung.
+**Abweichung von der Regel:** Nach `/refine` gilt eigentlich die volle Breite. Die Anpassung ändert nur den Wortlaut von AC-17 hin zum schon gebauten und geprüften Verhalten; deshalb Nachprüfung im Umfang des Diffs, AC-17 ausdrücklich eingeschlossen.
+**Unverändert seit `b01c688`, nicht erneut geprüft:** alle übrigen AC und EC. Migrationsprüfung entfällt (`supabase/` nicht im Diff); Produktions-Build nicht erneut (beim Build lief `npm run check` mit Exit 0).
+**Suite einmal vorab (Hauptsitzung):** `npm test` → 34 Dateien, 231 Tests grün. Im Prüflauf einzeln: `kunden.actions.test.ts` und `kunden.data.test.ts` 36/36, `kunden-formular.test.tsx` und `ustidnr-karte.test.tsx` 26/26.
+**Rot-Beweis der neuen Tests:** Stand `b01c688` per `git archive` in den Scratchpad, neue Testdateien eingesetzt → genau 3 Tests rot (BUG-14, BUG-15 in der Aktion, Marke in der Datenschicht), 33 grün. Keine Testzeile gelöscht, keine Konfiguration geändert, kein `.skip`/`.only`.
+
+### Geschlossen
+- [x] **BUG-1** — Sweep `grep -rn "router.refresh()" src --include=*.tsx | grep -v .test.` → 1 Treffer (`ustidnr-karte.tsx:43`), nur nach `geprueft` erreichbar; alle Meldungsfälle kehren vorher zurück (`:39-41`); „vor dem Klick gelöscht“: `kunden.actions.ts:147` vor jedem `revalidatePath`; „während der Prüfung gelöscht“: siehe BUG-14. Im Browser NOT VERIFIED.
+- [x] **BUG-14** — Sweep `grep -rn "revalidatePath(" src --include=*.ts | grep -v "\.test\."` → 7 Treffer (`kunden.actions.ts:115,137,138,154,155,170`, `firmendaten.actions.ts:31`); die betroffene Stelle `:154-155` liegt hinter `if (pruefung.art === 'kunde_fehlt') return …` (`:153`); Test `kunden.actions.test.ts:187-191`, auf dem alten Code rot. Restinstanz im Speicherweg (`:137-138` mit dem Formular) als **BUG-16** erfasst.
+- [x] **BUG-15** — Sweep `grep -rn "console.error" src --include=*.ts | grep -v "\.test\."` → 4 Treffer; das Paar `kunden.data.ts:30` / `kunden.actions.ts:100` ist über die Marke `protokolliert` entkoppelt (`kunden.data.ts:33`, `kunden.actions.ts:98-99`); die anderen beiden protokollieren nicht doppelt. Programmfehler ohne Marke werden weiter protokolliert (Test `kunden.actions.test.ts:115`, BUG-7 hält). Tests `kunden.actions.test.ts:127-133`, `kunden.data.test.ts:106-107`, beide auf dem alten Code rot.
+- [x] **BUG-4** — Sweep `grep -rn "prüfe …\|Prüfe …" src --include=*.tsx | grep -v .test.` → 2 Treffer: `kunden-formular.tsx:201` („Speichere und prüfe …“ bzw. „Speichere …“, gesperrt `:200`), `ustidnr-karte.tsx:78` („Prüfe …“, gesperrt `:76`); stimmt mit `spec.md:56` (neuer Wortlaut AC-17), `spec.md:110` und `design.md:28,263-264` überein. Tests `kunden-formular.test.tsx:196-217`, `ustidnr-karte.test.tsx:79` grün.
+
+### AC/EC im Umfang des Diffs
+- [x] **AC-15** — Normalweg unverändert (`kunden.actions.ts:93,114,135`); Test `kunden.actions.test.ts:53`
+- [x] **AC-16** — Revalidierung nach `geprueft` (`:154-155`), Ausfall bleibt ein Fehler (`:151`); Tests `:149`, `:182`
+- [x] **AC-17** — beide Knopftexte und Sperre wie neu gefasst (siehe BUG-4); 10-Sekunden-Grenze nicht im Diff — unverändert seit der Messung im Vorbericht (10002/10009 ms)
+- [x] **AC-18** — Fehler nach dem Anlegen bleibt `ok: true` mit `nicht_abgeschlossen` (`:94-103`), die neue Bedingung betrifft nur das Protokoll; Tests `:104,110,127,134`
+- [x] **AC-21** — `gedrosselt` zeigt die Meldung, Seite existiert weiter (`ustidnr-karte.tsx:40`)
+- [x] **EC-1** — `DienstNichtErreichbar` bei Status 0 oder ≥ 500 unverändert (`kunden.data.ts:31`), nicht doppelt protokolliert (`kunden.actions.ts:99`); Tests `kunden.actions.test.ts:73,115`, `kunden.data.test.ts:101`
+- [ ] **EC-3** — „Erneut prüfen“: PASS (`kunden.actions.ts:153`, `ustidnr-karte.tsx:41`, Test `kunden.actions.test.ts:187`; Garantie `on delete cascade` in `supabase/migrations/20261218090000_kunden.sql:93-94`). Speicherweg: FAIL, siehe **BUG-16** (Low). Gespeichert wird in keinem Fall etwas.
+- [x] **EC-6** — `unstable_rethrow` bleibt erste Anweisung im `catch` (`kunden.actions.ts:95`), vor der Marken-Prüfung; Tests `:90`, `:143`
+- [x] Andere Aufrufer von `ablehnen` (8 Stellen in `kunden.data.ts`): die Marke wirkt nur in `kunden.actions.ts:99` (`grep -rn "protokolliert" src | grep -v test`); Weg über `mitDienstfehler` und `(geschuetzt)/error.tsx` unverändert
+
+### Neuer Fund (nicht blockierend, Deferred)
+- [ ] **BUG-16** (Low): Eintrag unter „Gefundene Fehler“. Älter als der Diff (stand bisher nur unter „Außerdem bemerkt“). Nach der Regel für Nachprüfungen startet das keine neue Runde.
+
+### Sicherheit (`prototype`) — 6 geprüft, NOT VERIFIED der Rest
+- [x] Geheimnisse im Diff `b01c688..HEAD`: 0 Treffer; im ganzen Verlauf 8 Zeilen, alle Platzhalter oder Doku; im Client-Bundle (`.next/static`, `.next/dev/static`): 0 Dateien, auch nicht der Fehlertext oder die Marke (`kunden.data.ts:1` `server-only`)
+- [x] Protokolle ohne Kundendaten: `kunden.data.ts:30` (Aktion, Code, Status), `kunden.actions.ts:100` (`code || name`), Fehlertext `:33` nur mit fester Aktionsbezeichnung
+- [x] Keine Zugangs- oder Personendaten in URLs (SEC-05): Diff ohne Formular; alle 3 `<form>` mit `method="post"`
+- [x] Unangemeldet: `/`, `/kunden`, `/kunden/neu`, `/kunden/<uuid>`, `/kunden/<uuid>/bearbeiten`, `/kunden/keine-uuid`, `/firmendaten`, `/rechnungen` → 307 auf `/anmelden`, auch mit `RSC: 1` und gefälschtem Auth-Cookie
+- [x] Diff ändert weder Zugriff, Datenschicht-Rechte noch Konfiguration; keine Assertion abgeschwächt
+- [x] Brute Force: entfällt (PROJ-3 prüft keine Zugangsdaten, Anmeldung nicht im Diff)
+- [!] Zwei Konten, Einschleusung per POST, Rate-Limit, Antworten zur Laufzeit, Header: NOT VERIFIED — prototype
+
+### Regression (PROJ-1, PROJ-2; nichts „Deployed“)
+- [x] Suite 231 grün; `/anmelden`, `/registrieren` → 200 mit `method="post"` und Turnstile; Diff berührt weder App-Rahmen, Anmeldung, `proxy.ts`, Migration noch `firmendaten.*`
+- [!] Angemeldete Wege von PROJ-1 und PROJ-2: NOT VERIFIED — keine Zugangsdaten
+
+### Nicht geprüft in dieser Nachprüfung
+- [!] Alle Laufzeitprüfungen hinter der Anmeldung (AC-15, AC-16, AC-17 Knopfzustand, AC-18, AC-21, EC-1, EC-3, EC-6): keine Zugangsdaten
+- [!] Dass Next 16 ohne `revalidatePath` die Seite nicht neu rendert (Grundlage von BUG-1/BUG-14): aus Code und Framework abgeleitet, nicht beobachtet
+- [!] Protokollzeilen in der echten Server-Konsole: nur mit `console.error`-Spy in Tests belegt
+- [!] Cross-Browser, Breiten 375 / 768 / 1440 px: kein Browser
+
 ## E2E-Tests
 - Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe; es gibt noch keine Playwright-Suite unter `tests/`)
 
@@ -245,7 +293,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-1: Meldung „Dieser Kunde existiert nicht mehr“ verschwindet
 - **Schweregrad:** Low
-- **Status:** Deferred (Nachprüfung 2026-12-18: nur zum Teil behoben, Rest siehe BUG-14)
+- **Status:** Closed (Nachprüfung 2026-12-18, Fixes `0d83e2a` und `3e27680`; Rest im Speicherweg als BUG-16)
 - **Class:** Eine Client-Komponente setzt eine Meldung und lädt danach eine Seite neu, die sich selbst durch `notFound()` ersetzt
 - **Control / AC:** EC-3
 - **Sweep:** `grep -rn "router.refresh()" src --include=*.tsx | grep -v .test.` — 1 Treffer (`ustidnr-karte.tsx:41`)
@@ -277,7 +325,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-4: Knopftext beim Speichern weicht von der Spec ab
 - **Schweregrad:** Low
-- **Status:** Deferred (Entscheidung des Nutzers 2026-12-18: Spec anpassen, Text „Speichere und prüfe …“ bleibt; Umsetzung per `/refine PROJ-3`, nicht per `/build`)
+- **Status:** Closed (Nachprüfung 2026-12-18: Spec per `/refine` angepasst, Commit `390adb8`; Code, Spec und Design stimmen überein)
 - **Class:** Abweichung des Builds von der Spec, nur im Design notiert
 - **Control / AC:** AC-17
 - **Sweep:** `grep -rn "prüfe …\|Prüfe …" src --include=*.tsx | grep -v .test.` — 2 Treffer
@@ -378,7 +426,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-14: Meldung „Dieser Kunde existiert nicht mehr“ verschwindet auch nach dem Fix von BUG-1, wenn der Kunde während der Prüfung gelöscht wird
 - **Schweregrad:** Low
-- **Status:** Deferred (Vorschlag)
+- **Status:** Closed (Nachprüfung 2026-12-18, Fix `3e27680`)
 - **Class:** Eine Server-Aktion revalidiert die aktuelle Seite auch dann, wenn ihre Ressource fehlt; das Neu-Rendern ersetzt die Seite durch `notFound()` und nimmt die Meldung des Clients weg
 - **Control / AC:** EC-3
 - **Sweep:** `grep -rn "revalidatePath(" src --include=*.ts | grep -v "\.test\."` — 7 Treffer; betroffen `kunden.actions.ts:151-152` nach `kunde_fehlt`, die übrigen revalidieren erst nach Erfolg oder auf Seiten ohne `notFound()`
@@ -387,28 +435,38 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-15: Supabase-Fehler beim Speichern der Prüfung wird zweimal protokolliert
 - **Schweregrad:** Low
-- **Status:** Deferred (Vorschlag)
+- **Status:** Closed (Nachprüfung 2026-12-18, Fix `3e27680`)
 - **Class:** Ein Sammel-Protokoll erkennt bereits protokollierte Fehler der Datenschicht nicht und protokolliert doppelt
 - **Control / AC:** `design.md:123-124` („protokolliert einmal“)
 - **Sweep:** `grep -rn "console.error" src --include=*.ts | grep -v "\.test\."` — 4 Treffer; doppelt nur das Paar `kunden.data.ts:30` und `kunden.actions.ts:99`
 - **Schritte (abgeleitet):** `pruefungSpeichern` scheitert mit Status unter 500: `ablehnen` protokolliert mit Code und Status und wirft ein schlichtes `Error`, `pruefungNachSpeichern` protokolliert es erneut als „Error“. Harmlos, keine Daten.
 
+#### BUG-16: Nach dem Speichern führt das Formular auf einen Kunden, der während der Prüfung gelöscht wurde
+- **Schweregrad:** Low
+- **Status:** Deferred (Vorschlag)
+- **Class:** Das Formular behandelt `kunde_fehlt` aus der Prüfung nach dem Speichern als vollen Erfolg und navigiert auf eine Ressource, die es nicht mehr gibt
+- **Control / AC:** EC-3
+- **Sweep:** `grep -c "kunde_fehlt" src/features/kunden/kunden-formular.tsx` → 0 (keine Behandlung); dazu `grep -n 'revalidatePath(`/kunden/${id}`)' src/features/kunden/kunden.actions.ts` → 2 Treffer (`:138`, `:155`), nur `:138` ohne Schutz vor `kunde_fehlt`
+- **Schritte (abgeleitet, nicht provoziert):** 1. Unternehmen bearbeiten (oder anlegen), USt-IdNr. ändern, speichern. 2. Während VIES antwortet (bis 10 s), den Kunden in einem zweiten Tab löschen. 3. Erwartet: „Dieser Kunde existiert nicht mehr.“ 4. Tatsächlich: „Kunde gespeichert.“ und Wechsel auf `/kunden/<id>` → „Seite nicht gefunden“ (`kunden.actions.ts:135-138`, `kunden-formular.tsx:55-59`). Gespeichert wird nichts, die Garantie hält.
+- **Herkunft:** Älter als die letzten Fixes; stand bisher nur unter „Außerdem bemerkt“.
+
 #### Außerdem bemerkt (keine Fehler, nicht verifiziert)
 - Kundenart fehlt in einer von Hand gebauten Anfrage → englische Zod-Meldung („Invalid option …“); über die Oberfläche nicht erreichbar (`kunden.schema.ts:11`).
 - Ein NUL-Zeichen in einem Textfeld löst vermutlich einen 400-Fehler der Datenbank aus und zeigt irreführend „Dienst nicht erreichbar“ (`kunden.data.ts:32`). Nicht zur Laufzeit geprüft.
-- `kunde_fehlt` nach dem Anlegen wird im Formular nicht behandelt (`kunden-formular.tsx:54-57`); praktisch nicht erreichbar.
 - Der Browser-Tab der Detailseite zeigt immer „Kunde · Calculum“, nicht den Namen (`[id]/page.tsx:17`).
 - Die Liste lädt alle Prüfungen aller Kunden mit (`kunden.data.ts:43`); wächst ohne Grenze, im Design als Annahme vermerkt.
 - Die Kunden-Abfragen filtern nicht zusätzlich nach `konto_id`, nur Row Level Security schützt (`firmendaten.data.ts:24,36` filtert doppelt). Nach SEC-03 zulässig, aber uneinheitlich.
 - Bei `nicht_abgeschlossen` verbraucht die Prüfung einen Platz im Drosselungszähler (`ustidnr-drosselung.ts:20`), obwohl kein Verlaufseintrag entsteht. Kosmetisch.
-- `kunden-formular.tsx:55-59` behandelt `kunde_fehlt` nach dem Anlegen als Erfolg und führt auf eine Kundenseite, die es nicht mehr gibt. Älter als der Fix, verwandt mit BUG-1.
+- Beim Ändern eines Unternehmens mit unveränderter USt-IdNr. zeigt der Knopf „Speichere und prüfe …“, obwohl keine Prüfung läuft (`kunden-formular.tsx:46` berücksichtigt `pruefungNoetig` nicht, `kunden.actions.ts:134`). Widerspricht dem Wortlaut von AC-17 nicht, ist aber leicht irreführend. Kosmetisch.
+- Erneuert der Supabase-Client in `ustIdnrPruefen` das Sitzungs-Cookie (`src/lib/supabase/server.ts:20-22`), rendert Next die Seite trotz fehlendem `revalidatePath` neu; dann verschwände die EC-3-Meldung wieder. Normalerweise erneuert `proxy.ts` die Sitzung vorher. Nur theoretisch, nicht geprüft.
+- `tasks.md:28` (T10) nennt noch den alten Knopftext „Prüfe …“; nur Bauplan-Historie.
 - `features/INDEX.md`, Abschnitt „Deployments“, enthält noch die Vorlagenzeile `v1.0.0 · 2026-01-31 · https://app.example.com · PROJ-1, PROJ-2`, obwohl beide Features nur „Approved“ sind. `/security-check` und `/audit` lesen diese Zeile.
 
 ## Zusammenfassung
 - **Akzeptanzkriterien:** 25/26 belegt (AC-3, AC-4, AC-6, AC-8, AC-12, AC-13, AC-15 und AC-16 zusätzlich vom Nutzer bestätigt), AC-14 nicht prüfbar (erst mit PROJ-4).
-- **Randfälle:** 9/10 belegt (EC-7 vom Nutzer bestätigt), EC-3 mit Fehler (BUG-1, Deferred).
-- **Gefundene Fehler gesamt:** 15 (0 kritisch, 1 hoch, 3 mittel, 11 niedrig). **Geschlossen:** BUG-2, BUG-3, BUG-5, BUG-7, BUG-8, BUG-9, BUG-10, BUG-11. **Open:** keiner. **Deferred (Vorschlag):** BUG-1 (zum Teil behoben), BUG-4, BUG-6, BUG-12, BUG-13, BUG-14, BUG-15 (alle Low).
-- **Sicherheit** (letzter Lauf): 7 Prüfungen belegt, 7 NOT VERIFIED (1 entfällt); keine Geheimnisse, keine Daten in URLs, keine Änderung an Zugriff oder Datenschicht. Für den Gesamtumfang gilt der Abschnitt „Sicherheitsprüfung“ weiter oben (AC-23 und AC-26 zur Laufzeit bleiben NOT VERIFIED).
-- **Regression:** keine gefunden (Suite 229 grün, Typprüfung, Lint, Struktur und Build grün, Abgemeldet-Weiterleitungen unverändert).
+- **Randfälle:** 9/10 belegt (EC-7 vom Nutzer bestätigt), EC-3 mit Fehler im Speicherweg (BUG-16, Deferred); bei „Erneut prüfen“ belegt.
+- **Gefundene Fehler gesamt:** 16 (0 kritisch, 1 hoch, 3 mittel, 12 niedrig). **Geschlossen:** BUG-1, BUG-2, BUG-3, BUG-4, BUG-5, BUG-7, BUG-8, BUG-9, BUG-10, BUG-11, BUG-14, BUG-15. **Open:** keiner. **Deferred:** BUG-6 und BUG-13 (Entscheidung des Nutzers: belassen), BUG-12, BUG-16 (Vorschlag; alle Low).
+- **Sicherheit** (letzter Lauf): 6 Prüfungen belegt (davon 1 entfällt), Rest NOT VERIFIED — prototype; keine Geheimnisse, keine Kundendaten im Protokoll, keine Daten in URLs, keine Änderung an Zugriff oder Datenschicht. Für den Gesamtumfang gilt der Abschnitt „Sicherheitsprüfung“ weiter oben (AC-23 und AC-26 zur Laufzeit bleiben NOT VERIFIED).
+- **Regression:** keine gefunden (Suite 231 grün, Typprüfung, Lint, Struktur und Build grün, Abgemeldet-Weiterleitungen unverändert).
 - **Produktionsreif:** **JA** (Qualitätsstufe `prototype`): Kein Critical, kein High, kein Open-Fehler; die Laufzeit-Kriterien wurden vom Nutzer auf Mac/Safari und iPhone durchgespielt. **Nicht geprüft bleiben** (ausdrücklich, nicht still bestanden): AC-14 (erst mit PROJ-4), AC-23 und AC-26 zur Laufzeit mit zwei Konten, Breiten 375/768/1440 px einzeln, echtes Vorlesen mit VoiceOver, die elfte VIES-Prüfung in einer echten Sitzung und eine abgelaufene Sitzung (EC-6).
-- **Empfehlung:** `/e2e-tests` für den Kernablauf (Kunde anlegen, prüfen, löschen) ist optional; danach `/deploy`. Die Deferred-Fehler lassen sich gesammelt mit `/build PROJ-3 deferred` beheben (BUG-14 ist ein Einzeiler). BUG-4 braucht vorher eine Entscheidung (Spec per `/refine` anpassen oder Text ändern).
+- **Empfehlung:** `/e2e-tests` für den Kernablauf (Kunde anlegen, prüfen, löschen) ist optional; danach `/deploy`. BUG-12 und BUG-16 lassen sich gesammelt mit `/build PROJ-3 deferred` beheben; BUG-6 und BUG-13 bleiben nach Entscheidung des Nutzers.
