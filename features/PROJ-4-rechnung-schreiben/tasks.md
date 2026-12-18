@@ -12,12 +12,12 @@
 
 ## Ebene 2 — Bausteine
 
-- [ ] T3 [P]  Schema der Formulareingabe: Kunde, Rechnungsdatum, Leistungsdatum, Zahlungsziel 0 bis 90, 1 bis 50 Positionen mit allen Feldgrenzen, Normalisierung, alle Fehler auf einmal, mit Test  · files: src/features/rechnungen/rechnung.schema.ts, src/features/rechnungen/rechnung.schema.test.ts  · → AC-3, AC-4, AC-6, EC-7
-- [ ] T4 [P]  Rechnungsdokument (weißes Blatt): Rechnungssteller, Empfänger ohne leere USt-IdNr.-Zeile, Kopfangaben, Positionstabelle, Summen je Satz, Bankverbindung, Fußzeile, Umbruch langer Texte, mit Test  · files: src/features/rechnungen/rechnung-dokument.tsx, src/features/rechnungen/rechnung-dokument.test.tsx  · → AC-8, AC-10, EC-8, EC-9
-- [ ] T5 [P]  Karte „Das fehlt noch“ mit Links zu den Firmendaten und zum Anlegen eines Kunden, mit Test  · files: src/features/rechnungen/voraussetzungen.tsx, src/features/rechnungen/voraussetzungen.test.tsx  · → AC-2
-- [ ] T6 [P]  Karte „Summen“ aus den eingegebenen Positionen, mit Meldung bei zu großer Bruttosumme, mit Test  · files: src/features/rechnungen/summen-vorschau.tsx, src/features/rechnungen/summen-vorschau.test.tsx  · → AC-5, EC-7
-- [ ] T7 [P]  Rechnungsliste: Tabelle mit Nummer, Kunde (gekürzt), Datum, Brutto, Hinweis bei mehr als 500, leerer Zustand, mit Test  · files: src/features/rechnungen/rechnungen-liste.tsx, src/features/rechnungen/rechnungen-liste.test.tsx  · → AC-1, EC-8
-- [ ] T8 [P]  Druck-Leiste: „Zurück zur Rechnung“ und „Drucken“, am Papier ausgeblendet, mit Test  · files: src/features/rechnungen/druck-leiste.tsx, src/features/rechnungen/druck-leiste.test.tsx  · → AC-10
+- [x] T3 [P]  Schema der Formulareingabe: Kunde, Rechnungsdatum, Leistungsdatum, Zahlungsziel 0 bis 90, 1 bis 50 Positionen mit allen Feldgrenzen, Normalisierung, alle Fehler auf einmal, mit Test  · files: src/features/rechnungen/rechnung.schema.ts, src/features/rechnungen/rechnung.schema.test.ts  · → AC-3, AC-4, AC-6, EC-7
+- [x] T4 [P]  Rechnungsdokument (weißes Blatt): Rechnungssteller, Empfänger ohne leere USt-IdNr.-Zeile, Kopfangaben, Positionstabelle, Summen je Satz, Bankverbindung, Fußzeile, Umbruch langer Texte, mit Test  · files: src/features/rechnungen/rechnung-dokument.tsx, src/features/rechnungen/rechnung-dokument.test.tsx  · → AC-8, AC-10, EC-8, EC-9
+- [x] T5 [P]  Karte „Das fehlt noch“ mit Links zu den Firmendaten und zum Anlegen eines Kunden, mit Test  · files: src/features/rechnungen/voraussetzungen.tsx, src/features/rechnungen/voraussetzungen.test.tsx  · → AC-2
+- [x] T6 [P]  Karte „Summen“ aus den eingegebenen Positionen, mit Meldung bei zu großer Bruttosumme, mit Test  · files: src/features/rechnungen/summen-vorschau.tsx, src/features/rechnungen/summen-vorschau.test.tsx  · → AC-5, EC-7
+- [x] T7 [P]  Rechnungsliste: Tabelle mit Nummer, Kunde (gekürzt), Datum, Brutto, Hinweis bei mehr als 500, leerer Zustand, mit Test  · files: src/features/rechnungen/rechnungen-liste.tsx, src/features/rechnungen/rechnungen-liste.test.tsx  · → AC-1, EC-8
+- [x] T8 [P]  Druck-Leiste: „Zurück zur Rechnung“ und „Drucken“, am Papier ausgeblendet, mit Test  · files: src/features/rechnungen/druck-leiste.tsx, src/features/rechnungen/druck-leiste.test.tsx  · → AC-10
 
 ## Ebene 3 — Daten, Aktion und Positionen
 

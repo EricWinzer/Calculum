@@ -20,6 +20,7 @@ import {
   STEUERSAETZE,
   steuerAusNetto,
   steuersatzAnzeige,
+  summenAusEingabe,
   summenBerechnen,
   tausendstelAusDb,
   ZAHLUNGSZIEL_MAX,
@@ -129,6 +130,43 @@ describe('summenBerechnen', () => {
   })
   it('ergibt für eine leere Liste überall 0', () => {
     expect(summenBerechnen([])).toEqual({ netto: b(0), steuern: [], umsatzsteuer: b(0), brutto: b(0) })
+  })
+})
+
+describe('summenAusEingabe (Vorschau beim Tippen)', () => {
+  it('liest Komma-Werte aus dem Formular und rechnet wie summenBerechnen (AC-5)', () => {
+    expect(
+      summenAusEingabe([
+        { menge: '1,5', einzelpreis: '19,90', steuersatz: '19' },
+        { menge: ' 2 ', einzelpreis: '10', steuersatz: '7' },
+      ]),
+    ).toEqual({
+      netto: b(4985),
+      steuern: [
+        { steuersatz: 19, netto: b(2985), steuer: b(567) },
+        { steuersatz: 7, netto: b(2000), steuer: b(140) },
+      ],
+      umsatzsteuer: b(707),
+      brutto: b(5692),
+    })
+  })
+  it('zählt unlesbare Mengen und Preise als 0, ein unbekannter Satz gilt als 19 %', () => {
+    expect(
+      summenAusEingabe([
+        { menge: '1.5', einzelpreis: '10', steuersatz: '7' },
+        { menge: '2', einzelpreis: 'abc', steuersatz: '0' },
+        { menge: '1', einzelpreis: '1', steuersatz: '' },
+      ]),
+    ).toEqual({
+      netto: b(100),
+      steuern: [
+        { steuersatz: 19, netto: b(100), steuer: b(19) },
+        { steuersatz: 7, netto: b(0), steuer: b(0) },
+        { steuersatz: 0, netto: b(0), steuer: b(0) },
+      ],
+      umsatzsteuer: b(19),
+      brutto: b(119),
+    })
   })
 })
 

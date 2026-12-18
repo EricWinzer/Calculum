@@ -75,6 +75,18 @@ export function summenBerechnen(positionen: PositionWerte[]): Summen {
   return { netto, steuern, umsatzsteuer, brutto: netto + umsatzsteuer }
 }
 
+// Vorschau beim Tippen (AC-5): Die Werte kommen als Text aus dem Formular. Unlesbare Mengen und Preise
+// zählen als 0; der Satz kommt aus der Auswahl (19, 7, 0), sonst gilt die Vorbelegung 19 %.
+export function summenAusEingabe(positionen: { menge: string; einzelpreis: string; steuersatz: string }[]): Summen {
+  return summenBerechnen(
+    positionen.map((p) => ({
+      menge: mengeLesen(p.menge) ?? NULLWERT,
+      preis: preisLesen(p.einzelpreis) ?? NULLWERT,
+      steuersatz: STEUERSAETZE.find((satz) => String(satz) === p.steuersatz) ?? 19,
+    })),
+  )
+}
+
 export function bruttoZuGross(summen: Summen): boolean {
   return summen.brutto > BRUTTO_MAX
 }
