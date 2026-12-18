@@ -12,7 +12,7 @@
 - Als Nutzer möchte ich sehen, mit welchem Konto ich angemeldet bin, und mich abmelden.
 
 ## Nicht enthalten
-- Inhalte von „Kunden“ (PROJ-3) und „Rechnungen“ (PROJ-4); PROJ-2 liefert nur Platzhalter
+- Inhalte von „Rechnungen“ (PROJ-4); PROJ-2 liefert dafür nur einen Platzhalter. „Kunden“ (PROJ-3) hat seit PROJ-3 echte Inhalte und keinen Platzhalter mehr
 - Druckansicht ohne Rahmen (PROJ-4)
 - Seitenleiste am Desktop einklappen
 - Übersichtsseite mit Kennzahlen, Brotkrumen-Navigation, Suche
@@ -25,13 +25,13 @@
 ### Navigation und Seiten
 - [ ] **AC-1** — Angenommen der Nutzer ist angemeldet, wenn er eine Seite des geschützten Bereichs öffnet, dann sieht er eine Seitenleiste mit ARIES-Logo und „Calculum“, den Einträgen „Rechnungen“, „Kunden“ und „Firmendaten“ in dieser Reihenfolge und darunter das Kontomenü.
 - [ ] **AC-2** — Angenommen der Nutzer ist angemeldet, wenn er einen Navigationseintrag wählt, dann öffnet sich die zugehörige Seite, der Eintrag ist als aktiv hervorgehoben und der Browser-Tab zeigt „Seitentitel · Calculum“.
-- [ ] **AC-3** — Angenommen der Nutzer ist angemeldet, wenn er „Rechnungen“ oder „Kunden“ öffnet, dann sieht er einen Seitentitel, ein Symbol und einen Satz, dass diese Funktion noch nicht verfügbar ist, und keinen Knopf.
+- [ ] **AC-3** — Angenommen der Nutzer ist angemeldet, wenn er „Rechnungen“ öffnet, dann sieht er einen Seitentitel, ein Symbol und einen Satz, dass diese Funktion noch nicht verfügbar ist, und keinen Knopf. „Kunden“ ist seit PROJ-3 eine echte Seite und kein Platzhalter mehr.
 - [ ] **AC-4** — Angenommen der Nutzer ist angemeldet, wenn er die Startadresse aufruft, sich anmeldet oder die Anmelde- oder Registrierseite aufruft, dann landet er auf „Rechnungen“. Nach einer neuen Registrierung landet er weiterhin auf „Firmendaten“.
 - [ ] **AC-5** — Angenommen der Nutzer ist angemeldet, wenn er eine unbekannte Adresse aufruft, dann erscheint ohne Rahmen „Seite nicht gefunden“ mit Logo und dem Link „Zur Startseite“.
 - [ ] **AC-6** — Angenommen niemand ist angemeldet, wenn „Rechnungen“, „Kunden“, „Firmendaten“ oder eine unbekannte Adresse aufgerufen wird, dann erscheint die Anmeldeseite ohne Navigation und ohne geschützte Inhalte.
 
 ### Hinweisleiste
-- [ ] **AC-7** — Angenommen die Firmendaten sind unvollständig, wenn der Nutzer „Rechnungen“ oder „Kunden“ öffnet, dann steht oben im Inhalt „Firmendaten vervollständigen, um Rechnungen auszustellen“ mit einem Link zu „Firmendaten“; die Leiste lässt sich nicht schließen.
+- [ ] **AC-7** — Angenommen die Firmendaten sind unvollständig, wenn der Nutzer „Rechnungen“ oder „Kunden“ öffnet (beide Seiten, „Kunden“ seit PROJ-3 mit echtem Inhalt), dann steht oben im Inhalt „Firmendaten vervollständigen, um Rechnungen auszustellen“ mit einem Link zu „Firmendaten“; die Leiste lässt sich nicht schließen.
 - [ ] **AC-8** — Angenommen die Firmendaten sind vollständig, wenn der Nutzer eine Seite öffnet, dann erscheint keine Hinweisleiste.
 - [ ] **AC-9** — Angenommen der Nutzer ist auf „Firmendaten“, wenn die Daten unvollständig sind, dann erscheint dort keine Hinweisleiste (die Seite nennt die fehlenden Angaben selbst).
 
@@ -50,7 +50,7 @@
 ## Randfälle
 - **EC-1** — Angenommen die Sitzung ist abgelaufen oder in einem anderen Tab beendet, wenn der Nutzer die Seite wechselt, dann erscheint die Anmeldeseite.
 - **EC-2** — Angenommen die Firmendaten können für die Hinweisleiste nicht geladen werden, wenn eine Seite geöffnet wird, dann erscheint keine Hinweisleiste und Seite und Navigation bleiben bedienbar.
-- **EC-3** — Angenommen der Nutzer hat gerade die letzte Pflichtangabe gespeichert, wenn er zu „Rechnungen“ oder „Kunden“ wechselt, dann ist die Hinweisleiste ohne Neuladen verschwunden.
+- **EC-3** — Angenommen der Nutzer hat gerade die letzte Pflichtangabe gespeichert, wenn er zu „Rechnungen“ oder „Kunden“ (seit PROJ-3 mit echtem Inhalt) wechselt, dann ist die Hinweisleiste ohne Neuladen verschwunden.
 - **EC-4** — Angenommen der Inhalt einer Seite kann nicht geladen werden, wenn der Fehler angezeigt wird, dann bleibt die Navigation bedienbar und es gibt „Erneut versuchen“.
 - **EC-5** — Angenommen die E-Mail-Adresse ist sehr lang, wenn sie im Kontomenü steht, dann wird sie gekürzt und das Layout bleibt heil.
 - **EC-6** — Angenommen der Browser speichert keine Daten, wenn der Nutzer die Darstellung wählt, dann gilt die Wahl für den laufenden Besuch und die App bleibt bedienbar.
@@ -69,6 +69,7 @@
 | Entscheidung | Begründung | Datum |
 |---|---|---|
 | Platzhalter nur mit Titel und einem Satz, ohne Knopf | Es gibt dort noch nichts zu tun; ein toter Knopf wirkt wie ein Fehler | 2026-12-17 |
+| Der Platzhalter gilt nur noch für „Rechnungen“ (bis PROJ-4); „Kunden“ ist seit PROJ-3 eine echte Seite | PROJ-3 hat den Platzhalter ersetzt; AC-3 beschreibt nur noch, was es noch gibt. Die AC-IDs bleiben unverändert | 2026-12-18 |
 | Hinweisleiste überall außer auf „Firmendaten“, nicht schließbar | Dort stehen die fehlenden Angaben schon; die Leiste verschwindet, sobald die Daten vollständig sind | 2026-12-17 |
 | Startseite nach der Anmeldung ist „Rechnungen“ (löst das vorläufige Ziel aus PROJ-1 ab) | Kernaufgabe der App, so im App-Rahmen festgelegt | 2026-12-17 |
 | Darstellung gilt je Browser, nicht je Konto | Reicht für Version 1 und speichert nichts auf dem Server | 2026-12-17 |

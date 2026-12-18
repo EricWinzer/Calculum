@@ -180,6 +180,11 @@ Keine.
 - `src/features/rahmen/mobile-leiste.tsx` wird unter 768 px fixiert (`sticky top-0`, über dem Inhalt gestapelt). Die Leiste bleibt im Rahmen des geschützten Bereichs; ab 768 px bleibt die Leiste ausgeblendet, die Seitenleiste ist dort ohnehin fest.
 - Keine neuen Module, keine Datenänderung, keine neue Abhängigkeit. Der Nachweis ist die Sichtprüfung auf dem iPhone bei `/qa`, weil eine CSS-Eigenschaft in der Testumgebung nicht sinnvoll prüfbar ist.
 
+## Nachtrag 2026-12-18: Kunden-Platzhalter entfällt (PROJ-3)
+
+- Die Seite `src/app/(geschuetzt)/kunden/page.tsx` (Aufgabe T7) ist seit PROJ-3 keine Platzhalterseite mehr. Sie zeigt die Kundenliste. Der Platzhalter bleibt nur für `/rechnungen` bis PROJ-4.
+- Rahmen, Navigationseintrag „Kunden“, Seitenkopf-Baustein, `LeererZustand` und Hinweisleiste bleiben unverändert und werden von der neuen Seite genutzt. Keine Änderung am Design des Rahmens.
+
 ## Offene Fragen
 
 - Keine
