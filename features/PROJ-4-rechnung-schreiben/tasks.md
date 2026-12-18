@@ -21,8 +21,8 @@
 
 ## Ebene 3 — Daten, Aktion und Positionen
 
-- [ ] T9 [P]  Datenzugriff und Server Action `rechnungErstellen`: Liste, Laden, Kunden für die Auswahl, Aufruf der Datenbankfunktion mit Mengen und Preisen als Text, Übersetzung der Antwort in Ergebnisobjekte, Grenzprüfung, Weiterleitung bei fehlender Anmeldung, mit Tests (Supabase nachgebildet)  · files: src/features/rechnungen/rechnungen.data.ts, src/features/rechnungen/rechnungen.data.test.ts, src/features/rechnungen/rechnungen.actions.ts, src/features/rechnungen/rechnungen.actions.test.ts  · → AC-1, AC-6, AC-7, AC-8, AC-12, EC-2, EC-3, EC-4, EC-7
-- [ ] T10 [P]  Positionen-Editor: Feldliste mit Beschreibung, Menge, Einheit, Einzelpreis, Steuersatz, Summe je Position, „Position hinzufügen“ (höchstens 50) und „Entfernen“ (mindestens 1), mit Test  · files: src/features/rechnungen/positionen-editor.tsx, src/features/rechnungen/positionen-editor.test.tsx  · → AC-4, AC-5, EC-6
+- [x] T9 [P]  Datenzugriff und Server Action `rechnungErstellen`: Liste, Laden, Kunden für die Auswahl, Aufruf der Datenbankfunktion mit Mengen und Preisen als Text, Übersetzung der Antwort in Ergebnisobjekte, Grenzprüfung, Weiterleitung bei fehlender Anmeldung, mit Tests (Supabase nachgebildet)  · files: src/features/rechnungen/rechnungen.data.ts, src/features/rechnungen/rechnungen.data.test.ts, src/features/rechnungen/rechnungen.actions.ts, src/features/rechnungen/rechnungen.actions.test.ts  · → AC-1, AC-6, AC-7, AC-8, AC-12, EC-2, EC-3, EC-4, EC-7
+- [x] T10 [P]  Positionen-Editor: Feldliste mit Beschreibung, Menge, Einheit, Einzelpreis, Steuersatz, Summe je Position, „Position hinzufügen“ (höchstens 50) und „Entfernen“ (mindestens 1), mit Test  · files: src/features/rechnungen/positionen-editor.tsx, src/features/rechnungen/positionen-editor.test.tsx  · → AC-4, AC-5, EC-6
 
 ## Ebene 4 — Formular und Seiten
 
