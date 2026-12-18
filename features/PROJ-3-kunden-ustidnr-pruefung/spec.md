@@ -87,7 +87,9 @@
 - Datenschutz: Qualitätsstufe `prototype`, keine echten Kundendaten; `/dsgvo` ist fällig, sobald die Stufe angehoben wird.
 
 ## Offene Fragen
-- Keine offenen Fragen. Beantwortet am 2026-12-18: Kundenart nicht änderbar; einfache VIES-Abfrage genügt; der Verlauf darf mit dem Kunden gelöscht werden; alle Empfänger (auch Privatpersonen) bekommen später eine ZUGFeRD-Rechnung (PROJ-5).
+- [ ] Aus `/architecture` (2026-12-18): AC-19 und EC-10 nennen die Schweiz. Nach der Entscheidung „nur EU-Nummern“ (Formatregel aus PROJ-1 bleibt) kommt eine Schweizer USt-IdNr. nie vor; „Land nicht von VIES abgedeckt“ bleibt nur als Vorsichtsregel, und ein Ausfall des Dienstes eines Mitgliedstaats gilt als „Nicht prüfbar“. Wortlaut per `/refine PROJ-3` anpassen.
+- [ ] Aus `/architecture` (2026-12-18): Ohne Verlaufseintrag (z. B. Prüfung wegen Drosselung abgelehnt, AC-21) braucht die Liste einen fünften Status „Noch nicht geprüft“. In AC-1, AC-4 und AC-20 per `/refine PROJ-3` ergänzen.
+- Beantwortet am 2026-12-18: Kundenart nicht änderbar; einfache VIES-Abfrage genügt; der Verlauf darf mit dem Kunden gelöscht werden; alle Empfänger (auch Privatpersonen) bekommen später eine ZUGFeRD-Rechnung (PROJ-5).
 
 ## Entscheidungsprotokoll
 

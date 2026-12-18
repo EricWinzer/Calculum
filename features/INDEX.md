@@ -27,7 +27,7 @@
 |----|---------|-------------|--------|------|---------|
 | PROJ-1 | Benutzerkonto & Login | Nutzer registrieren sich mit E-Mail und Passwort, melden sich an und pflegen ihre Firmendaten; nur Angemeldete sehen den geschützten Bereich. | Approved | [PROJ-1-benutzerkonto-login](PROJ-1-benutzerkonto-login/) | 2026-12-17 |
 | PROJ-2 | App-Rahmen & Navigation | Gemeinsamer Rahmen mit Logo, Navigation (Rechnungen, Kunden, Firmendaten), Hell/Dunkel und einheitlichem Seitenaufbau. | Approved | [PROJ-2-app-rahmen-navigation](PROJ-2-app-rahmen-navigation/) | 2026-12-17 |
-| PROJ-3 | Kunden & USt-IdNr.-Prüfung | Nutzer legen ihre Kunden an, pflegen sie und prüfen deren USt-IdNr. über den EU-Dienst VIES. | Planned | [PROJ-3-kunden-ustidnr-pruefung](PROJ-3-kunden-ustidnr-pruefung/) | 2026-12-17 |
+| PROJ-3 | Kunden & USt-IdNr.-Prüfung | Nutzer legen ihre Kunden an, pflegen sie und prüfen deren USt-IdNr. über den EU-Dienst VIES. | Architected | [PROJ-3-kunden-ustidnr-pruefung](PROJ-3-kunden-ustidnr-pruefung/) | 2026-12-17 |
 | PROJ-4 | Rechnung schreiben | Nutzer schreiben Rechnungen mit Positionen; die App rechnet Summen und Umsatzsteuer, vergibt die Rechnungsnummer, listet die Rechnungen und zeigt sie als Druckansicht. | Roadmap | — | 2026-12-17 |
 | PROJ-5 | E-Rechnung-Download | Eine Rechnung wird über die ZUGFeRD-API als E-Rechnung (XML nach EN 16931) erzeugt und lokal als Datei gespeichert. | Roadmap | — | 2026-12-17 |
 
