@@ -184,6 +184,41 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 - [!] Breiten 375 / 768 / 1440 px einzeln, Konsole, angemeldete Seiten, Klick in jede Zelle durch die Prüfer: keine Zugangsdaten, kein Browser
 - [!] Der Test für BUG-10 prüft nur, dass die Klasse am Link steht, nicht dass sie im Browser gewinnt; das belegen die CSS-Prüfung und der Nutzertest
 
+## Nachprüfung nach den Fixes von BUG-1, BUG-2, BUG-7 und BUG-11 (2026-12-18)
+
+**Art:** Nachprüfung (Re-verification). Anlass: Batch `/build PROJ-3 deferred` (Commit `5a7e2c1`-Nachfolger von `fe339b4`, Titel „fix(PROJ-3): BUG-1, BUG-2, BUG-7, BUG-11“).
+**Umfang:** `git diff --stat fe339b4..HEAD` → 7 Dateien, +52/−9. Produktionsdateien: `ustidnr-karte.tsx`, `vies.integration.ts`, `kunden.actions.ts`, `src/app/(geschuetzt)/kunden/[id]/page.tsx`. Kein gemeinsamer Code, keine Datenschicht, kein Schema. Zwei unabhängige Prüfläufe (Abnahme; Sicherheit mit Regression), zusammengeführt von der Hauptsitzung.
+**Unverändert seit `fe339b4`, nicht erneut geprüft:** alle übrigen AC und EC. Migrationsprüfung entfällt (`supabase/` nicht im Diff).
+**Suite einmal vorab (Hauptsitzung):** `npm test` → 34 Dateien, 229 Tests grün. Beim Build zusätzlich `npm run check` (Lint, Typen, Struktur, Tests, Build) Exit 0. Rot-Beweis der drei neuen Tests im Build: ohne Fix schlagen genau diese drei fehl.
+
+### Geschlossen
+- [x] **BUG-2** — Sweep `grep -rn "\.json()" src --include=*.ts | grep -v .test.` → 1 Treffer (`vies.integration.ts:66`), `catch` in `:67-71` wertet `TimeoutError`/`AbortError` aus; Probe mit echtem `fetch`: stockender Inhalt → `zeitueberschreitung` nach 10009 ms, kaputtes JSON → weiter `antwort_unerwartet`; Test `vies.integration.test.ts:55`
+- [x] **BUG-7** — Sweep `grep -rn "catch" src --include=*.ts | grep -v "\.test\."` → 7 Treffer, nur `kunden.actions.ts:94` fing ohne Protokoll alles; protokolliert jetzt `code || name` ohne Kundendaten (`:97-100`), `unstable_rethrow` steht davor (Weiterleitung EC-6 bleibt); Test `kunden.actions.test.ts:115`
+- [x] **BUG-11** — Sweep `grep -rn "break-words" src --include='*.tsx' | grep -v components/ui` → 0 Treffer; `[id]/page.tsx:63` `minmax(0,1fr)`, `:52,67,69` `[overflow-wrap:anywhere]`; beide Regeln im ausgelieferten CSS. Darstellung im Browser: NOT VERIFIED
+
+### Nur zum Teil behoben
+- [ ] **BUG-1** — Fall „Kunde vor dem Klick gelöscht“ behoben (`router.refresh()` nur noch bei `geprueft`, `ustidnr-karte.tsx:39-43`; `kunden.actions.ts:146` kehrt vor `revalidatePath` zurück). Fall „während der Prüfung gelöscht“ (`kunde_fehlt`, der eigentliche Fall von EC-3) bleibt: die Aktion ruft danach `revalidatePath` auf (`kunden.actions.ts:151-152`), der Server rendert die Seite neu, `notFound()` ersetzt die Karte samt Meldung. Aus Code und Next-Quelltext abgeleitet, im Browser NOT VERIFIED. Als **BUG-14** erfasst; EC-3 bleibt „mit Fehler“ (Garantie hält: nichts wird gespeichert, `on delete cascade`).
+
+### Neue Funde (nicht blockierend, Deferred)
+- [ ] **BUG-14**, **BUG-15** (beide Low): Einträge unter „Gefundene Fehler“. Nach der Regel für Nachprüfungen startet das keine neue Runde.
+
+### Sicherheit (`prototype`) — 5 geprüft, NOT VERIFIED der Rest
+- [x] Geheimnisse im Diff und Verlauf `fe339b4..HEAD`: 0 Treffer; im Client-Bundle (`.next/static`, `.next/dev/static`) und in `/anmelden`-HTML: 0 Treffer
+- [x] Neues `console.error` (`kunden.actions.ts:97-100`) schreibt nur Code oder Klassenname, keine Nummer, keine Kunden- oder Konto-ID; Sweep auf `console.*` → 4 Treffer, alle ohne Nachricht und Eingabedaten
+- [x] Keine Zugangsdaten in URLs: Diff bringt kein Formular; alle 3 `<form>` mit `method="post"`
+- [x] Unangemeldet: `/kunden`, `/kunden/x`, `/kunden/<uuid>`, `/kunden/neu`, `/firmendaten`, `/` → 307 auf `/anmelden`
+- [x] Diff ändert weder Zugriff, Datenschicht noch Konfiguration; keine Assertion abgeschwächt
+- [!] Brute Force, Einschleusung, zwei Konten, Rate-Limit, Antworten: NOT VERIFIED — prototype
+
+### Regression (PROJ-1, PROJ-2; nichts „Deployed“)
+- [x] Suite 229 grün; `/anmelden`, `/registrieren` → 200; kein gemeinsamer Code im Diff
+- [!] Angemeldete Wege von PROJ-1 und PROJ-2: NOT VERIFIED — keine Zugangsdaten
+
+### Nicht geprüft in dieser Nachprüfung
+- [!] Alle Laufzeitprüfungen hinter der Anmeldung (AC-15, AC-16, Knopfzustand AC-17, EC-3 im Browser): keine Zugangsdaten
+- [!] Lange Namen auf der Kundenseite bei 375 / 768 / 1440 px (BUG-11): kein Browser
+- [!] Der Test für BUG-1 mockt die Aktion und kann den `revalidatePath`-Fall nicht sehen (siehe BUG-14)
+
 ## E2E-Tests
 - Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe; es gibt noch keine Playwright-Suite unter `tests/`)
 
@@ -210,7 +245,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-1: Meldung „Dieser Kunde existiert nicht mehr“ verschwindet
 - **Schweregrad:** Low
-- **Status:** Deferred (Vorschlag)
+- **Status:** Deferred (Nachprüfung 2026-12-18: nur zum Teil behoben, Rest siehe BUG-14)
 - **Class:** Eine Client-Komponente setzt eine Meldung und lädt danach eine Seite neu, die sich selbst durch `notFound()` ersetzt
 - **Control / AC:** EC-3
 - **Sweep:** `grep -rn "router.refresh()" src --include=*.tsx | grep -v .test.` — 1 Treffer (`ustidnr-karte.tsx:41`)
@@ -222,7 +257,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-2: Stockende VIES-Antwort bekommt den falschen Grund
 - **Schweregrad:** Low
-- **Status:** Deferred (Vorschlag)
+- **Status:** Closed (Nachprüfung 2026-12-18)
 - **Class:** Ein Abbruch durch das Zeitlimit beim Lesen des Antwortinhalts wird als „unerwartete Antwort“ eingeordnet
 - **Control / AC:** AC-17
 - **Sweep:** `grep -rn "\.json()" src --include=*.ts | grep -v .test.` — 1 Treffer (`vies.integration.ts:66`)
@@ -275,7 +310,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-7: Neuer Sammel-`catch` verschluckt unerwartete Fehler ohne Protokoll
 - **Schweregrad:** Low
-- **Status:** Deferred (Vorschlag)
+- **Status:** Closed (Nachprüfung 2026-12-18; Doppelprotokoll siehe BUG-15)
 - **Class:** Sammel-`catch` auf dem Server wandelt unerwartete Ausnahmen ohne Protokoll in ein Ergebnisobjekt
 - **Control / AC:** Design „Unerwarteter Fehler: wird nicht verschluckt … Der Server protokolliert einmal mit Fehlercode und Quelle“ (`design.md:122-123`)
 - **Sweep:** `grep -rn "catch" src --include=*.ts | grep -v "\.test\."` — 7 Treffer in Server-Dateien; ohne Protokoll und ohne Typfilter fängt nur `kunden.actions.ts:94` alles ab (die anderen fangen nur `DienstNichtErreichbar`, protokollieren oder sind gewollte Wege zu „nicht prüfbar“)
@@ -317,7 +352,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-11: Lange Namen ohne Leerzeichen auf der Kundenseite können Spalte oder Hinweis sprengen
 - **Schweregrad:** Low
-- **Status:** Deferred (Vorschlag); nicht beobachtet, vom Abnahmelauf aus dem Code vermutet, gleiche Fehlerart wie BUG-8
+- **Status:** Closed (Nachprüfung 2026-12-18; Darstellung im Browser nicht geprüft); war nicht beobachtet, aus dem Code vermutet, gleiche Fehlerart wie BUG-8
 - **Class:** Vom Nutzer eingegebener langer Text ohne Leerzeichen in einem Raster mit `1fr`-Spalte, nur mit `break-words`
 - **Control / AC:** EC-7 (lange Namen)
 - **Sweep:** `grep -rn "break-words" src --include='*.tsx' | grep -v components/ui` → 2 Treffer: `[id]/page.tsx:67` (Name) und `:69` (Anschrift) in `sm:grid-cols-[10rem_1fr]` (`:63`); dazu `[id]/page.tsx:53` (Namen anderer Kunden im Hinweis zur doppelten USt-IdNr.) im `Alert`-Raster ohne Umbruchregel, vom Sweep von BUG-8 nicht erfasst
@@ -341,6 +376,23 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 - **Schritte:** Liste mit Kunden öffnen, VoiceOver-Rotor öffnen, Liste „Links“ ansehen. Erwartet: ein Link je Kunde. Nach der Probe: vier Links je Zeile zum selben Ziel, Namen wie „Unternehmen“ (zweimal), „Keine“ oder „Gültig“ stehen in der Liste. Mit einem echten Screenreader nicht geprüft.
 - **Hinweis für die Behebung:** Ein Klick auf die Zeile ohne Links in den Zellen (die Zeile führt per Klick zum Kunden, nur der Name bleibt Link) hielte den Zugriffsbaum schlank, ändert aber das Klickverhalten, das der Nutzer in Safari und auf dem iPhone bestätigt hat; daher erst mit dem Nutzer abstimmen.
 
+#### BUG-14: Meldung „Dieser Kunde existiert nicht mehr“ verschwindet auch nach dem Fix von BUG-1, wenn der Kunde während der Prüfung gelöscht wird
+- **Schweregrad:** Low
+- **Status:** Deferred (Vorschlag)
+- **Class:** Eine Server-Aktion revalidiert die aktuelle Seite auch dann, wenn ihre Ressource fehlt; das Neu-Rendern ersetzt die Seite durch `notFound()` und nimmt die Meldung des Clients weg
+- **Control / AC:** EC-3
+- **Sweep:** `grep -rn "revalidatePath(" src --include=*.ts | grep -v "\.test\."` — 7 Treffer; betroffen `kunden.actions.ts:151-152` nach `kunde_fehlt`, die übrigen revalidieren erst nach Erfolg oder auf Seiten ohne `notFound()`
+- **Schritte (abgeleitet, nicht im Browser gesehen):** Kunde A öffnen, „Erneut prüfen“, während VIES antwortet (bis 10 s) Kunde A in einem zweiten Tab löschen. Erwartet: „Dieser Kunde existiert nicht mehr.“ Tatsächlich: „Seite nicht gefunden“. Gespeichert wird nichts. Der Test `ustidnr-karte.test.tsx:111` mockt die Aktion und sieht es nicht.
+- **Hinweis für die Behebung:** In `ustIdnrPruefen` bei `kunde_fehlt` nicht revalidieren.
+
+#### BUG-15: Supabase-Fehler beim Speichern der Prüfung wird zweimal protokolliert
+- **Schweregrad:** Low
+- **Status:** Deferred (Vorschlag)
+- **Class:** Ein Sammel-Protokoll erkennt bereits protokollierte Fehler der Datenschicht nicht und protokolliert doppelt
+- **Control / AC:** `design.md:123-124` („protokolliert einmal“)
+- **Sweep:** `grep -rn "console.error" src --include=*.ts | grep -v "\.test\."` — 4 Treffer; doppelt nur das Paar `kunden.data.ts:30` und `kunden.actions.ts:99`
+- **Schritte (abgeleitet):** `pruefungSpeichern` scheitert mit Status unter 500: `ablehnen` protokolliert mit Code und Status und wirft ein schlichtes `Error`, `pruefungNachSpeichern` protokolliert es erneut als „Error“. Harmlos, keine Daten.
+
 #### Außerdem bemerkt (keine Fehler, nicht verifiziert)
 - Kundenart fehlt in einer von Hand gebauten Anfrage → englische Zod-Meldung („Invalid option …“); über die Oberfläche nicht erreichbar (`kunden.schema.ts:11`).
 - Ein NUL-Zeichen in einem Textfeld löst vermutlich einen 400-Fehler der Datenbank aus und zeigt irreführend „Dienst nicht erreichbar“ (`kunden.data.ts:32`). Nicht zur Laufzeit geprüft.
@@ -355,8 +407,8 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 ## Zusammenfassung
 - **Akzeptanzkriterien:** 25/26 belegt (AC-3, AC-4, AC-6, AC-8, AC-12, AC-13, AC-15 und AC-16 zusätzlich vom Nutzer bestätigt), AC-14 nicht prüfbar (erst mit PROJ-4).
 - **Randfälle:** 9/10 belegt (EC-7 vom Nutzer bestätigt), EC-3 mit Fehler (BUG-1, Deferred).
-- **Gefundene Fehler gesamt:** 13 (0 kritisch, 1 hoch, 3 mittel, 9 niedrig). **Geschlossen:** BUG-3, BUG-5, BUG-8, BUG-9, BUG-10. **Open:** keiner. **Deferred (Vorschlag):** BUG-1, BUG-2, BUG-4, BUG-6, BUG-7, BUG-11, BUG-12, BUG-13 (alle Low).
+- **Gefundene Fehler gesamt:** 15 (0 kritisch, 1 hoch, 3 mittel, 11 niedrig). **Geschlossen:** BUG-2, BUG-3, BUG-5, BUG-7, BUG-8, BUG-9, BUG-10, BUG-11. **Open:** keiner. **Deferred (Vorschlag):** BUG-1 (zum Teil behoben), BUG-4, BUG-6, BUG-12, BUG-13, BUG-14, BUG-15 (alle Low).
 - **Sicherheit** (letzter Lauf): 7 Prüfungen belegt, 7 NOT VERIFIED (1 entfällt); keine Geheimnisse, keine Daten in URLs, keine Änderung an Zugriff oder Datenschicht. Für den Gesamtumfang gilt der Abschnitt „Sicherheitsprüfung“ weiter oben (AC-23 und AC-26 zur Laufzeit bleiben NOT VERIFIED).
-- **Regression:** keine gefunden (Suite 226 grün, Typprüfung, Lint, Struktur und Build grün, Abgemeldet-Weiterleitungen unverändert).
+- **Regression:** keine gefunden (Suite 229 grün, Typprüfung, Lint, Struktur und Build grün, Abgemeldet-Weiterleitungen unverändert).
 - **Produktionsreif:** **JA** (Qualitätsstufe `prototype`): Kein Critical, kein High, kein Open-Fehler; die Laufzeit-Kriterien wurden vom Nutzer auf Mac/Safari und iPhone durchgespielt. **Nicht geprüft bleiben** (ausdrücklich, nicht still bestanden): AC-14 (erst mit PROJ-4), AC-23 und AC-26 zur Laufzeit mit zwei Konten, Breiten 375/768/1440 px einzeln, echtes Vorlesen mit VoiceOver, die elfte VIES-Prüfung in einer echten Sitzung und eine abgelaufene Sitzung (EC-6).
-- **Empfehlung:** `/e2e-tests` für den Kernablauf (Kunde anlegen, prüfen, löschen) ist optional; danach `/deploy`. Die Deferred-Fehler lassen sich gesammelt mit `/build PROJ-3 deferred` beheben. BUG-4 braucht vorher eine Entscheidung (Spec per `/refine` anpassen oder Text ändern).
+- **Empfehlung:** `/e2e-tests` für den Kernablauf (Kunde anlegen, prüfen, löschen) ist optional; danach `/deploy`. Die Deferred-Fehler lassen sich gesammelt mit `/build PROJ-3 deferred` beheben (BUG-14 ist ein Einzeiler). BUG-4 braucht vorher eine Entscheidung (Spec per `/refine` anpassen oder Text ändern).
