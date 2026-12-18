@@ -93,6 +93,11 @@ async function pruefungNachSpeichern(kontoId: string, kundeId: string, nummer: s
     return await pruefungDurchfuehren(kontoId, kundeId, nummer)
   } catch (ursache) {
     unstable_rethrow(ursache)
+    // Nicht verschlucken: Ein Programmfehler in der Prüfung soll im Protokoll stehen (Supabase-Fehler tragen schon ihr eigenes).
+    if (!(ursache instanceof DienstNichtErreichbar)) {
+      const fehler = ursache as { name?: string; code?: string } | null
+      console.error('[kunden] Prüfung nach dem Speichern fehlgeschlagen:', fehler?.code || fehler?.name)
+    }
     return { art: 'nicht_abgeschlossen' }
   }
 }

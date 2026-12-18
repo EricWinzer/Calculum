@@ -49,7 +49,7 @@ export default async function KundeSeite({ params }: { params: Promise<{ id: str
       {doppelte.length > 0 && (
         <Alert>
           <InfoIcon aria-hidden />
-          <AlertDescription className="text-foreground">
+          <AlertDescription className="text-foreground [overflow-wrap:anywhere]">
             Diese USt-IdNr. hat auch {doppelte.length === 1 ? 'der Kunde' : 'die Kunden'}: {doppelte.join(', ')}.
           </AlertDescription>
         </Alert>
@@ -60,13 +60,13 @@ export default async function KundeSeite({ params }: { params: Promise<{ id: str
           <CardTitle>Angaben</CardTitle>
         </CardHeader>
         <CardContent>
-          <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-[10rem_1fr]">
+          <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-[10rem_minmax(0,1fr)]">
             <dt className="text-muted-foreground">Kundenart</dt>
             <dd>{KUNDENART_TEXT[kunde.kundenart]}</dd>
             <dt className="text-muted-foreground">Name</dt>
-            <dd className="break-words">{kunde.name}</dd>
+            <dd className="[overflow-wrap:anywhere]">{kunde.name}</dd>
             <dt className="text-muted-foreground">Anschrift</dt>
-            <dd className="break-words">
+            <dd className="[overflow-wrap:anywhere]">
               {kunde.strasse}
               <br />
               {kunde.plz} {kunde.ort}

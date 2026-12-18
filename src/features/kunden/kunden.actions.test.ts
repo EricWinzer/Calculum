@@ -111,6 +111,18 @@ describe('Prüfung scheitert, nachdem der Kunde gespeichert ist (BUG-3)', () => 
     pruefungSpeichern.mockRejectedValue(new Error('Kunden Speichern der Prüfung fehlgeschlagen'))
     expect(await kundeAnlegen(unternehmen)).toEqual({ ok: true, kundeId: 'k1', pruefung: { art: 'nicht_abgeschlossen' } })
   })
+  // BUG-7: Ein Programmfehler darf nicht lautlos als „nicht abgeschlossen“ enden.
+  it('protokolliert einen unerwarteten Fehler, aber keinen bekannten Dienstausfall (BUG-7)', async () => {
+    const protokoll = vi.spyOn(console, 'error').mockImplementation(() => {})
+    pruefungSpeichern.mockRejectedValue(new DienstNichtErreichbar())
+    await kundeAnlegen(unternehmen)
+    expect(protokoll).not.toHaveBeenCalled()
+    viesPruefen.mockRejectedValue(new TypeError('Programmfehler'))
+    expect(await kundeAnlegen(unternehmen)).toEqual({ ok: true, kundeId: 'k1', pruefung: { art: 'nicht_abgeschlossen' } })
+    expect(protokoll).toHaveBeenCalledTimes(1)
+    expect(protokoll.mock.calls[0].join(' ')).toContain('TypeError')
+    protokoll.mockRestore()
+  })
   it('meldet das Ändern als gespeichert, auch wenn die Prüfung danach scheitert', async () => {
     pruefungSpeichern.mockRejectedValue(new DienstNichtErreichbar())
     expect(await kundeAendern('k1', { ...unternehmen, ust_idnr: 'DE987654321' })).toEqual({

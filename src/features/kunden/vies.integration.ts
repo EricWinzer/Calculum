@@ -64,8 +64,10 @@ export async function viesPruefen(nummer: string, abruf: typeof fetch = fetch): 
   let inhalt: { isValid?: unknown; userError?: unknown }
   try {
     inhalt = await antwort.json()
-  } catch {
-    return nichtPruefbar('antwort_unerwartet')
+  } catch (fehler) {
+    // Auch das Lesen des Inhalts steht unter dem Zeitlimit: Stockt er, ist es eine Zeitüberschreitung.
+    const name = (fehler as { name?: string } | null)?.name ?? ''
+    return nichtPruefbar(name === 'TimeoutError' || name === 'AbortError' ? 'zeitueberschreitung' : 'antwort_unerwartet')
   }
   if (!antwort.ok) return ausFehlerwort(inhalt?.userError)
   if (inhalt?.isValid === true) return { ergebnis: 'gueltig' }

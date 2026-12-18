@@ -34,9 +34,11 @@ export function UstIdnrKarte({
     starten(async () => {
       try {
         const ergebnis = await ustIdnrPruefen(kundeId)
-        if (!ergebnis.ok) setMeldung(ergebnis.meldung)
-        else if (ergebnis.pruefung.art === 'gedrosselt') setMeldung(GEDROSSELT)
-        else if (ergebnis.pruefung.art === 'kunde_fehlt') setMeldung('Dieser Kunde existiert nicht mehr.')
+        // Nur eine Prüfung mit Verlaufseintrag ändert die Seite. Bei einer Meldung bleibt sie stehen:
+        // Ein Neuladen würde bei einem gelöschten Kunden „Seite nicht gefunden“ zeigen und die Meldung wegnehmen (EC-3).
+        if (!ergebnis.ok) return setMeldung(ergebnis.meldung)
+        if (ergebnis.pruefung.art === 'gedrosselt') return setMeldung(GEDROSSELT)
+        if (ergebnis.pruefung.art === 'kunde_fehlt') return setMeldung('Dieser Kunde existiert nicht mehr.')
         // Der Verlauf kommt vom Server: Seite neu laden, damit das neue Ergebnis erscheint.
         router.refresh()
       } catch (ursache) {

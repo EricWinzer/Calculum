@@ -107,6 +107,16 @@ describe('Karte „USt-IdNr.“', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Dieser Kunde existiert nicht mehr.')
   })
 
+  // BUG-1: Ein Neuladen ersetzt die Seite eines gelöschten Kunden durch „nicht gefunden“ und nimmt die Meldung weg.
+  it('lädt die Seite nicht neu, solange nur eine Meldung angezeigt wird (BUG-1)', async () => {
+    mocks.pruefen.mockResolvedValueOnce({ ok: false, code: 'kunde_nicht_gefunden', meldung: 'Dieser Kunde existiert nicht mehr.' })
+    mocks.pruefen.mockResolvedValueOnce({ ok: true, pruefung: { art: 'kunde_fehlt' } })
+    mocks.pruefen.mockResolvedValueOnce({ ok: true, pruefung: { art: 'gedrosselt' } })
+    render(<UstIdnrKarte kundeId="k1" nummer={NUMMER} pruefungen={[]} />)
+    for (let i = 0; i < 3; i++) await erneutPruefen()
+    expect(mocks.refresh).not.toHaveBeenCalled()
+  })
+
   it('meldet einen Dienstfehler und lässt es erneut versuchen', async () => {
     mocks.pruefen.mockRejectedValue(new Error('kaputt'))
     render(<UstIdnrKarte kundeId="k1" nummer={NUMMER} pruefungen={[]} />)

@@ -51,6 +51,18 @@ describe('VIES-Abfrage', () => {
     expect(await viesPruefen('DE123456789', mitInhalt({ irgendwas: 1 }))).toEqual({ ergebnis: 'nicht_pruefbar', grund: 'antwort_unerwartet' })
   })
 
+  // BUG-2: Kopf kommt, Inhalt stockt, das Zeitlimit bricht das Lesen ab.
+  it('wertet ein Zeitlimit beim Lesen des Inhalts als Zeitüberschreitung (BUG-2)', async () => {
+    const stockt = vi.fn(() =>
+      Promise.resolve({
+        status: 200,
+        ok: true,
+        json: () => Promise.reject(new DOMException('abgelaufen', 'TimeoutError')),
+      }),
+    ) as unknown as typeof fetch
+    expect(await viesPruefen('DE123456789', stockt)).toEqual({ ergebnis: 'nicht_pruefbar', grund: 'zeitueberschreitung' })
+  })
+
   it('ruft VIES für ein nicht abgedecktes Präfix gar nicht erst auf (AC-19)', async () => {
     const abruf = mitInhalt({ isValid: true })
     expect(await viesPruefen('CHE123456789', abruf)).toEqual({ ergebnis: 'nicht_pruefbar', grund: 'land_nicht_abgedeckt' })
