@@ -24,10 +24,10 @@
 
 ## Ebene 4 — Komponenten
 
-- [ ] T9 [P]  Kundenliste: Suchfeld, Tabelle, leerer Zustand, „Kein Kunde gefunden“, mit Test  · files: src/features/kunden/kunden-liste.tsx, src/features/kunden/kunden-liste.test.tsx  · → AC-1, AC-2, AC-3, AC-4, EC-7
-- [ ] T10 [P]  Kundenformular zum Anlegen und Ändern: Kundenart-Auswahl, Feldfehler, Rückmeldung, Knopf „Speichere …“/„Prüfe …“, mit Test  · files: src/features/kunden/kunden-formular.tsx, src/features/kunden/kunden-formular.test.tsx  · → AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, EC-9
-- [ ] T11 [P]  Karte „USt-IdNr.“ mit „Erneut prüfen“ und Prüfverlauf-Tabelle, mit Test  · files: src/features/kunden/ustidnr-karte.tsx, src/features/kunden/pruefverlauf.tsx, src/features/kunden/ustidnr-karte.test.tsx  · → AC-15, AC-16, AC-17, AC-22, EC-8
-- [ ] T12 [P]  Dialog „Kunde löschen?“ mit Meldung bei vorhandenen Rechnungen, mit Test  · files: src/features/kunden/kunde-loeschen-dialog.tsx, src/features/kunden/kunde-loeschen-dialog.test.tsx  · → AC-13, AC-14
+- [x] T9 [P]  Kundenliste: Suchfeld, Tabelle, leerer Zustand, „Kein Kunde gefunden“, mit Test  · files: src/features/kunden/kunden-liste.tsx, src/features/kunden/kunden-liste.test.tsx  · → AC-1, AC-2, AC-3, AC-4, EC-7
+- [x] T10 [P]  Kundenformular zum Anlegen und Ändern: Kundenart-Auswahl, Feldfehler, Rückmeldung, Knopf „Speichere …“/„Prüfe …“, mit Test  · files: src/features/kunden/kunden-formular.tsx, src/features/kunden/kunden-formular.test.tsx  · → AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, EC-9
+- [x] T11 [P]  Karte „USt-IdNr.“ mit „Erneut prüfen“ und Prüfverlauf-Tabelle, mit Test  · files: src/features/kunden/ustidnr-karte.tsx, src/features/kunden/pruefverlauf.tsx, src/features/kunden/ustidnr-karte.test.tsx  · → AC-15, AC-16, AC-17, AC-22, EC-8
+- [x] T12 [P]  Dialog „Kunde löschen?“ mit Meldung bei vorhandenen Rechnungen, mit Test  · files: src/features/kunden/kunde-loeschen-dialog.tsx, src/features/kunden/kunde-loeschen-dialog.test.tsx  · → AC-13, AC-14
 
 ## Ebene 5 — Seiten
 

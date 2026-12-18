@@ -1,4 +1,5 @@
 // Reine Regeln der Kundenverwaltung: Status der USt-IdNr., Suche, Sortierung und Anzeigetexte.
+import type { KundeEingabe } from './kunden.schema'
 
 export type Kundenart = 'unternehmen' | 'privatperson'
 export type Ergebnis = 'gueltig' | 'ungueltig' | 'nicht_pruefbar'
@@ -89,4 +90,39 @@ const ZEITPUNKT = new Intl.DateTimeFormat('de-DE', {
 // Beispiel: „18.12.2026, 14:32 Uhr“, immer in deutscher Zeit.
 export function zeitpunktAnzeige(iso: string): string {
   return `${ZEITPUNKT.format(new Date(iso))} Uhr`
+}
+
+// Startwerte für „Kunde anlegen“: ein Unternehmen in Deutschland.
+export const LEERER_KUNDE: KundeEingabe = {
+  kundenart: 'unternehmen',
+  name: '',
+  strasse: '',
+  plz: '',
+  ort: '',
+  land: 'DE',
+  ust_idnr: '',
+  email: '',
+}
+
+// Gespeicherter Kunde als Formularwerte: fehlende Angaben als leerer Text.
+export function fuersFormular(kunde: {
+  kundenart: Kundenart
+  name: string
+  strasse: string
+  plz: string
+  ort: string
+  land: string
+  ust_idnr: string | null
+  email: string | null
+}): KundeEingabe {
+  return {
+    kundenart: kunde.kundenart,
+    name: kunde.name,
+    strasse: kunde.strasse,
+    plz: kunde.plz,
+    ort: kunde.ort,
+    land: kunde.land,
+    ust_idnr: kunde.ust_idnr ?? '',
+    email: kunde.email ?? '',
+  }
 }

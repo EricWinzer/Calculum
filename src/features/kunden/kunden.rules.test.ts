@@ -1,6 +1,8 @@
 import {
   aktuellerStatus,
   filtereKunden,
+  fuersFormular,
+  LEERER_KUNDE,
   neuesteZuerst,
   pruefungNoetig,
   sortiereKunden,
@@ -79,5 +81,33 @@ describe('Verlauf', () => {
   it('zeigt den Zeitpunkt in deutscher Zeit (AC-22)', () => {
     expect(zeitpunktAnzeige('2026-12-18T13:32:00Z')).toBe('18.12.2026, 14:32 Uhr')
     expect(zeitpunktAnzeige('2026-07-01T12:05:00Z')).toBe('01.07.2026, 14:05 Uhr')
+  })
+
+  it('füllt das Formular aus dem gespeicherten Kunden, fehlende Angaben leer', () => {
+    expect(
+      fuersFormular({
+        kundenart: 'privatperson',
+        name: 'Erika Mustermann',
+        strasse: 'Weg 1',
+        plz: '50667',
+        ort: 'Köln',
+        land: 'DE',
+        ust_idnr: null,
+        email: null,
+      }),
+    ).toEqual({
+      kundenart: 'privatperson',
+      name: 'Erika Mustermann',
+      strasse: 'Weg 1',
+      plz: '50667',
+      ort: 'Köln',
+      land: 'DE',
+      ust_idnr: '',
+      email: '',
+    })
+  })
+  it('schlägt beim Anlegen ein Unternehmen in Deutschland vor (AC-6)', () => {
+    expect(LEERER_KUNDE.kundenart).toBe('unternehmen')
+    expect(LEERER_KUNDE.land).toBe('DE')
   })
 })
