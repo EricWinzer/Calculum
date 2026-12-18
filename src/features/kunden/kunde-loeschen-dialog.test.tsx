@@ -35,9 +35,13 @@ beforeEach(() => {
 })
 
 describe('Kunde löschen', () => {
-  it('erlaubt dem Namen, an beliebiger Stelle umzubrechen (BUG-8)', async () => {
+  it('hält einen langen Namen im Rahmen: feste Spalten und Umbruch an jeder Stelle (BUG-8)', async () => {
     const dialog = await dialogOeffnen()
-    expect(dialog.querySelector('[data-slot="alert-dialog-description"]')?.className).toContain('[overflow-wrap:anywhere]')
+    expect(dialog.className).toContain('grid-cols-[minmax(0,1fr)]')
+    expect(dialog.querySelector('[data-slot="alert-dialog-header"]')?.className).toContain('grid-cols-[minmax(0,1fr)]')
+    const beschreibung = dialog.querySelector('[data-slot="alert-dialog-description"]')?.className
+    expect(beschreibung).toContain('[overflow-wrap:anywhere]')
+    expect(beschreibung).toContain('[word-break:break-word]')
   })
 
   it('fragt vor dem Löschen nach und nennt den Kunden (AC-13)', async () => {

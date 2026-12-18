@@ -58,6 +58,8 @@ export function KundeLoeschenDialog({ kundeId, name }: { kundeId: string; name: 
     })
   }
 
+  // Langer Name ohne Leerzeichen (BUG-8): Das Raster des Fensters hat sonst eine Spalte mit der Breite des
+  // längsten Worts und sprengt den Rahmen. Feste Spalten (minmax(0,1fr)) und Umbruch an jeder Stelle halten ihn drin.
   return (
     <AlertDialog open={offen} onOpenChange={aendereOffen}>
       <AlertDialogTrigger
@@ -68,10 +70,10 @@ export function KundeLoeschenDialog({ kundeId, name }: { kundeId: string; name: 
         <Trash2Icon aria-hidden />
         Löschen
       </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
+      <AlertDialogContent className="grid-cols-[minmax(0,1fr)]">
+        <AlertDialogHeader className="grid-cols-[minmax(0,1fr)]">
           <AlertDialogTitle>Kunde löschen?</AlertDialogTitle>
-          <AlertDialogDescription className="[overflow-wrap:anywhere]">
+          <AlertDialogDescription className="[overflow-wrap:anywhere] [word-break:break-word]">
             „{name}“ und der Prüfverlauf dieses Kunden werden endgültig gelöscht.
           </AlertDialogDescription>
         </AlertDialogHeader>
