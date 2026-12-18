@@ -157,6 +157,33 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 - [!] Breiten 375 / 768 / 1440 px einzeln, Konsole nach dem Fix, Detailseite angemeldet
 - [!] Keine neuen Unit-Tests in diesem Lauf: Die Tests des Builds sind rot-geprüft (BUG-5 und BUG-8 je einzeln auf altem Code rot). Die Lücke, die BUG-9 offen ließ (`getByText` sieht `aria-hidden` nicht), gehört in den Fix von BUG-9
 
+## Nachprüfung nach den Fixes von BUG-9 und BUG-10 (2026-12-18)
+
+**Art:** Nachprüfung (Re-verification). Anlass: BUG-9 und BUG-10 waren `Open`.
+**Umfang:** `git diff --stat 38d6ea5..HEAD` (letzter Berichts-Commit `38d6ea5`) → 2 Dateien, +28/−5 (Commit `8c58a56`). Produktionsdatei: `src/features/kunden/kunden-liste.tsx`; Test: `src/features/kunden/kunden-liste.test.tsx`. Kein gemeinsamer Code, keine Datenschicht, kein Schema. Ein unabhängiger Prüflauf mit allen drei Bereichen (Abnahme, Sicherheit, Regression), zusammengeführt von der Hauptsitzung.
+**Unverändert seit `38d6ea5`, nicht erneut geprüft:** alle übrigen AC und EC. Die Migrationsprüfung entfällt (`supabase/` nicht im Diff).
+**Suite einmal vorab (Hauptsitzung):** `npm test` → 34 Dateien, 226 Tests grün, Exit 0, Stand `8c58a56`. Im Prüflauf zusätzlich: `npm run typecheck`, `npm run lint`, `npm run check:structure` (0 Fehler) und `npm run build` je Exit 0.
+
+### Geschlossen
+- [x] **BUG-9** — Sweep `grep -rn "aria-hidden" src --include='*.tsx' | grep -v "\.test\.\|components/ui" | grep -v "Icon aria-hidden\|Symbol aria-hidden"` → 2 Treffer, beide Ausnahmen (Typangabe `ustidnr-status.tsx:7`, Kommentar `kunden-liste.tsx:19`); Probe mit `isInaccessible()` und Zugriffsnamen: alle 12 Zellen zugänglich („Köln“, „Gültig“, „Privatperson“, …); Gegenprobe gegen die alte Fassung (`git show 38d6ea5:…`, Kopie im Scratchpad): `getByRole('cell', { name })` schlägt dort fehl, 9 verborgene Elemente mit Text; Test `kunden-liste.test.tsx:56-67` damit auf dem alten Code rot
+- [x] **BUG-10** — Sweep `grep -rn "truncate p-0\|p-0 truncate" src --include='*.tsx' | grep -v components/ui` → 2 Treffer (`kunden-liste.tsx:75,80`), beide Links tragen `focus-visible:-outline-offset-2!` (`:16`, über `ZeilenLink` `:22`); ausgeliefertes und gebautes CSS enthalten `outline-offset: calc(2px * -1) !important`, das die globale Regel (`globals.css:155-159`, ohne Layer, ohne `!important`) übersteuert. **Vom Nutzer bestätigt** am 2026-12-18 (Tab-Durchgang und Klick auf Ort und Status nach Anleitung): keine Beanstandung; Gerät und Browser nannte er nicht ausdrücklich (zuvor Mac/Safari).
+- [x] **AC-1, AC-3, AC-4, EC-7** im Umfang des Diffs: `npx vitest run src/features/kunden/kunden-liste.test.tsx` → 8 von 8 grün; Tab-Reihenfolge laut Probe: Suchfeld, dann ein Halt je Zeile (der Namenslink), die übrigen 9 Links `tabindex=-1`; Links, `title` und Ziele stimmen. EC-7 (Kürzung mit „…“): Code unverändert, der Nutzer hat die Liste bestätigt.
+
+### Sicherheit (`prototype`) — 7 geprüft, 7 NOT VERIFIED (1 entfällt)
+- [x] Geheimnisse in Diff und Verlauf `38d6ea5..HEAD`, im gesamten Verlauf (3 Treffer, nur Dokumentationstext), im Quellcode (3 Text-Treffer) und im Client-Bundle (`.next/static`, `.next/dev/static`): 0 Werte; `.env.local` und `.next` ignoriert
+- [x] Keine Zugangs- oder Personendaten in URLs (SEC-05): Links nur mit Kunden-ID (`kunden-liste.tsx:22,76`)
+- [x] Diff ändert weder Zugriff, Server-Aktionen, Datenschicht noch Konfiguration; keine Assertion abgeschwächt (eine Zeile `getAllByRole('link')).toHaveLength(3)` wurde ersetzt, weil sie den Fehler BUG-9 festschrieb; sie prüft nun `a:not([tabindex="-1"])` → 3)
+- [x] Unangemeldet: `/kunden`, `/kunden/neu`, `/kunden/<uuid>`, `/kunden/<uuid>/bearbeiten`, `/` → 307 auf `/anmelden`; `/anmelden`, `/registrieren` → 200 mit `method="post"`
+- [!] Brute Force: entfällt; Einschleusung per POST, zwei Konten, Rate-Limit, Antworten, Header: NOT VERIFIED — prototype
+
+### Neuer Fund
+- [ ] **BUG-13** (Low, Deferred): Der Zugriffsbaum zählt jetzt 12 statt 3 Links. Eintrag unter „Gefundene Fehler“. Nach der Regel für Nachprüfungen startet ein nicht blockierender Fund keine neue Runde.
+
+### Nicht geprüft in dieser Nachprüfung
+- [!] Aussehen des Fokusrahmens und echtes Vorlesen mit VoiceOver (BUG-9, BUG-13): kein Screenreader, kein Browser des Prüflaufs; für den Fokusrahmen liegt die Aussage des Nutzers vor (siehe BUG-10)
+- [!] Breiten 375 / 768 / 1440 px einzeln, Konsole, angemeldete Seiten, Klick in jede Zelle durch die Prüfer: keine Zugangsdaten, kein Browser
+- [!] Der Test für BUG-10 prüft nur, dass die Klasse am Link steht, nicht dass sie im Browser gewinnt; das belegen die CSS-Prüfung und der Nutzertest
+
 ## E2E-Tests
 - Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe; es gibt noch keine Playwright-Suite unter `tests/`)
 
@@ -270,7 +297,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-9: Ort, Kundenart und USt-IdNr.-Status sind für Screenreader unsichtbar
 - **Schweregrad:** Medium
-- **Status:** Open (Vorschlag; zwei Prüfläufe haben es unabhängig gefunden, entsteht durch den Fix von BUG-5)
+- **Status:** Closed (Nachprüfung 2026-12-18, Fix `8c58a56`)
 - **Class:** `aria-hidden` auf einem Element, das sichtbaren, nirgends sonst in der Zeile vorhandenen Inhalt trägt, statt nur auf doppeltem oder dekorativem Inhalt
 - **Control / AC:** AC-1 (Spalten und Status der Liste), `docs/design-system.md` (Status immer mit Text)
 - **Sweep:** `grep -rn "aria-hidden" src --include='*.tsx' | grep -v "\.test\.\|components/ui" | grep -v "Icon aria-hidden\|Symbol aria-hidden"` → 1 Fund: `kunden-liste.tsx:19` (`ZeilenLink`, dreimal benutzt in `:78,83,86`); `ustidnr-status.tsx:7` ist nur eine Typangabe
@@ -281,7 +308,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-10: Fokusrahmen des Namenslinks wird abgeschnitten
 - **Schweregrad:** Medium
-- **Status:** Open (Vorschlag; aus Code und ausgeliefertem CSS abgeleitet, nicht im Browser gesehen)
+- **Status:** Closed (Nachprüfung 2026-12-18, Fix `8c58a56`; Tab-Durchgang vom Nutzer ohne Beanstandung)
 - **Class:** Ein fokussierbares Element füllt einen Behälter mit `overflow: hidden` ohne Innenabstand, sodass der außen liegende Fokusrahmen abgeschnitten wird
 - **Control / AC:** `docs/design-system.md:92-93` (Fokusring 2 px, 2 px Abstand, sichtbar); Bedienung per Tastatur
 - **Sweep:** `grep -rn "truncate p-0\|p-0 truncate" src --include='*.tsx' | grep -v components/ui` → 2 Treffer: `kunden-liste.tsx:72` (betroffen, Namenslink fokussierbar), `:77` (Link mit `tabIndex=-1`, ohne Tastaturfolge)
@@ -305,6 +332,15 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 - **Sweep:** `grep -rn "endgültig\|Kunde löschen?" features docs src` → `design.md:37`, `tasks.md:30`, Code und Test
 - **Befund:** `design.md:37` nennt „Bestätigen / Abbrechen“, der Knopf heißt „Löschen“ bzw. „Lösche …“ (`kunde-loeschen-dialog.tsx:92`); die neue Dreizeilenform steht in keinem Dokument. Kein Fehler im Programm. Außerdem wird `data-testid="kunde-name"` im Produktions-Bundle ausgeliefert (kosmetisch), und `seitenkopf.tsx` gehört nach `docs/app-shell.md` zu PROJ-2 und wurde in einem `fix(PROJ-3)` geändert (nur Umbruchregel; ob ein Vermerk bei PROJ-2 nötig ist, entscheidet der Nutzer).
 
+#### BUG-13: Die Maus-Links der Zeile verlängern die Linkliste für Screenreader
+- **Schweregrad:** Low
+- **Status:** Deferred (Vorschlag; entsteht durch den Fix von BUG-9)
+- **Class:** Reine Maus-Links (`tabindex="-1"`) bleiben im Zugriffsbaum und vervielfachen die Linkliste mit Namen, die nur in der Tabelle verständlich sind
+- **Control / AC:** AC-1 (Liste), WCAG 2.4.4 (Stufe A bleibt erfüllt, weil der Zweck im Tabellenkontext erkennbar ist)
+- **Sweep:** `grep -rn "<ZeilenLink" src --include='*.tsx' | grep -v "\.test\."` → 3 Treffer (`kunden-liste.tsx:81,86,89`)
+- **Schritte:** Liste mit Kunden öffnen, VoiceOver-Rotor öffnen, Liste „Links“ ansehen. Erwartet: ein Link je Kunde. Nach der Probe: vier Links je Zeile zum selben Ziel, Namen wie „Unternehmen“ (zweimal), „Keine“ oder „Gültig“ stehen in der Liste. Mit einem echten Screenreader nicht geprüft.
+- **Hinweis für die Behebung:** Ein Klick auf die Zeile ohne Links in den Zellen (die Zeile führt per Klick zum Kunden, nur der Name bleibt Link) hielte den Zugriffsbaum schlank, ändert aber das Klickverhalten, das der Nutzer in Safari und auf dem iPhone bestätigt hat; daher erst mit dem Nutzer abstimmen.
+
 #### Außerdem bemerkt (keine Fehler, nicht verifiziert)
 - Kundenart fehlt in einer von Hand gebauten Anfrage → englische Zod-Meldung („Invalid option …“); über die Oberfläche nicht erreichbar (`kunden.schema.ts:11`).
 - Ein NUL-Zeichen in einem Textfeld löst vermutlich einen 400-Fehler der Datenbank aus und zeigt irreführend „Dienst nicht erreichbar“ (`kunden.data.ts:32`). Nicht zur Laufzeit geprüft.
@@ -317,10 +353,10 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 - `features/INDEX.md`, Abschnitt „Deployments“, enthält noch die Vorlagenzeile `v1.0.0 · 2026-01-31 · https://app.example.com · PROJ-1, PROJ-2`, obwohl beide Features nur „Approved“ sind. `/security-check` und `/audit` lesen diese Zeile.
 
 ## Zusammenfassung
-- **Akzeptanzkriterien:** 25/26 belegt (AC-4 jetzt belegt; AC-3, AC-4, AC-6, AC-8, AC-12, AC-13, AC-15 und AC-16 zusätzlich vom Nutzer bestätigt), AC-14 nicht prüfbar (erst mit PROJ-4).
+- **Akzeptanzkriterien:** 25/26 belegt (AC-3, AC-4, AC-6, AC-8, AC-12, AC-13, AC-15 und AC-16 zusätzlich vom Nutzer bestätigt), AC-14 nicht prüfbar (erst mit PROJ-4).
 - **Randfälle:** 9/10 belegt (EC-7 vom Nutzer bestätigt), EC-3 mit Fehler (BUG-1, Deferred).
-- **Gefundene Fehler gesamt:** 12 (0 kritisch, 0 hoch, 3 mittel, 9 niedrig; BUG-5 war hoch). **Geschlossen:** BUG-3, BUG-5, BUG-8. **Open (Vorschlag):** BUG-9, BUG-10 (beide Medium, am Fix von BUG-5 entstanden). **Deferred (Vorschlag):** BUG-1, BUG-2, BUG-4, BUG-6, BUG-7, BUG-11, BUG-12.
-- **Sicherheit:** 11 Prüfungen belegt, 7 NOT VERIFIED (1 entfällt); der Diff brachte keine Geheimnisse, keine Daten in URLs, keinen Nutzertext als HTML und keine Änderung an Zugriff oder Datenschicht.
-- **Regression:** keine gefunden (Suite 224 grün, Typprüfung, Lint, Struktur und Build grün, Abgemeldet-Weiterleitungen unverändert).
-- **Produktionsreif:** **Kein blockierender Fehler** (kein Critical, kein High). Das Feature wird erst **Approved**, wenn BUG-9 und BUG-10 laut Entscheidung des Nutzers behoben sind; solange stehen sie `Open` und der Status bleibt „In Review“. Wird einer davon `Deferred`, hält er die Freigabe nicht auf. NOT VERIFIED bleiben vor allem alles, was einen Browser oder zwei Konten braucht (siehe die Abschnitte oben).
-- **Empfehlung:** `/build PROJ-3` für BUG-9 und BUG-10 (ein Fix an `kunden-liste.tsx`, beide Funde betreffen die Zeilenlinks), danach `/qa` mit enger Nachprüfung (Diff: `kunden-liste.tsx` und ihr Test) und ein Tab-Durchgang in Safari. BUG-11 lässt sich mit dem Deferred-Batch beheben.
+- **Gefundene Fehler gesamt:** 13 (0 kritisch, 1 hoch, 3 mittel, 9 niedrig). **Geschlossen:** BUG-3, BUG-5, BUG-8, BUG-9, BUG-10. **Open:** keiner. **Deferred (Vorschlag):** BUG-1, BUG-2, BUG-4, BUG-6, BUG-7, BUG-11, BUG-12, BUG-13 (alle Low).
+- **Sicherheit** (letzter Lauf): 7 Prüfungen belegt, 7 NOT VERIFIED (1 entfällt); keine Geheimnisse, keine Daten in URLs, keine Änderung an Zugriff oder Datenschicht. Für den Gesamtumfang gilt der Abschnitt „Sicherheitsprüfung“ weiter oben (AC-23 und AC-26 zur Laufzeit bleiben NOT VERIFIED).
+- **Regression:** keine gefunden (Suite 226 grün, Typprüfung, Lint, Struktur und Build grün, Abgemeldet-Weiterleitungen unverändert).
+- **Produktionsreif:** **JA** (Qualitätsstufe `prototype`): Kein Critical, kein High, kein Open-Fehler; die Laufzeit-Kriterien wurden vom Nutzer auf Mac/Safari und iPhone durchgespielt. **Nicht geprüft bleiben** (ausdrücklich, nicht still bestanden): AC-14 (erst mit PROJ-4), AC-23 und AC-26 zur Laufzeit mit zwei Konten, Breiten 375/768/1440 px einzeln, echtes Vorlesen mit VoiceOver, die elfte VIES-Prüfung in einer echten Sitzung und eine abgelaufene Sitzung (EC-6).
+- **Empfehlung:** `/e2e-tests` für den Kernablauf (Kunde anlegen, prüfen, löschen) ist optional; danach `/deploy`. Die Deferred-Fehler lassen sich gesammelt mit `/build PROJ-3 deferred` beheben. BUG-4 braucht vorher eine Entscheidung (Spec per `/refine` anpassen oder Text ändern).
