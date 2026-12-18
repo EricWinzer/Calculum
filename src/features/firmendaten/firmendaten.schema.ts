@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { istGueltigeIban, normalisiereIban } from '@/lib/formate/iban.rules'
 import { istBekanntesLand } from '@/lib/formate/laender.rules'
+import { istGueltigePlz, plzMeldung } from '@/lib/formate/plz.rules'
 import { istGueltigeUstIdnr, normalisiereUstIdnr } from '@/lib/formate/ust-idnr.rules'
 
 const text = z.string().transform((wert) => wert.trim())
@@ -56,11 +57,7 @@ function pruefen(w: Werte): Partial<Record<keyof Werte, string>> {
   hoechstens('fusszeile', 500)
 
   format('land', istBekanntesLand, 'Bitte ein Land aus der Liste wählen.')
-  format(
-    'plz',
-    (plz) => (w.land === 'DE' ? /^\d{5}$/.test(plz) : /^[A-Za-z0-9 -]{2,10}$/.test(plz)),
-    w.land === 'DE' ? 'Die PLZ hat 5 Ziffern.' : 'Die PLZ hat 2 bis 10 Zeichen.',
-  )
+  format('plz', (plz) => istGueltigePlz(plz, w.land), plzMeldung(w.land))
   format(
     'steuernummer',
     (nr) => /^[\d/ ]+$/.test(nr) && /^\d{10,13}$/.test(nr.replace(/[/ ]/g, '')),

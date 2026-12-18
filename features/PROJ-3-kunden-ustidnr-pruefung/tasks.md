@@ -7,10 +7,10 @@
 
 ## Ebene 1 — Fundament
 
-- [ ] T1 [P]  Migration: Tabellen `kunden` und `ustidnr_pruefungen` mit Row Level Security, Spaltenrechten, Löschkette, Sekundenregel und Trigger; danach mit `supabase db push` einspielen  · files: supabase/migrations/<zeit>_kunden.sql  · → AC-6, AC-7, AC-10, AC-13, AC-14, AC-22, AC-23, AC-24, AC-25, AC-26, EC-2, EC-3, EC-5
-- [ ] T2 [P]  PLZ-Regel in ein gemeinsames Modul auslagern, Firmendaten nutzen es, mit Test  · files: src/lib/formate/plz.rules.ts, src/lib/formate/plz.rules.test.ts, src/features/firmendaten/firmendaten.schema.ts  · → AC-8
-- [ ] T3 [P]  Kunden-Regeln: `aktuellerStatus`, `pruefungNoetig`, Suche, Sortierung nach Name, Zeitpunkt-Anzeige, Meldungstexte je Grund, mit Test  · files: src/features/kunden/kunden.rules.ts, src/features/kunden/kunden.rules.test.ts  · → AC-1, AC-3, AC-18, AC-19, AC-20, AC-22, EC-4, EC-7, EC-8
-- [ ] T4 [P]  Drosselung: Regel (10 je Minute und Konto) und Zähler im Arbeitsspeicher, mit Tests  · files: src/features/kunden/ustidnr-drosselung.rules.ts, src/features/kunden/ustidnr-drosselung.rules.test.ts, src/features/kunden/ustidnr-drosselung.ts, src/features/kunden/ustidnr-drosselung.test.ts  · → AC-21
+- [x] T1 [P]  Migration: Tabellen `kunden` und `ustidnr_pruefungen` mit Row Level Security, Spaltenrechten, Löschkette, Sekundenregel und Trigger; danach mit `supabase db push` einspielen  · files: supabase/migrations/<zeit>_kunden.sql  · → AC-6, AC-7, AC-10, AC-13, AC-14, AC-22, AC-23, AC-24, AC-25, AC-26, EC-2, EC-3, EC-5
+- [x] T2 [P]  PLZ-Regel in ein gemeinsames Modul auslagern, Firmendaten nutzen es, mit Test  · files: src/lib/formate/plz.rules.ts, src/lib/formate/plz.rules.test.ts, src/features/firmendaten/firmendaten.schema.ts  · → AC-8
+- [x] T3 [P]  Kunden-Regeln: `aktuellerStatus`, `pruefungNoetig`, Suche, Sortierung nach Name, Zeitpunkt-Anzeige, Meldungstexte je Grund, mit Test  · files: src/features/kunden/kunden.rules.ts, src/features/kunden/kunden.rules.test.ts  · → AC-1, AC-3, AC-18, AC-19, AC-20, AC-22, EC-4, EC-7, EC-8
+- [x] T4 [P]  Drosselung: Regel (10 je Minute und Konto) und Zähler im Arbeitsspeicher, mit Tests  · files: src/features/kunden/ustidnr-drosselung.rules.ts, src/features/kunden/ustidnr-drosselung.rules.test.ts, src/features/kunden/ustidnr-drosselung.ts, src/features/kunden/ustidnr-drosselung.test.ts  · → AC-21
 
 ## Ebene 2 — Eingabe und Anbindung
 
