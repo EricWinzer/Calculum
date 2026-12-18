@@ -58,6 +58,8 @@
 ## Offene Fragen
 - [ ] Muss eine Rechnung mit 0 % Umsatzsteuer einen Hinweis auf den Grund tragen (zum Beispiel Paragraf 4 UStG)? Das klärt ein Steuerberater, die Spec nennt keinen Text.
 - [ ] Soll das Rechnungsdatum später auf „nicht vor dem letzten Rechnungsdatum“ begrenzt werden, damit Nummer und Datum gleich geordnet sind? Vorerst frei wählbar (EC-5).
+- [ ] Aus `/architecture`: Das Seitenmuster (`docs/app-shell.md`) verlangt vor dem Ausstellen einen Bestätigungsdialog („Danach lässt sich die Rechnung nicht mehr ändern oder löschen“). AC-6 und AC-7 sprechen von einem Schritt. Soll AC-7 den Dialog nennen („nach Bestätigung“), oder soll direkt erstellt werden? Das Design plant den Dialog. Klärung per `/refine PROJ-4`.
+- [ ] Aus `/architecture`: AC-1 sagt „neueste zuerst“ und „ohne seitenweise Anzeige“. Das Design sortiert nach Erstellzeitpunkt und lädt höchstens 500 Rechnungen mit einem Hinweis, wenn es mehr gibt (Supabase schneidet ab 1000 Zeilen still ab). Ist das so gewollt, oder gilt das Rechnungsdatum bzw. die Nummer als Maß für „neueste“? Klärung per `/refine PROJ-4`.
 
 ## Entscheidungsprotokoll
 
