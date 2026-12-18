@@ -347,3 +347,39 @@ der Standard gilt): In Supabase unter Settings → API → „Exposed schemas“
 - [ ] `/build` prüft gegen die echte Datenbank: (a) Löschen eines Kunden mit Rechnung liefert der App den Code 23503
   (Entscheidung 12); (b) Löschen eines Testkontos mit Kunden und Rechnungen gelingt; (c) `private` ist nicht öffentlich
   erreichbar; (d) die Rechenvektoren ergeben in der Datenbank dieselben Werte wie im Browser.
+
+## Umsetzungshinweise (aus `/build`)
+
+Abweichungen und Belege, die beim Bauen entstanden sind. Keine Änderung an Spec oder Datenmodell.
+
+- **Spaltenname der Positionsnummer:** `positionsnummer` statt `position` (`position` ist ein SQL-Schlüsselwort).
+- **Steuerbetrag als berechnete Spalte:** In `rechnungssteuern` ist `steuerbetrag` berechnet
+  (`round(nettobetrag * steuersatz / 100, 2)`), wie Zeilensumme und Fälligkeit (Entscheidung 14). Die Funktion schreibt
+  nur den Nettobetrag je Satz.
+- **Rechenvektor 3:** Gemeint ist Menge 0,335 × 3,00 € = 1,005 → 1,01 €. Ein Einzelpreis hat höchstens zwei
+  Nachkommastellen, „3 × 0,335 €“ ist keine gültige Eingabe.
+- **Antwort ohne Sitzung:** Die Funktion lehnt mit dem Grund `nicht_angemeldet` ab. Unangemeldete erreichen sie
+  ohnehin nicht (kein Ausführungsrecht für `anon`).
+- **Migration** `supabase/migrations/20261218192737_rechnungen.sql`, eingespielt am 2026-12-18 nach Rückfrage, vorher ein
+  Probelauf in einem einzigen SQL-Block, der am Ende absichtlich abbrach (keine bleibenden Daten, auch keine
+  Testkonten).
+- **Prüfpunkte aus „Offene Fragen“ (Probelauf mit zwei Testkonten, danach zurückgenommen):**
+  - (a) Kunde mit Rechnung löschen: Die Anweisung läuft durch, die aufgeschobene Prüfung meldet **23503**, der Kunde
+    bleibt. **Noch offen:** ob die Schnittstelle von Supabase den Fehler beim Abschluss der Transaktion als 23503 an
+    die App weitergibt. Nachweis im Browser: Kunde mit Rechnung löschen → Meldung „Dieser Kunde hat Rechnungen und
+    kann nicht gelöscht werden.“ (AC-11, `/qa`).
+  - (b) Konto mit Kunden und Rechnungen löschen: gelingt, keine Reste.
+  - (c) `private` ist nicht erreichbar: Die API antwortet `PGRST106` („Only the following schemas are exposed:
+    public, graphql_public“). Anonym liefern alle drei Tabellen „permission denied“ (42501), der Aufruf der Funktion
+    ebenso.
+  - (d) Rechenvektoren in der Datenbank: 0,5 × 0,01 € → 0,01 €; zehnmal 0,03 € bei 19 % → netto 0,30 €, Steuer
+    0,06 €, brutto 0,36 €; 0,335 × 3,00 € → 1,01 €, 7 % darauf 0,07 €; Höchstmenge × Höchstpreis → `summe_zu_gross`.
+    Gleiche Werte wie `rechnung.rules.ts`.
+  - Außerdem belegt: Nummern 20260001 bis 20260003 und 20250001 (EC-5); gleiche Absendekennung →
+    `bereits_vorhanden` mit derselben Nummer (EC-2); fremder oder unbekannter Kunde → `kunde_nicht_gefunden`
+    (AC-12); leere Firmendaten → `firmendaten_unvollstaendig` mit allen sieben Angaben; direktes Ändern, Löschen und
+    Anlegen als Nutzer → 42501 (AC-9); Konto B sieht keine Zeile von Konto A. Ungültige Eingaben (Komma, 0, Satz 16,
+    negativ, leere Beschreibung, Zahlungsziel 91, Jahr 1999, 0 oder 51 Positionen, Objekt statt Liste) →
+    `eingabe_ungueltig`. Nicht im Probelauf: gleichzeitige Aufrufe (EC-1), das bleibt bei `/qa`.
+- **Sicherheits-Advisor von Supabase** nach dem Einspielen: keine neue Meldung (nur die bekannte zu „Leaked Password
+  Protection“).
