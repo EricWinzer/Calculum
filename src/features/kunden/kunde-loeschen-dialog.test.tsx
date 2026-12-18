@@ -47,7 +47,9 @@ describe('Kunde löschen', () => {
   it('fragt vor dem Löschen nach und nennt den Kunden (AC-13)', async () => {
     const dialog = await dialogOeffnen()
     expect(dialog).toHaveTextContent('Kunde löschen?')
-    expect(dialog).toHaveTextContent('„Muster GmbH“ und der Prüfverlauf dieses Kunden werden endgültig gelöscht.')
+    // Drei Zeilen: „Kunde“, der Name, der Satz zum Prüfverlauf
+    const zeilen = [...dialog.querySelectorAll('[data-slot="alert-dialog-description"] > span')].map((z) => z.textContent)
+    expect(zeilen).toEqual(['Kunde', 'Muster GmbH', 'und der Prüfverlauf dieses Kunden werden endgültig gelöscht.'])
     expect(mocks.loeschen).not.toHaveBeenCalled()
   })
 
