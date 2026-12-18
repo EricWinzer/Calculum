@@ -3,7 +3,7 @@
 > Erzeugt von `/tasks` aus `spec.md` und `design.md`, freigegeben am 2026-12-18.
 > `[P]` = parallel baubar: Die Dateien sind innerhalb der Ebene mit keiner anderen `[P]`-Aufgabe geteilt.
 > Die Ebenen laufen **nacheinander**. Dieses Feature hat keine `[user]`-Aufgaben: Das Design verlangt keine Einstellungen im Dashboard.
-> Vor `/build`: `/refine PROJ-3` (AC-1, AC-4, AC-19, AC-20, EC-10 laut Offenen Fragen der Spec), weil `spec.md` während `/build` schreibgeschützt ist. Vor `/qa`: `/refine PROJ-2` (AC-3 nennt den Kunden-Platzhalter).
+> `/refine PROJ-3` (AC-1, AC-19, AC-20, EC-10) ist am 2026-12-18 erledigt. Vor `/qa`: `/refine PROJ-2` (AC-3 nennt den Kunden-Platzhalter).
 
 ## Ebene 1 — Fundament
 

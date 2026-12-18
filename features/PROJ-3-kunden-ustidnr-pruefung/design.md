@@ -253,5 +253,5 @@ ist eine Netzvoraussetzung und kein Dashboard-Schritt.
 
 - [ ] PROJ-2 AC-3 („Kunden“ zeigt einen Platzhalter ohne Knopf) gilt nach PROJ-3 nicht mehr. Vor `/qa` PROJ-3 per
   `/refine PROJ-2` die Spec anpassen, sonst meldet die Regression einen falschen Fehler.
-- [ ] `/refine PROJ-3` nach der Freigabe dieses Designs: AC-19 und EC-10 (Schweiz kommt nicht vor, VIES-Abdeckung
-  nur als Ausfall eines Mitgliedstaats) und der fünfte Status „Noch nicht geprüft“ in AC-1, AC-4 und AC-20.
+- [x] `/refine PROJ-3`: AC-19 und EC-10 (Schweiz kommt nicht vor, VIES-Abdeckung nur als Ausfall eines Mitgliedstaats)
+  und der fünfte Status „Noch nicht geprüft“ in AC-1 und AC-20 → erledigt am 2026-12-18 (AC-4 nennt keine Status).

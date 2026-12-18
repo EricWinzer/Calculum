@@ -23,6 +23,7 @@
 - Import und Export von Kunden
 - Abgleich von Name und Anschrift mit den Angaben von VIES
 - Qualifizierte Bestätigungsabfrage mit der eigenen USt-IdNr. (die einfache VIES-Abfrage genügt vorerst)
+- USt-IdNr. von Ländern außerhalb der EU (z. B. Schweiz, Vereinigtes Königreich); die Formatregel aus PROJ-1 gilt unverändert
 - Ausdruck oder Export des Prüfverlaufs
 - Gemeinsame Kunden mehrerer Konten
 - Automatische regelmäßige Neuprüfung
@@ -30,7 +31,7 @@
 ## Akzeptanzkriterien
 
 ### Liste und Suche
-- [ ] **AC-1** — Angenommen der Nutzer ist angemeldet und hat Kunden angelegt, wenn er „Kunden“ öffnet, dann sieht er eine Tabelle mit Name, Ort, Kundenart und Status der USt-IdNr. („Gültig“, „Ungültig“, „Nicht prüfbar“, „Keine“), nach Name von A bis Z sortiert, und im Seitenkopf den Knopf „Kunde anlegen“.
+- [ ] **AC-1** — Angenommen der Nutzer ist angemeldet und hat Kunden angelegt, wenn er „Kunden“ öffnet, dann sieht er eine Tabelle mit Name, Ort, Kundenart und Status der USt-IdNr. („Gültig“, „Ungültig“, „Nicht prüfbar“, „Noch nicht geprüft“, „Keine“), nach Name von A bis Z sortiert, und im Seitenkopf den Knopf „Kunde anlegen“.
 - [ ] **AC-2** — Angenommen der Nutzer hat noch keinen Kunden, wenn er „Kunden“ öffnet, dann sieht er ein Symbol, einen Satz und den Knopf „Kunde anlegen“ statt der Tabelle.
 - [ ] **AC-3** — Angenommen die Liste enthält mehrere Kunden, wenn der Nutzer im Suchfeld tippt, dann zeigt die Liste nur Kunden, deren Name oder Ort den Suchtext enthält (Groß- und Kleinschreibung egal), und bei keinem Treffer einen Satz „Kein Kunde gefunden“.
 - [ ] **AC-4** — Angenommen die Liste ist sichtbar, wenn der Nutzer eine Zeile wählt, dann öffnet sich der Kunde mit allen Angaben, dem aktuellen Status der USt-IdNr., dem Prüfverlauf und den Aktionen „Bearbeiten“, „Erneut prüfen“ und „Löschen“.
@@ -54,8 +55,8 @@
 - [ ] **AC-16** — Angenommen ein Unternehmen hat eine USt-IdNr., wenn der Nutzer „Erneut prüfen“ wählt, dann wird die Nummer erneut über VIES geprüft und das neue Ergebnis ersetzt den angezeigten Status.
 - [ ] **AC-17** — Angenommen die Prüfung läuft, wenn der Nutzer wartet, dann zeigt der Knopf „Prüfe …“ und lässt sich nicht erneut auslösen; antwortet VIES nicht innerhalb von 10 Sekunden, endet die Prüfung mit „Nicht prüfbar“ und dem Hinweis „VIES hat nicht geantwortet, bitte später erneut prüfen“.
 - [ ] **AC-18** — Angenommen VIES ist nicht erreichbar oder antwortet mit einem Fehler, wenn der Nutzer einen Kunden speichert, dann ist der Kunde trotzdem gespeichert und der Status lautet „Nicht prüfbar“ mit dem Grund.
-- [ ] **AC-19** — Angenommen die USt-IdNr. gehört zu einem Land, das VIES nicht abdeckt (z. B. die Schweiz), wenn sie gespeichert oder geprüft wird, dann lautet der Status „Nicht prüfbar“ mit dem Grund „Dieses Land wird von VIES nicht abgedeckt“.
-- [ ] **AC-20** — Angenommen der Nutzer ändert die USt-IdNr. eines Unternehmens, wenn er speichert, dann gilt das alte Ergebnis nicht mehr für die neue Nummer; sie wird neu geprüft. Löscht er die Nummer, lautet der Status „Keine“.
+- [ ] **AC-19** — Angenommen der Dienst des Mitgliedstaats einer USt-IdNr. antwortet bei VIES gerade nicht, oder VIES deckt das Länderpräfix der Nummer nicht ab, wenn die Nummer gespeichert oder geprüft wird, dann lautet der Status „Nicht prüfbar“ mit dem passenden Grund („Der Dienst dieses Landes antwortet gerade nicht, bitte später erneut prüfen.“ bzw. „Dieses Land wird von VIES nicht abgedeckt.“).
+- [ ] **AC-20** — Angenommen der Nutzer ändert die USt-IdNr. eines Unternehmens, wenn er speichert, dann gilt das alte Ergebnis nicht mehr für die neue Nummer; sie wird neu geprüft. Löscht er die Nummer, lautet der Status „Keine“. Gibt es zur heutigen Nummer noch keine Prüfung (z. B. weil sie wegen der Drosselung abgelehnt wurde, AC-21), lautet der Status „Noch nicht geprüft“.
 - [ ] **AC-21** — Angenommen der Nutzer ist angemeldet, wenn er mehr als 10 Prüfungen innerhalb einer Minute auslöst, dann wird die weitere Prüfung abgelehnt mit „Zu viele Prüfungen, bitte in einer Minute erneut versuchen“, und die abgelehnten Versuche erscheinen nicht im Verlauf.
 
 ### Prüfverlauf
@@ -77,7 +78,7 @@
 - **EC-7** — Angenommen ein Name oder eine Anschrift ist sehr lang, wenn sie in der Liste steht, dann wird sie gekürzt und das Layout bleibt heil.
 - **EC-8** — Angenommen ein Unternehmen hat keine USt-IdNr., wenn der Nutzer es öffnet, dann steht der Status „Keine“ und es gibt kein „Erneut prüfen“.
 - **EC-9** — Angenommen die Formatprüfung der USt-IdNr. schlägt fehl, wenn der Nutzer speichert, dann wird nicht gespeichert und VIES nicht aufgerufen (AC-8).
-- **EC-10** — Angenommen der Kunde ist ein Unternehmen im Ausland ohne EU-Mitgliedschaft (z. B. Schweiz), wenn er angelegt wird, dann ist das möglich; die USt-IdNr. darf nur eine mit gültigem Aufbau sein (siehe PROJ-1), und VIES-Abdeckung gilt nach AC-19.
+- **EC-10** — Angenommen der Kunde ist ein Unternehmen im Ausland ohne EU-Mitgliedschaft (z. B. Schweiz), wenn er angelegt wird, dann ist das möglich, aber ohne USt-IdNr.: Das Feld nimmt nur Nummern mit EU-Präfix und gültigem Aufbau an (Regel aus PROJ-1), andere werden nach AC-8 abgelehnt.
 
 ## Technische Anforderungen
 - Quality scenarios: Wartezeit VIES höchstens 10 Sekunden (AC-17), Drosselung 10 Prüfungen pro Minute und Konto (AC-21), Verlaufseinträge unveränderlich (AC-23). Annahme: unter 100 Rechnungen im Monat, also eine einzelne Liste ohne Seitenwechsel.
@@ -87,8 +88,8 @@
 - Datenschutz: Qualitätsstufe `prototype`, keine echten Kundendaten; `/dsgvo` ist fällig, sobald die Stufe angehoben wird.
 
 ## Offene Fragen
-- [ ] Aus `/architecture` (2026-12-18): AC-19 und EC-10 nennen die Schweiz. Nach der Entscheidung „nur EU-Nummern“ (Formatregel aus PROJ-1 bleibt) kommt eine Schweizer USt-IdNr. nie vor; „Land nicht von VIES abgedeckt“ bleibt nur als Vorsichtsregel, und ein Ausfall des Dienstes eines Mitgliedstaats gilt als „Nicht prüfbar“. Wortlaut per `/refine PROJ-3` anpassen.
-- [ ] Aus `/architecture` (2026-12-18): Ohne Verlaufseintrag (z. B. Prüfung wegen Drosselung abgelehnt, AC-21) braucht die Liste einen fünften Status „Noch nicht geprüft“. In AC-1, AC-4 und AC-20 per `/refine PROJ-3` ergänzen.
+- [x] AC-19 und EC-10 nannten die Schweiz → Nur EU-Nummern; Wortlaut von AC-19 und EC-10 angepasst (2026-12-18)
+- [x] Ohne Verlaufseintrag braucht die Liste einen fünften Status → „Noch nicht geprüft“ in AC-1 und AC-20 ergänzt; AC-4 nennt keine Status und bleibt (2026-12-18)
 - Beantwortet am 2026-12-18: Kundenart nicht änderbar; einfache VIES-Abfrage genügt; der Verlauf darf mit dem Kunden gelöscht werden; alle Empfänger (auch Privatpersonen) bekommen später eine ZUGFeRD-Rechnung (PROJ-5).
 
 ## Entscheidungsprotokoll
@@ -110,4 +111,6 @@
 | Wartezeit 10 Sekunden, Drosselung 10 Prüfungen pro Minute und Konto | Schützt den externen Dienst und den Verlauf vor Missbrauch | 2026-12-18 |
 | Kein Abgleich zwischen Präfix der USt-IdNr. und Land der Anschrift | Ein Unternehmen kann eine Nummer eines anderen Landes führen; Aufbau prüft PROJ-1 | 2026-12-18 |
 | Liste: eine Tabelle mit Suche, ohne Seitenwechsel | Wenige Kunden erwartet; weniger Aufwand | 2026-12-18 |
+| Nur EU-Nummern im USt-IdNr.-Feld; „Nicht prüfbar“ bei Ausfall des Mitgliedstaats (ersetzt die Schweiz in AC-19 und EC-10) | Die gemeinsame Formatregel aus PROJ-1 bleibt unverändert; Kunden aus der Schweiz bekommen keine USt-IdNr. eingetragen | 2026-12-18 |
+| Fünfter Status „Noch nicht geprüft“ | Ein Kunde mit Nummer, aber ohne Verlaufseintrag (Drosselung) soll nicht als „Nicht prüfbar“ erscheinen, denn dafür gäbe es keinen Beleg und keinen Grund | 2026-12-18 |
 | Bei gleichzeitigem Speichern gilt der letzte Stand | Ein Konto, ein Nutzer; Sperrlogik wäre für Version 1 zu groß | 2026-12-18 |
