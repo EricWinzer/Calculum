@@ -338,11 +338,11 @@ der Standard gilt): In Supabase unter Settings → API → „Exposed schemas“
 
 ## Offene Fragen
 
-- [ ] PROJ-2 AC-3 („Rechnungen“ zeigt einen Platzhalter ohne Knopf) gilt nach PROJ-4 nicht mehr. Vor `/qa` PROJ-4 per
+- [x] PROJ-2 AC-3 („Rechnungen“ zeigt einen Platzhalter ohne Knopf) gilt nach PROJ-4 nicht mehr. → per `/refine PROJ-2` angepasst (2026-12-19). Vor `/qa` PROJ-4 per
   `/refine PROJ-2` die Spec anpassen, sonst meldet die Regression einen falschen Fehler (wie bei PROJ-3 und „Kunden“).
-- [ ] Spec: Soll der Bestätigungsdialog (Entscheidung 17) in AC-7 stehen, oder soll direkt erstellt werden? Als Frage in
-  `spec.md` eingetragen.
-- [ ] Spec: Was zeigt die Liste ab der 501. Rechnung (Entscheidung 19), und was heißt „neueste zuerst“ (Entscheidung 18)?
+- [x] Spec: Soll der Bestätigungsdialog (Entscheidung 17) in AC-7 stehen, oder soll direkt erstellt werden? Als Frage in
+  `spec.md` eingetragen. → Dialog bleibt (2026-12-19).
+- [x] Spec: Was zeigt die Liste ab der 501. Rechnung (Entscheidung 19), und was heißt „neueste zuerst“ (Entscheidung 18)?
   Als Frage in `spec.md` eingetragen.
 - [ ] `/build` prüft gegen die echte Datenbank: (a) Löschen eines Kunden mit Rechnung liefert der App den Code 23503
   (Entscheidung 12); (b) Löschen eines Testkontos mit Kunden und Rechnungen gelingt; (c) `private` ist nicht öffentlich
