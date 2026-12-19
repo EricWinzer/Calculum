@@ -64,6 +64,9 @@ export function KundenFormular({ anfang, kundeId }: { anfang: KundeEingabe; kund
           if (ergebnis.pruefung?.art === 'gedrosselt') toast.warning(GEDROSSELT)
           if (ergebnis.pruefung?.art === 'nicht_abgeschlossen') toast.warning(NICHT_ABGESCHLOSSEN)
           router.push(`/kunden/${ergebnis.kundeId}`)
+        } else if (ergebnis.code === 'kunde_nicht_gefunden') {
+          // Der Kunde wurde in der Zwischenzeit gelöscht: endgültig, also ohne „Erneut versuchen“ (BUG-18, EC-3).
+          setKundeFehlt(true)
         } else if (ergebnis.code === 'eingabe_ungueltig') {
           for (const [feld, meldung] of Object.entries(ergebnis.feldfehler ?? {})) {
             setError(feld as keyof KundeEingabe, { message: meldung })

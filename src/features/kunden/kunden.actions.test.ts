@@ -162,6 +162,13 @@ describe('Kunde ändern', () => {
     })
     expect(neuLaden).not.toHaveBeenCalledWith('/kunden/k1')
   })
+  // BUG-17: Next rendert bei jeder Revalidierung die offene Seite neu, nicht nur den genannten Pfad; deren
+  // notFound() ersetzt die Meldung des Formulars. Bei „Kunde fehlt“ darf deshalb gar nichts neu geladen werden.
+  it('lädt bei einem während der Prüfung gelöschten Kunden gar nichts neu (BUG-17, EC-3)', async () => {
+    pruefungSpeichern.mockResolvedValue('kunde_fehlt')
+    await kundeAendern('k1', { ...unternehmen, ust_idnr: 'DE987654321' })
+    expect(neuLaden).not.toHaveBeenCalled()
+  })
   it('prüft nur bei geänderter Nummer neu (AC-10, AC-20)', async () => {
     expect(await kundeAendern('k1', { ...unternehmen, ust_idnr: 'DE123456789' })).toMatchObject({ ok: true, pruefung: null })
     expect(viesPruefen).not.toHaveBeenCalled()

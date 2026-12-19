@@ -170,6 +170,31 @@ describe('Kundenformular', () => {
     expect(screen.queryByRole('button', { name: 'Erneut versuchen' })).not.toBeInTheDocument()
   })
 
+  // BUG-18: „Dieser Kunde existiert nicht mehr“ ist endgültig; ein neuer Versuch kann nicht gelingen.
+  it('meldet beim Ändern einen gelöschten Kunden ohne „Erneut versuchen“ (BUG-18, EC-3)', async () => {
+    mocks.aendern.mockResolvedValue({ ok: false, code: 'kunde_nicht_gefunden', meldung: 'Dieser Kunde existiert nicht mehr.' })
+    render(<KundenFormular kundeId="k3" anfang={{ ...LEERER_KUNDE, name: 'Alt GmbH', strasse: 'Weg 2', plz: '50667', ort: 'Köln' }} />)
+    await absenden()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Dieser Kunde existiert nicht mehr.')
+    expect(screen.queryByRole('button', { name: 'Erneut versuchen' })).not.toBeInTheDocument()
+    expect(mocks.push).not.toHaveBeenCalled()
+  })
+
+  // BUG-17: Die Meldung gehört zu einem Versuch; ein neuer Versuch räumt sie weg, bevor das Ergebnis kommt.
+  it('räumt die Meldung „Kunde existiert nicht mehr“ beim nächsten Absenden weg (BUG-17)', async () => {
+    mocks.aendern
+      .mockResolvedValueOnce({ ok: true, kundeId: 'k3', pruefung: { art: 'kunde_fehlt' } })
+      .mockResolvedValueOnce({ ok: true, kundeId: 'k3', pruefung: null })
+    render(<KundenFormular kundeId="k3" anfang={{ ...LEERER_KUNDE, name: 'Alt GmbH', strasse: 'Weg 2', plz: '50667', ort: 'Köln' }} />)
+    await absenden()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Dieser Kunde existiert nicht mehr.')
+
+    await absenden()
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/kunden/k3'))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
   it('zeigt Feldfehler des Servers an den Feldern (AC-8)', async () => {
     mocks.anlegen.mockResolvedValue({
       ok: false,

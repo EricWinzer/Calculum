@@ -134,9 +134,11 @@ export async function kundeAendern(id: string, eingabe: unknown): Promise<Speich
       daten.ust_idnr && pruefungNoetig(alt.ust_idnr, daten.ust_idnr)
         ? await pruefungNachSpeichern(nutzer.id, id, daten.ust_idnr)
         : null
+    // Fehlt der Kunde inzwischen, bleibt das Formular stehen. Next rendert bei jeder Revalidierung die offene Seite
+    // neu, und deren notFound() ersetzte die Meldung; deshalb dann gar nichts neu laden (BUG-16, BUG-17, EC-3).
+    if (pruefung?.art === 'kunde_fehlt') return { ok: true as const, kundeId: id, pruefung }
     revalidatePath('/kunden')
-    // Fehlt der Kunde inzwischen, bleibt das Formular stehen: Ein Neu-Rendern zeigte „nicht gefunden“ (BUG-16, EC-3).
-    if (pruefung?.art !== 'kunde_fehlt') revalidatePath(`/kunden/${id}`)
+    revalidatePath(`/kunden/${id}`)
     return { ok: true as const, kundeId: id, pruefung }
   })
 }
