@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { istGueltigeIban, normalisiereIban } from '@/lib/formate/iban.rules'
 import { istBekanntesLand } from '@/lib/formate/laender.rules'
 import { istGueltigePlz, plzMeldung } from '@/lib/formate/plz.rules'
+import { zeichenAnzahl } from '@/lib/formate/text.rules'
 import { istGueltigeUstIdnr, normalisiereUstIdnr } from '@/lib/formate/ust-idnr.rules'
 
 const text = z.string().transform((wert) => wert.trim())
@@ -33,7 +34,7 @@ function pruefen(w: Werte): Partial<Record<keyof Werte, string>> {
     if (!w[feld]) fehler[feld] = `${name} fehlt.`
   }
   const hoechstens = (feld: keyof Werte, laenge: number) => {
-    if (w[feld].length > laenge) fehler[feld] ??= `Höchstens ${laenge} Zeichen.`
+    if (zeichenAnzahl(w[feld]) > laenge) fehler[feld] ??= `Höchstens ${laenge} Zeichen.`
   }
   // Format nur prüfen, wenn etwas eingetragen ist.
   const format = (feld: keyof Werte, gueltig: (wert: string) => boolean, meldung: string) => {

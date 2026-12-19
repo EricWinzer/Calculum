@@ -16,8 +16,8 @@
 | **Firmendaten** | der Rechnungssteller: Firmenname, Anschrift mit Land, Steuernummer und/oder USt-IdNr., Bankverbindung, Kontakt, Pflichtangaben für den Rechnungsfuß (z. B. Handelsregister). Bei der Registrierung leer angelegt (PROJ-1) | einmal je Konto; nur dessen Nutzer |
 | **Kunde** | ein Rechnungsempfänger, entweder Unternehmen oder Privatperson (Art nach dem Anlegen fest): Name bzw. Firma, Anschrift mit Land, optional E-Mail; bei Unternehmen optional eine USt-IdNr. (PROJ-3) | gehört genau einem Konto; nur dessen Nutzer |
 | **USt-IdNr.-Prüfung** | ein Eintrag im Prüfverlauf eines Unternehmenskunden: Zeitpunkt des VIES-Abrufs, geprüfte Nummer, Ergebnis (gültig, ungültig, nicht prüfbar) und bei „nicht prüfbar“ der Grund. Unveränderlich; der aktuelle Status eines Kunden wird daraus berechnet (PROJ-3) | gehört genau einem Kunden; sichtbar wie dieser |
-| **Rechnung** | eine Rechnung an einen Kunden: Status (Entwurf / ausgestellt), Rechnungsnummer, Rechnungs- und Leistungsdatum, Zahlungsziel, Summen (netto, Umsatzsteuer je Satz, brutto). Ab dem Ausstellen mit einer Kopie der Firmen- und Kundendaten (PROJ-4) | gehört genau einem Konto; nur dessen Nutzer |
-| **Rechnungsposition** | eine Zeile der Rechnung: Beschreibung, Menge, Einheit, Einzelpreis netto, Umsatzsteuersatz (PROJ-4) | gehört genau einer Rechnung; sichtbar wie diese |
+| **Rechnung** | eine Rechnung an einen Kunden: Rechnungsnummer, Rechnungs- und Leistungsdatum, Zahlungsziel, Summen (netto, Umsatzsteuer je Satz, brutto) und eine feste Kopie der Firmen- und Kundendaten. Sie wird beim Erstellen sofort ausgestellt (kein Entwurf) und ist danach unveränderbar (PROJ-4) | gehört genau einem Konto; nur dessen Nutzer |
+| **Rechnungsposition** | eine Zeile der Rechnung: Beschreibung, Menge, Einheit, Einzelpreis netto, Umsatzsteuersatz, Zeilensumme (PROJ-4) | gehört genau einer Rechnung; sichtbar wie diese |
 
 Anmeldeversuche sind bewusst **keine** Entität: Der Server zählt Fehlversuche nur im Arbeitsspeicher,
 höchstens 30 Minuten lang (PROJ-1).
@@ -33,11 +33,12 @@ höchstens 30 Minuten lang (PROJ-1).
 - Ein **Kunde** hat beliebig viele **USt-IdNr.-Prüfungen**. Sie lassen sich nicht ändern und einzeln nicht
   löschen; sie verschwinden nur zusammen mit dem Kunden.
 - Eine **Rechnung** hat eine oder mehrere **Rechnungspositionen**.
-- **Entwurf → ausgestellt:** Ein Entwurf hat noch keine Nummer und lässt sich frei ändern und löschen.
-  Ausstellen geht nur mit vollständigen Firmendaten. Dabei bekommt die Rechnung die nächste Nummer des
-  Kontos und eine Kopie der Firmen- und Kundendaten. Danach ist sie unveränderbar; Korrekturen kommen
-  später mit Storno.
-- **Rechnungsnummern** sind je Konto eindeutig und fortlaufend. Das Format legt PROJ-4 fest.
+- **Erstellen = Ausstellen:** Es gibt keinen Entwurf. Beim Erstellen bekommt die Rechnung sofort die nächste
+  Nummer des Kontos und eine Kopie der Firmen- und Kundendaten; das geht nur mit vollständigen Firmendaten.
+  Danach ist sie unveränderbar und für Nutzer nicht löschbar; Korrekturen kommen später mit Storno. Eine
+  Rechnung entsteht oder entsteht nicht, nie halb.
+- **Rechnungsnummern** sind je Konto eindeutig und fortlaufend, im Format JJJJNNNN je Konto und Jahr des
+  Rechnungsdatums (z. B. 20260001); PROJ-4 legt das fest.
 - **E-Rechnung (PROJ-5):** entsteht aus einer ausgestellten Rechnung. Ob die XML gespeichert wird,
   entscheidet PROJ-5.
 
@@ -48,7 +49,7 @@ Konto (Supabase Auth)
  ├── 1  Firmendaten
  ├── *  Kunde (Unternehmen oder Privatperson)
  │        ├── *  USt-IdNr.-Prüfung (Verlauf, nur Unternehmen)
- │        └── *  Rechnung (Entwurf → ausgestellt)
+ │        └── *  Rechnung (beim Erstellen ausgestellt, unveränderbar)
  │                 └── 1..*  Rechnungsposition
  └── fortlaufende Rechnungsnummern
 ```

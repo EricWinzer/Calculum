@@ -30,7 +30,9 @@ direkt im `design.md` eines anderen Features.
 | Kunde anlegen | `/kunden/neu` | „Kunde anlegen“ in der Kundenliste, im Rahmen; Eintrag „Kunden“ bleibt aktiv | PROJ-3 |
 | Kunde ansehen | `/kunden/<id>` | Zeile in der Kundenliste, im Rahmen; Eintrag „Kunden“ bleibt aktiv | PROJ-3 |
 | Kunde ändern | `/kunden/<id>/bearbeiten` | „Bearbeiten“ am Kunden, im Rahmen; Eintrag „Kunden“ bleibt aktiv | PROJ-3 |
-| Druckansicht | `/rechnungen/<id>/druck` | „Drucken“ an einer Rechnung, ohne Rahmen | PROJ-4 |
+| Rechnung schreiben | `/rechnungen/neu` | „Rechnung schreiben“ in der Rechnungsliste, im Rahmen; Eintrag „Rechnungen“ bleibt aktiv | PROJ-4 |
+| Rechnung ansehen | `/rechnungen/<id>` | Zeile in der Rechnungsliste, im Rahmen; Eintrag „Rechnungen“ bleibt aktiv | PROJ-4 |
+| Druckansicht | `/rechnungen/<id>/druck` | „Drucken“ an einer Rechnung, ohne Rahmen (eigene Routengruppe `(druck)`, prüft die Anmeldung selbst) | PROJ-4 |
 | Startseite | `/` | leitet angemeldet auf `/rechnungen` weiter, sonst auf `/anmelden` | PROJ-2 |
 | Seite nicht gefunden | jede unbekannte Adresse | ohne Rahmen, mit Logo und „Zur Startseite“ | PROJ-2 |
 
