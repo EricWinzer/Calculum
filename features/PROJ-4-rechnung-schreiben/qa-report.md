@@ -94,7 +94,18 @@ Kontrollen: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06.
 
 ## E2E-Tests
 
-- Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe).
+- Status: **geschrieben, noch nicht gegen ein Testkonto gelaufen.** Die Datei steht, Lint und Typprüfung sind grün. Im Lauf ohne Anmeldestand: 3 Tests scheitern mit der Meldung „Nicht angemeldet …“ (Prüfung, dass die Meldungen den richtigen Grund nennen), 1 Test ist bewusst übersprungen.
+- Datei: `tests/PROJ-4-rechnung-schreiben.spec.ts`, Lauf: `npx playwright test tests/PROJ-4-rechnung-schreiben.spec.ts --project=chromium`
+- Journeys (4 kritische Abläufe):
+  - AC-6: Ungültige Eingabe öffnet keinen Dialog, nichts gespeichert. Schreibt nichts.
+  - AC-1, AC-10: Liste zeigt eine Rechnung, Druckansicht ohne Navigation. Liest nur.
+  - AC-11: Kunde mit Rechnung lässt sich nicht löschen, der Grund wird gezeigt. Löscht nichts.
+  - AC-3 bis AC-7: Rechnung schreiben, Summe 23,80 € (2 × 10,00 € netto, 19 %). Schreibt eine echte Rechnung und läuft nur mit `E2E_RECHNUNG_ERSTELLEN=1`.
+- Testkonto anlegen und Anmeldestand speichern (von Hand, einmalig): Die Anmeldung verlangt Turnstile, ein Browser-Test kommt dort nicht durch. Dann im Projektordner: `npx playwright codegen --save-storage=tests/.auth/konto.json http://localhost:3000/anmelden`. Im geöffneten Browser anmelden, Fenster schließen. Die Datei `tests/.auth/konto.json` enthält eine Sitzung und ist ignoriert; nicht weitergeben.
+- Journey 1 einmal von Hand ausführen, damit Journey AC-1/AC-10 und AC-11 eine Rechnung finden.
+- Entschieden (Weg 1): Handprüfung in Safari, weil die automatisierte Anmeldung an Turnstile scheitert (in Playwright-Chromium und WebKit, in Chrome von Eric; Safari funktioniert). Die Testdatei bleibt bereit, läuft aber nur mit einem Anmeldestand.
+- **Ergebnis Handprüfung in Safari (2026-12-19, Eric):** alle vier Journeys bestanden. Journey 1 (AC-3 bis AC-7) und Journey 3 (AC-1, AC-10) mit echten Daten, Journey 2 (AC-6) und Journey 4 (AC-11) ohne Änderung der Daten. Beleg: Aussage des Nutzers, kein automatischer Lauf.
+- Offen: Lauf der automatisierten Tests gegen das Testkonto, roter Beweis je Journey mit echten Daten. Das Projekt `Mobile Safari` aus `playwright.config.ts` braucht zusätzlich WebKit; ohne `--project=chromium` schlägt der Lauf deshalb fehl.
 
 ## Nicht geprüft in diesem Lauf
 
