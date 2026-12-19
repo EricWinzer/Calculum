@@ -12,7 +12,7 @@
 - Als Nutzer möchte ich sehen, mit welchem Konto ich angemeldet bin, und mich abmelden.
 
 ## Nicht enthalten
-- Inhalte von „Rechnungen“ (PROJ-4); PROJ-2 liefert dafür nur einen Platzhalter. „Kunden“ (PROJ-3) hat seit PROJ-3 echte Inhalte und keinen Platzhalter mehr
+- Inhalte von „Rechnungen“ (PROJ-4) und „Kunden“ (PROJ-3); PROJ-2 liefert nur den Rahmen. Beide Bereiche haben echte Inhalte und keinen Platzhalter mehr
 - Druckansicht ohne Rahmen (PROJ-4)
 - Seitenleiste am Desktop einklappen
 - Übersichtsseite mit Kennzahlen, Brotkrumen-Navigation, Suche
@@ -25,7 +25,7 @@
 ### Navigation und Seiten
 - [ ] **AC-1** — Angenommen der Nutzer ist angemeldet, wenn er eine Seite des geschützten Bereichs öffnet, dann sieht er eine Seitenleiste mit ARIES-Logo und „Calculum“, den Einträgen „Rechnungen“, „Kunden“ und „Firmendaten“ in dieser Reihenfolge und darunter das Kontomenü.
 - [ ] **AC-2** — Angenommen der Nutzer ist angemeldet, wenn er einen Navigationseintrag wählt, dann öffnet sich die zugehörige Seite, der Eintrag ist als aktiv hervorgehoben und der Browser-Tab zeigt „Seitentitel · Calculum“.
-- [ ] **AC-3** — Angenommen der Nutzer ist angemeldet, wenn er „Rechnungen“ öffnet, dann sieht er einen Seitentitel, ein Symbol und einen Satz, dass diese Funktion noch nicht verfügbar ist, und keinen Knopf. „Kunden“ ist seit PROJ-3 eine echte Seite und kein Platzhalter mehr.
+- [ ] **AC-3** — Angenommen der Nutzer ist angemeldet, wenn er „Rechnungen“ oder „Kunden“ öffnet, dann sieht er im Rahmen einen Seitentitel mit Erklärungssatz und den Inhalt des Bereichs. „Rechnungen“ (seit PROJ-4) und „Kunden“ (seit PROJ-3) sind echte Seiten; einen Platzhalter gibt es nicht mehr. Den Inhalt prüfen deren Specs.
 - [ ] **AC-4** — Angenommen der Nutzer ist angemeldet, wenn er die Startadresse aufruft, sich anmeldet oder die Anmelde- oder Registrierseite aufruft, dann landet er auf „Rechnungen“. Nach einer neuen Registrierung landet er weiterhin auf „Firmendaten“.
 - [ ] **AC-5** — Angenommen der Nutzer ist angemeldet, wenn er eine unbekannte Adresse aufruft, dann erscheint ohne Rahmen „Seite nicht gefunden“ mit Logo und dem Link „Zur Startseite“.
 - [ ] **AC-6** — Angenommen niemand ist angemeldet, wenn „Rechnungen“, „Kunden“, „Firmendaten“ oder eine unbekannte Adresse aufgerufen wird, dann erscheint die Anmeldeseite ohne Navigation und ohne geschützte Inhalte.
@@ -76,3 +76,4 @@
 | Seitenleiste am Desktop nicht einklappbar | Drei Einträge; das Einklappen bringt wenig | 2026-12-17 |
 | Kein Schutz gegen Missbrauch nötig | PROJ-2 prüft keine Zugangsdaten | 2026-12-17 |
 | Mobile Kopfleiste bleibt beim Scrollen oben (AC-17) | Auf dem iPhone 17e scrollte sie mit dem Inhalt weg; die Navigation ist unter 768 px nur über diese Leiste erreichbar. Ab 768 px steht die Seitenleiste ohnehin fest | 2026-12-18 |
+| AC-3 verlangt keinen Platzhalter mehr: Auch „Rechnungen“ hat seit PROJ-4 echte Inhalte (vorher: Titel, Symbol, Satz „noch nicht verfügbar“, kein Knopf). Die AC-IDs bleiben unverändert | PROJ-4 hat den letzten Platzhalter ersetzt; sonst meldet die Regression einen falschen Fehler | 2026-12-19 |
