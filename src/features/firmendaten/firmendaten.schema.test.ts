@@ -45,6 +45,13 @@ describe('Firmendaten-Schema', () => {
     expect(fehlerfelder({ land: 'US' })).toEqual(['land'])
     expect(fehlerfelder({ steuernummer: '123' })).toEqual(['steuernummer'])
   })
+  it('zählt Zeichen wie die Datenbank (char_length), nicht UTF-16-Einheiten: an der Grenze geht es, eins darüber nicht', () => {
+    expect(fehlerfelder({ firmenname: 'x'.repeat(100) })).toEqual([])
+    expect(fehlerfelder({ firmenname: '😀'.repeat(100) })).toEqual([])
+    expect(fehlerfelder({ firmenname: '😀'.repeat(101) })).toEqual(['firmenname'])
+    expect(fehlerfelder({ fusszeile: '😀'.repeat(500) })).toEqual([])
+    expect(fehlerfelder({ fusszeile: '😀'.repeat(501) })).toEqual(['fusszeile'])
+  })
   it('prüft die freiwilligen Felder nur, wenn etwas darin steht', () => {
     expect(fehlerfelder({ bic: 'ABC', telefon: 'abc', kontakt_email: 'x', fusszeile: 'x'.repeat(501) })).toEqual([
       'bic', 'telefon', 'kontakt_email', 'fusszeile',

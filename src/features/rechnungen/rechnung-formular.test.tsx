@@ -233,6 +233,24 @@ describe('Formular „Rechnung schreiben“', () => {
     expect(mocks.erstellen).toHaveBeenCalledTimes(1)
   })
 
+  it('sperrt „Erneut versuchen“ wie den Hauptknopf, wenn die Bruttosumme über der Grenze liegt (EC-7)', async () => {
+    mocks.erstellen.mockResolvedValueOnce(DIENSTFEHLER)
+    zeigen()
+    await ausfuellen()
+    await bestaetigen()
+    await hinweis()
+
+    positionEintragen('Menge', '99999,999')
+    positionEintragen('Einzelpreis netto (€)', '999999,99')
+
+    const wiederholen = () => screen.getByRole('button', { name: 'Erneut versuchen' })
+    await waitFor(() => expect(wiederholen()).toBeDisabled())
+    expect(wiederholen()).toHaveAttribute('aria-describedby', 'summen-fehler')
+    await klicken(wiederholen())
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(mocks.erstellen).toHaveBeenCalledTimes(1)
+  })
+
   it('behandelt einen geworfenen Fehler der Action wie einen Ausfall (EC-3)', async () => {
     mocks.erstellen.mockRejectedValue(new Error('Netz weg'))
     zeigen()

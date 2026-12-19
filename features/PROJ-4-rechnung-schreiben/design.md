@@ -390,8 +390,10 @@ Abweichungen und Belege, die beim Bauen entstanden sind. Keine Änderung an Spec
   (Container-Abfragen), nicht nach der Fensterbreite, weil die Karte neben der Seitenleiste schmaler ist als das Fenster.
 - **Positionen entfernen:** Danach springt der Fokus auf die Beschreibung der Nachbarposition, damit er nicht mit dem
   Knopf verschwindet.
-- **Formular:** Ob das Leistungsdatum selbst geändert wurde, merkt sich ein State-Wert. „Erneut versuchen“ sendet
-  sofort, ohne neuen Dialog, die aktuellen Werte mit derselben Absendekennung (Entscheidung 8). Bei
+- **Formular:** Ob das Leistungsdatum selbst geändert wurde, merkt sich ein State-Wert. „Erneut versuchen“ geht durch
+  dieselbe Prüfung und denselben Bestätigungsdialog wie das Absenden und sendet erst nach der Bestätigung die
+  aktuellen Werte mit derselben Absendekennung (Entscheidungen 8 und 17); bei zu großer Bruttosumme ist der Knopf
+  wie der Hauptknopf gesperrt (EC-7). Bei
   `kunde_nicht_gefunden` steht der Grund am Kundenfeld und zusätzlich „Bitte die markierten Felder prüfen.“ über den
   Knöpfen, ohne „Erneut versuchen“. Die Kundenauswahl zeigt „Name, Ort“ und ohne Auswahl „Kunden wählen“.
 - **Druckansicht:** Ränder 20 mm oben und unten, 18 mm links und rechts; beim Druck ist der Grund immer weiß. Der Stil

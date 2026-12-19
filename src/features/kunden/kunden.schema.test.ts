@@ -46,6 +46,14 @@ describe('Kunden-Schema', () => {
     expect(fehlerfelder({ land: 'XX' })).toEqual(['land'])
   })
 
+  it('zählt Zeichen wie die Datenbank (char_length), nicht UTF-16-Einheiten: an der Grenze geht es, eins darüber nicht (AC-8)', () => {
+    expect(fehlerfelder({ name: 'x'.repeat(100) })).toEqual([])
+    expect(fehlerfelder({ name: '😀'.repeat(100) })).toEqual([])
+    expect(fehlerfelder({ name: '😀'.repeat(101) })).toEqual(['name'])
+    expect(fehlerfelder({ ort: '😀'.repeat(60) })).toEqual([])
+    expect(fehlerfelder({ ort: '😀'.repeat(61) })).toEqual(['ort'])
+  })
+
   it('vereinheitlicht die USt-IdNr. ohne Leerzeichen in Großbuchstaben (AC-11)', () => {
     const ergebnis = kundeSchema.safeParse({ ...gueltig, ust_idnr: ' de 123 456 789 ' })
     expect(ergebnis.success && ergebnis.data.ust_idnr).toBe('DE123456789')

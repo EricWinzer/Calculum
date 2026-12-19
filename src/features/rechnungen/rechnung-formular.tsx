@@ -238,7 +238,14 @@ export function RechnungFormular({ kunden, heute }: { kunden: KundeFuerAuswahl[]
               )}
               {/* „Erneut versuchen“ geht durch dieselbe Prüfung und denselben Dialog wie das Absenden; die Kennung bleibt (EC-3). */}
               {meldung.art === 'wiederholen' && (
-                <Button type="button" variant="outline" size="lg" disabled={laeuft} onClick={pruefen}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  disabled={laeuft || zuGross}
+                  aria-describedby={zuGross ? SUMMEN_FEHLER_ID : undefined}
+                  onClick={pruefen}
+                >
                   Erneut versuchen
                 </Button>
               )}
