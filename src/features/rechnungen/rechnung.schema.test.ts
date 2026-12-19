@@ -166,6 +166,14 @@ describe('Rechnungs-Schema', () => {
     }
   })
 
+  it('zählt Zeichen statt UTF-16-Einheiten: 200 Emoji sind erlaubt, 201 nicht (AC-4)', () => {
+    expect(positionsfehler({ beschreibung: '😀'.repeat(200) })).toEqual([])
+    expect(positionsfehler({ beschreibung: '😀'.repeat(201) })).toEqual([
+      { pfad: ['positionen', 0, 'beschreibung'], meldung: 'Höchstens 200 Zeichen.' },
+    ])
+    expect(positionsfehler({ einheit: '😀'.repeat(20) })).toEqual([])
+  })
+
   it('verlangt eine Einheit mit höchstens 20 Zeichen (AC-4)', () => {
     expect(positionsfehler({ einheit: '  ' })).toEqual([
       { pfad: ['positionen', 0, 'einheit'], meldung: 'Bitte eine Einheit eingeben.' },

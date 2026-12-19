@@ -62,7 +62,7 @@ describe('Rechnung erstellen', () => {
     expect(neuLaden).toHaveBeenCalledWith('/rechnungen')
   })
 
-  it('verhält sich bei derselben Absendekennung wie „erstellt“ (EC-2)', async () => {
+  it('behandelt die Antwort „bereits_vorhanden“ wie „erstellt“ (Eindeutigkeit selbst: Datenbank)', async () => {
     ausstellen.mockResolvedValue({ art: 'bereits_vorhanden', id: RECHNUNG, rechnungsnummer: '20260001' })
     expect(await rechnungErstellen(eingabe(), KENNUNG)).toEqual({ ok: true, id: RECHNUNG, rechnungsnummer: '20260001' })
     expect(await rechnungErstellen(eingabe(), KENNUNG)).toEqual({ ok: true, id: RECHNUNG, rechnungsnummer: '20260001' })

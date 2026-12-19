@@ -189,11 +189,48 @@ describe('Formular „Rechnung schreiben“', () => {
     expect(kundenanzeige()).toBe('Muster GmbH, Köln')
     expect(mocks.push).not.toHaveBeenCalled()
 
+    // „Erneut versuchen“ fragt wie das erste Mal im Dialog nach; gesendet wird erst nach der Bestätigung.
     await klicken(within(meldung).getByRole('button', { name: 'Erneut versuchen' }))
+    const dialog = await screen.findByRole('alertdialog')
+    expect(mocks.erstellen).toHaveBeenCalledTimes(1)
+    await klicken(within(dialog).getByRole('button', { name: 'Rechnung erstellen' }))
     await waitFor(() => expect(mocks.erstellen).toHaveBeenCalledTimes(2))
     expect(mocks.erstellen.mock.calls[1]).toEqual(mocks.erstellen.mock.calls[0])
     expect(mocks.erstellen.mock.calls[1][0]).toEqual(EINGABE)
     await waitFor(() => expect(mocks.push).toHaveBeenCalledWith(`/rechnungen/${RECHNUNG_ID}`))
+  })
+
+  it('stellt nach „Erneut versuchen“ geänderte Eingaben nur nach dem Dialog mit den neuen Werten aus (AC-7)', async () => {
+    mocks.erstellen.mockResolvedValueOnce(DIENSTFEHLER).mockResolvedValueOnce(ERSTELLT)
+    zeigen()
+    await ausfuellen()
+    await bestaetigen()
+    const meldung = await hinweis()
+
+    fireEvent.change(positionsfeld('Beschreibung'), { target: { value: 'Geändert' } })
+    await klicken(within(meldung).getByRole('button', { name: 'Erneut versuchen' }))
+
+    const dialog = await screen.findByRole('alertdialog')
+    expect(mocks.erstellen).toHaveBeenCalledTimes(1)
+    await klicken(within(dialog).getByRole('button', { name: 'Rechnung erstellen' }))
+    await waitFor(() => expect(mocks.erstellen).toHaveBeenCalledTimes(2))
+    expect(mocks.erstellen.mock.calls[1][0].positionen[0].beschreibung).toBe('Geändert')
+    expect(mocks.erstellen.mock.calls[1][1]).toBe(mocks.erstellen.mock.calls[0][1])
+  })
+
+  it('zeigt beim Wiederholen mit ungültigen Eingaben keinen Dialog, sondern markiert das Feld (AC-6)', async () => {
+    mocks.erstellen.mockResolvedValueOnce(DIENSTFEHLER)
+    zeigen()
+    await ausfuellen()
+    await bestaetigen()
+    const meldung = await hinweis()
+
+    fireEvent.change(positionsfeld('Beschreibung'), { target: { value: '' } })
+    await klicken(within(meldung).getByRole('button', { name: 'Erneut versuchen' }))
+
+    await waitFor(() => expect(positionsfeld('Beschreibung')).toHaveAttribute('aria-invalid', 'true'))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(mocks.erstellen).toHaveBeenCalledTimes(1)
   })
 
   it('behandelt einen geworfenen Fehler der Action wie einen Ausfall (EC-3)', async () => {

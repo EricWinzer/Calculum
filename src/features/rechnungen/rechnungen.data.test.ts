@@ -83,7 +83,7 @@ describe('Rechnungen ausstellen (Aufruf der Datenbankfunktion)', () => {
     expect(JSON.stringify(rpc.mock.calls[0][1])).not.toContain('konto')
   })
 
-  it('liefert bei derselben Absendekennung die vorhandene Rechnung (EC-2)', async () => {
+  it('übersetzt die Antwort „bereits_vorhanden“ der Datenbankfunktion (Eindeutigkeit selbst: Datenbank)', async () => {
     rpc.mockResolvedValue({
       data: { ergebnis: 'bereits_vorhanden', id: RECHNUNG, rechnungsnummer: '20260001' },
       error: null,
@@ -155,7 +155,7 @@ describe('Rechnungen lesen', () => {
     expect(aufrufe).toHaveLength(0)
   })
 
-  it('gibt für eine fremde oder unbekannte Rechnung null zurück (AC-12)', async () => {
+  it('gibt null zurück, wenn die Abfrage keine Zeile liefert (Fremdzugriff sperrt RLS in der Datenbank)', async () => {
     expect(await rechnungLaden(RECHNUNG)).toBeNull()
     expect(aufrufe[0]).toContainEqual(['eq', 'id', RECHNUNG])
     expect(aufrufe[0]).toContainEqual(['maybeSingle'])

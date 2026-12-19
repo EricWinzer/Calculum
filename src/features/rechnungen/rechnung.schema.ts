@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { zeichenAnzahl } from '@/lib/formate/text.rules'
 import {
   MENGE_MAX,
   POSITIONEN_MAX,
@@ -63,14 +64,14 @@ function positionPruefen(p: PositionWerte, index: number, fehler: Feldfehler[]) 
     fehler.push({ pfad: ['positionen', index, feld], meldung })
 
   if (!p.beschreibung) melden('beschreibung', 'Bitte eine Beschreibung eingeben.')
-  else if (p.beschreibung.length > BESCHREIBUNG_MAX) melden('beschreibung', `Höchstens ${BESCHREIBUNG_MAX} Zeichen.`)
+  else if (zeichenAnzahl(p.beschreibung) > BESCHREIBUNG_MAX) melden('beschreibung', `Höchstens ${BESCHREIBUNG_MAX} Zeichen.`)
 
   const menge = mengeLesen(p.menge)
   if (menge === null || menge === NULLWERT) melden('menge', MELDUNG_MENGE)
   else if (menge > MENGE_MAX) melden('menge', `Höchstens ${mengeAnzeige(MENGE_MAX)}.`)
 
   if (!p.einheit) melden('einheit', 'Bitte eine Einheit eingeben.')
-  else if (p.einheit.length > EINHEIT_MAX) melden('einheit', `Höchstens ${EINHEIT_MAX} Zeichen.`)
+  else if (zeichenAnzahl(p.einheit) > EINHEIT_MAX) melden('einheit', `Höchstens ${EINHEIT_MAX} Zeichen.`)
 
   // 0 € ist erlaubt (z. B. eine kostenlose Leistung auf der Rechnung).
   const preis = preisLesen(p.einzelpreis)
