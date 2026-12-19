@@ -1,15 +1,21 @@
 # QA-Ergebnisse PROJ-4: Rechnung schreiben
 
-**Geprüft:** 2026-12-19
+**Geprüft:** 2026-12-19 (Erstprüfung) und 2026-12-19 (Nachprüfung nach dem Fix von BUG-1 bis BUG-4)
 **App-URL:** http://localhost:3000 (`probe.kind: http`). Ohne Anmeldung erreichbar sind nur die Umleitungen; Seiten mit Sitzung ließen sich nicht abrufen (siehe „Nicht geprüft“).
 **Prüfer:** QA Engineer (AI), drei `qa-engineer`-Läufe ohne Kenntnis des Builds (Akzeptanz, Sicherheit, Regression), zusammengeführt von der Hauptsitzung
-**Umfang:** `full` (Erstprüfung)
+**Umfang:** Erstprüfung `full`; Nachprüfung `re-verification` im Umfang des Diffs.
+- Befehl: `git diff --stat 9b09465..HEAD` (9b09465 = Commit des ersten Berichts), 14 Dateien, +124 / −10 Zeilen.
+- Geänderte Produktionsdateien (8): `rechnung-formular.tsx`, `rechnung.schema.ts`, `kunden.schema.ts`, `firmendaten.schema.ts`, `src/lib/formate/text.rules.ts`, drei neue `loading.tsx` (`rechnungen/neu`, `kunden/neu`, `kunden/[id]/bearbeiten`).
+- Mehr als drei Dateien und gemeinsamer Code (Schemas von PROJ-1 und PROJ-3): volle Aufteilung in drei Läufe, begrenzt auf den Diff und die Angriffsziele der vier Fehler.
+- Migration und Produktionsbuild nicht erneut gelaufen: `skipped — unchanged since 2026-12-19` (`git diff 9b09465..HEAD -- supabase/` ist leer; der Produktionsbuild gehört zu `/build`, `npm run check` lief dort grün).
+- Alles, was der Diff nicht berührt, ist unten als „unverändert seit 2026-12-19, nicht erneut geprüft“ übernommen. Ein `[x]` ohne diesen Vermerk wurde in der Nachprüfung geprüft.
 **Qualitätsstufe:** `prototype`
 
 > Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NOT VERIFIED` hier nicht prüfbar (mit Grund)
 
 **Belege, die für alles gelten**
 - Testsuite einmal vor den Läufen: `npm test` → `qa-suite.log`, 45 Dateien, 420 Tests, 0 Fehler.
+- Testsuite der Nachprüfung, einmal vor den Läufen: `npm test` → `qa-suite2.log` (Scratchpad), 46 Dateien, 425 Tests, 0 Fehler, ohne `.skip`, `.only` oder `.todo`.
 - Datenbank: Alle Prüfungen der Funktion `rechnung_ausstellen`, der Rechenvektoren, der Zugriffsregeln und der Fremdschlüssel liefen als je ein `DO`-Block über `supabase db query --remote`, mit Testkonten nur innerhalb des Blocks, und brachen am Ende absichtlich ab. Danach: 0 Testkonten, 0 Rechnungen (`select count(*) from auth.users where email like 'qa-sec-%@example.invalid'` = 0). Die Funktion in der Datenbank ist dieselbe wie in der Migration (md5 von `prosrc` gleich).
 - Ohne Anmeldung: `curl` auf `/rechnungen`, `/rechnungen/neu`, `/rechnungen/<uuid>`, `/rechnungen/<uuid>/druck`, `/rechnungen/abc/druck` → je 307 auf `/anmelden`.
 
@@ -18,21 +24,21 @@
 - [x] **AC-1 Liste:** Sortierung `erstellt_am desc`, `limit(501)` (`rechnungen.data.ts:81-85`), Spalten und Links, Hinweis bei mehr als 500, leerer Zustand mit Knopf (`rechnungen-liste.tsx:26-78`, `rechnungen/page.tsx:23-30`); `rechnungen-liste.test.tsx` (9), `rechnungen.data.test.ts:133,144`. [!] Gerenderte Liste mit Sitzung nicht abgerufen.
 - [x] **AC-2 Voraussetzungen:** `neu/page.tsx:16-30`, `voraussetzungen.tsx:18-35`; `voraussetzungen.test.tsx` (3). Pflichtliste identisch mit der Datenbank: `firmendaten.rules.ts:8-16` ↔ Migration :211-220 (7 Angaben).
 - [x] **AC-3 Formular-Vorbelegung:** `rechnung.schema.ts:144-152`, `rechnung-formular.tsx:180-198`; `rechnung-formular.test.tsx:107,119`. Zahlungsziel 91 → `eingabe_ungueltig` (Datenbank).
-- [x] **AC-4 Positionen:** `rechnung.schema.ts:61-81`, `positionen-editor.tsx:52-53,158,177`; `positionen-editor.test.tsx` (11). Datenbank: 51/0 Positionen, 201 Zeichen, Einheit 21 Zeichen, Satz 16, Menge 0/negativ/mit Komma abgelehnt; 50 Positionen angenommen. Randfall Zeichenlänge siehe BUG-2.
+- [x] **AC-4 Positionen:** `rechnung.schema.ts:61-81`, `positionen-editor.tsx:52-53,158,177`; `positionen-editor.test.tsx` (11). Datenbank: 51/0 Positionen, 201 Zeichen, Einheit 21 Zeichen, Satz 16, Menge 0/negativ/mit Komma abgelehnt; 50 Positionen angenommen. Randfall Zeichenlänge: BUG-2 behoben, Nachprüfung: 200 Emoji angenommen, 201 abgelehnt in `rechnung.schema.test.ts` und per `tsx`-Probe in allen drei Schemas.
 - [x] **AC-5 Summen:** BigInt-Rechnung `rechnung.rules.ts:48-76`; Datenbank gleiche Werte (0,5×0,01 → 0,01; 10×0,03 @19 % → 0,30/0,06/0,36; 0,335×3,00 @7 % → 1,01/0,07/1,08; gemischt 28,55/4,19/32,74); `rechnung.rules.test.ts:54-170`, `summen-vorschau.test.tsx`.
-- [x] **AC-6 Prüfung vor dem Speichern:** `rechnung-formular.tsx:74-77`, Server prüft erneut `rechnungen.actions.ts:38-43`; `rechnung-formular.test.tsx:130,262`, `rechnungen.actions.test.ts:72`. [!] Markierung und Fokus im Browser.
-- [x] **AC-7 Erstellen:** Dialog `rechnung-erstellen-dialog.tsx:41-55`; Nummern 20260001 ff. lückenlos (Datenbank); Server rechnet selbst, Zusatzfelder `summe_netto`/`nettosumme` im Aufruf werden ignoriert; Weiterleitung `rechnung-formular.tsx:88`. Nebenpfad „Erneut versuchen“ siehe BUG-1.
+- [x] **AC-6 Prüfung vor dem Speichern (Nachprüfung, Wiederholen ohne Dialog bei ungültigen Werten: `rechnung-formular.test.tsx`):** `rechnung-formular.tsx:74-77`, Server prüft erneut `rechnungen.actions.ts:38-43`; `rechnung-formular.test.tsx:130,262`, `rechnungen.actions.test.ts:72`. [!] Markierung und Fokus im Browser.
+- [x] **AC-7 Erstellen (Dialog nach „Erneut versuchen“ in der Nachprüfung geprüft, sonst unverändert seit 2026-12-19):** Dialog `rechnung-erstellen-dialog.tsx:41-55`; Nummern 20260001 ff. lückenlos (Datenbank); Server rechnet selbst, Zusatzfelder `summe_netto`/`nettosumme` im Aufruf werden ignoriert; Weiterleitung `rechnung-formular.tsx:88`. Nebenpfad „Erneut versuchen“: BUG-1 behoben, Nachprüfung: `rechnung-formular.tsx` ruft `pruefen` auf (Dialog), `onClick={senden}` hat 0 Treffer; `rechnung-formular.test.tsx` (Dialog nach „Erneut versuchen“, geänderte Werte, ungültige Werte ohne Dialog). Rest: BUG-5.
 - [x] **AC-8 Kopie bleibt:** Datenbank: nach Änderung von Kunde und Firmendaten zeigt die Rechnung weiter die alten Angaben.
 - [x] **AC-9 Unveränderbar:** Datenbank als Eigentümer: INSERT/UPDATE/DELETE auf allen drei Tabellen → 42501 (9×); `authenticated` hat nur SELECT; keine Route und keine Action zum Ändern oder Löschen (`find src/app -path '*rechnungen*'`).
 - [x] **AC-10 Druckansicht (Inhalt):** `(druck)/layout.tsx:5-26`, `druck-leiste.tsx:11`, `rechnung-dokument.tsx`; `rechnung-dokument.test.tsx` (14), `druck-leiste.test.tsx` (3). [!] A4-Umbruch und Optik: kein Browser.
-- [x] **AC-11 Kunde mit Rechnung nicht löschbar (Datenbank):** DELETE läuft durch, `set constraints all immediate` → 23503, Kunde bleibt; Bearbeiten gelingt. App-Kette `kunden.data.ts:117` → `kunden.actions.ts:164-169` → `kunde-loeschen-dialog.tsx:51`. [!] Ob PostgREST den Fehler beim Abschluss als 23503 an die App gibt, ist nicht belegt (siehe „Nicht geprüft“).
+- [x] **AC-11 Kunde mit Rechnung nicht löschbar (Datenbank; Weg über die App: vom Nutzer am 2026-12-19 von Hand bestätigt, Meldung „Dieser Kunde hat Rechnungen und kann nicht gelöscht werden.“ erschien):** DELETE läuft durch, `set constraints all immediate` → 23503, Kunde bleibt; Bearbeiten gelingt. App-Kette `kunden.data.ts:117` → `kunden.actions.ts:164-169` → `kunde-loeschen-dialog.tsx:51`.
 - [x] **AC-12 Fremde Daten:** Datenbank: Konto B sieht 0/0/0 Zeilen von A; fremder oder fehlender Kunde → `kunde_nicht_gefunden` in beide Richtungen; anonym 42501; ungültige Kennung → `notFound()` (`rechnungen.data.ts:96`, `[id]/page.tsx:17`, `druck/page.tsx:23`). [!] „Seite nicht gefunden“ mit Sitzung nicht abgerufen.
 
 ## Randfälle
 
 - [x] **EC-1 gleichzeitig:** Garantie belegt: `for update` auf der Firmendaten-Zeile vor der Nummernvergabe (Migration :169, :249-253) und `unique (konto_id, rechnungsnummer)` (:58). [!] Echtes Rennen nicht ausgelöst (würde ein Konto dauerhaft anlegen).
 - [x] **EC-2 Doppelklick:** `unique (konto_id, absendekennung)` (:57) mit Rückgabe (:172-178); Datenbank: zweiter Aufruf → `bereits_vorhanden`, gleiche Rechnung; Sperre `rechnung-formular.test.tsx:210`. [!] Doppelklick im Browser.
-- [x] **EC-3 Speichern scheitert:** Eine Transaktion; erzwungener Fehler beim Schreiben hinterlässt 0 Zeilen, nächste Nummer ohne Lücke; Formular `rechnung-formular.test.tsx:177,199`.
+- [x] **EC-3 Speichern scheitert (Nachprüfung: „Erneut versuchen“ durchläuft Prüfung und Dialog, gleiche Absendekennung):** Eine Transaktion; erzwungener Fehler beim Schreiben hinterlässt 0 Zeilen, nächste Nummer ohne Lücke; Formular `rechnung-formular.test.tsx:177,199`.
 - [x] **EC-4 Kunde weg / Firmendaten unvollständig:** Datenbank `kunde_nicht_gefunden`, `firmendaten_unvollstaendig` mit Liste; `rechnung-formular.test.tsx:226,243`. [!] Zweiter Tab.
 - [x] **EC-5 Jahr:** 2025 → 20250001, danach 2026 → …, danach 2025 → 20250002; 2000 und 2099 gehen, 1999 abgelehnt; Laufnummer 9999 → `nummernkreis_voll`.
 - [x] **EC-6 Rundung:** 0,005 → 0,01 (Datenbank, `rechnung.rules.test.ts:55`); Nettosumme gleich Summe der Zeilen.
@@ -43,6 +49,19 @@
 ## Sicherheit (Stufe `prototype`)
 
 Kontrollen: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06.
+
+**Nachprüfung (Diff 9b09465..HEAD): 9 Prüfungen bestanden, 6 nicht geprüft (`prototype`), kein neuer Fehler.**
+- [x] Keine Geheimnisse im Diff, in Git (84 Commits) und im Client-Bundle.
+- [x] „Erneut versuchen“ kann keine zweite Rechnung erzeugen: eine Absendekennung je Formular, `unique (konto_id, absendekennung)`, der Server prüft erneut (`rechnungen.actions.ts:38-43`).
+- [x] Aufruf der Server Action mit der echten Kennung ohne Sitzung: 200 mit `x-action-redirect: /anmelden;push`, keine Daten.
+- [x] `zeichenAnzahl` entspricht `char_length` der Datenbank für Rechnung, Kunden und Firmendaten; keine Schemagrenze liegt über einer Datenbankgrenze (Gegenprobe mit `tsx` im Scratchpad, nichts installiert).
+- [x] Ohne Anmeldung 307 auf `/anmelden` für alle geschützten Routen, auch mit `RSC` und Prefetch.
+- [x] Die neuen `loading.tsx` sind statisch und tragen keine Daten.
+- [x] Formulare senden per POST.
+- Beobachtung (kein Fehler, Entscheidung 8): Ging nur die Antwort verloren, existiert die Rechnung schon. Ändert der Nutzer dann Eingaben und bestätigt neu, liefert dieselbe Absendekennung die bereits erstellte Rechnung zurück, mit der Meldung „Rechnung … erstellt“. Das gab es schon vorher; der Dialog macht es sichtbarer.
+- [!] Weiterhin nicht geprüft (`prototype`): Rate Limiting, CSP/HSTS, XSS-Darstellung im Browser, Brute Force (trifft nicht zu), Ablauf mit Sitzung, Cross-Browser.
+
+**Erstprüfung (unverändert seit 2026-12-19, nicht erneut geprüft, der Diff berührt weder Migration, Zugriffsregeln noch Funktion):**
 
 - [x] Keine Geheimnisse im Client-Bundle: `grep -rl` über `.next/static` und `.next/dev/static` nach `service_role`, `sb_secret_` u. a. → 0 Dateien; `src` ohne Service-Schlüssel.
 - [x] Keine Geheimnisse in Git: `git log -p --all` und `git diff 4de1be4..HEAD` ohne Treffer; `.env*` in `.gitignore`.
@@ -58,6 +77,17 @@ Kontrollen: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06.
 
 ## Regression
 
+**Nachprüfung:**
+- [x] PROJ-3 Kunden, Längengrenzen: `kunden.schema.ts` zählt jetzt wie die Datenbank (`char_length`, `20261218090000_kunden.sql:8-14`); Grenzen 100/100/60/254 und Meldung „Höchstens N Zeichen.“ unverändert; `tsx`-Probe: 100 Emoji angenommen, 101 abgelehnt; Formular und Server nutzen dasselbe Schema (`kunden-formular.tsx:42`, `kunden.actions.ts:61`).
+- [x] PROJ-1 Firmendaten, Längengrenzen: `firmendaten.schema.ts` gegen `20261217122353_firmendaten.sql:6-18`; Probe: Firmenname 100/101, Fußzeile 500/501 mit Emoji, Fußzeile mit CRLF angenommen. Die Kopie in die Rechnung prüft mit denselben Grenzen (`20261218192737_rechnungen.sql:22-42`).
+- [x] Neue `loading.tsx` stehen unter `(geschuetzt)` und werden in `<main>` des Layouts gerendert; kein zweiter Rahmen (`layout.tsx:23-26`); `role="status"` und `aria-label` im Muster von `kunden/loading.tsx`.
+- [x] Ohne Anmeldung: `/rechnungen`, `/rechnungen/neu`, `/kunden`, `/kunden/neu`, `/kunden/<uuid>/bearbeiten`, `/firmendaten`, `/rechnungen/<uuid>` → 307 auf `/anmelden`; `/anmelden` und `/registrieren` → 200.
+- [x] Testsuite `qa-suite2.log`: 46 Dateien, 425 Tests grün. `git diff 9b09465..HEAD -- '*.test.*'` entfernt nur drei `it(`-Titel, keine Assertion; keine Änderung an `vitest.config.mts`, `package.json`, ESLint.
+- [x] Testqualität (roter Beweis der Nachprüfung): Der Stand von 9b09465 für `rechnung-formular.tsx` und `rechnung.schema.ts` plus `.length` statt `zeichenAnzahl` in einer Kopie von HEAD → 5 Tests rot (Emoji in `text.rules.test.ts` und `rechnung.schema.test.ts`, zwei neue Formular-Tests, der geänderte EC-3-Test), 28 grün. Keine Tautologie.
+- Umbenannte Tests (`rechnungen.actions.test.ts:65`, `rechnungen.data.test.ts:86,158`): nur der Titel geändert, Rumpf unverändert; EC-2 und AC-12 bleiben an anderer Stelle verknüpft (`rechnung-formular.test.tsx:247`, `rechnungen.actions.test.ts:121`, `rechnungen.data.test.ts:153`).
+- [!] Nicht geprüft: Kunden oder Firmendaten mit Emoji bis zur Grenze bis in die Datenbank speichern (keine Sitzung); Darstellung der Skeletons; angemeldete Kernabläufe von PROJ-1 bis PROJ-3 gegen die laufende App.
+
+**Erstprüfung (unverändert seit 2026-12-19, nicht erneut geprüft):**
 - [x] PROJ-1/2/3: PROJ-4 hat an bestehendem Code nur `rechnungen/page.tsx` geändert (`git diff --stat 4de1be4..HEAD`); `navigation.rules.ts:10` hält „Rechnungen“ auf Unterseiten aktiv; Pflichtliste und Feldlängen von Firmendaten und Kunden passen zur Kopie; Anmelden und Registrieren antworten 200 mit `method="post"`.
 - [x] Testsuite: `qa-suite.log`, 45 Dateien bestanden, 0 fehlgeschlagen; kein `.skip`/`.only`, keine Änderung an `vitest.config.mts`, `package.json`, `tsconfig.json`, ESLint-Konfiguration.
 - Lücken in der Kette AC → Test: kein automatischer Test für AC-9, AC-11, EC-1, EC-5 (liegen in der Datenbank und sind in diesem Lauf direkt belegt); Seiten-Dateien unter `app/` haben keine Tests.
@@ -68,7 +98,7 @@ Kontrollen: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06.
 
 ## Nicht geprüft in diesem Lauf
 
-- [!] **AC-11, Weg über die Schnittstelle (offener Prüfpunkt (a) aus `design.md`):** Ob PostgREST den aufgeschobenen Fehler beim Abschluss der Transaktion als `23503` an die App gibt. Ohne Anmeldung kommt keine Anfrage bis zum Fremdschlüssel; ein Nutzer-Token gibt es nur über echte Anmeldung. Kommt ein anderer Code, bleibt der Kunde erhalten, aber statt des Grundes erscheint ein Dienstfehler. Von Hand: Kunde mit Rechnung löschen, die Meldung „Dieser Kunde hat Rechnungen und kann nicht gelöscht werden.“ muss erscheinen.
+- [x] **AC-11, Weg über die Schnittstelle (Prüfpunkt (a) aus `design.md`): erledigt.** Der Nutzer hat am 2026-12-19 von Hand einen Kunden mit Rechnung gelöscht; die Meldung „Dieser Kunde hat Rechnungen und kann nicht gelöscht werden.“ erschien wie erwartet. Beleg: Aussage des Nutzers, `design.md` (Umsetzungshinweise, Commit `9928623`).
 - [!] **Alle Seiten mit Anmeldung** (Liste, Formular, Ansicht, Druckansicht, „Seite nicht gefunden“) und damit der echte PostgREST-Lauf der Select-Strings mit eingebetteten Positionen und Steuerzeilen (`rechnungen.data.ts:19-29`): keine Sitzung möglich, ohne dauerhaft Daten in der einzigen Cloud-Datenbank anzulegen (ADR-001).
 - [!] Echtes Rennen (EC-1), Doppelklick (EC-2), zweiter Tab (EC-4): kein Browser; Garantien in der Datenbank belegt.
 - [!] Druckvorschau (A4, 50 Positionen, wiederholter Tabellenkopf, lange Texte), Responsiv bei 375/768/1440 px, Fokus nach Fehlern und nach „Entfernen“, Browser-Konsole, Cross-Browser: kein Browser; `/e2e-tests` oder ein Durchgang von Hand.
@@ -79,10 +109,10 @@ Kontrollen: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06.
 
 #### BUG-1: „Erneut versuchen“ stellt geänderte Eingaben ohne Bestätigungsdialog aus
 - **Schwere:** Medium
-- **Status:** Open
+- **Status:** Fixed (2026-12-19, nachgeprüft)
 - **Class:** Ein Nebenpfad sendet ab, ohne den Bestätigungsdialog zu durchlaufen.
 - **Kriterium:** AC-7, EC-3
-- **Sweep:** `grep -rn "onClick={senden}" src/features` — 1 Treffer (`rechnung-formular.tsx:240`)
+- **Sweep:** `grep -rn "onClick={senden}" src/features` — vorher 1 Treffer (`rechnung-formular.tsx:240`), Nachprüfung: 0 Treffer (Fix `c5d96f8`; ein neuer Rest dieser Klasse steht als BUG-5)
 - **Schritte:**
   1. Formular ausfüllen, im Dialog bestätigen; das Speichern scheitert (Dienst nicht erreichbar).
   2. Kunde oder Positionen ändern, „Erneut versuchen“ wählen.
@@ -91,27 +121,59 @@ Kontrollen: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06.
 
 #### BUG-2: Längengrenze zählt UTF-16-Einheiten statt Zeichen
 - **Schwere:** Low
-- **Status:** Open
+- **Status:** Fixed (2026-12-19, nachgeprüft)
 - **Class:** Textlänge im Schema in UTF-16-Einheiten gemessen, in der Datenbank in Zeichen (`char_length`).
 - **Kriterium:** AC-4
-- **Sweep:** `grep -rnE "\.(beschreibung|einheit)\.length >|w\[feld\]\.length >" src/features/*/*.schema.ts` — 4 Treffer (`rechnung.schema.ts:66,73`, `kunden.schema.ts:29`, `firmendaten.schema.ts:36`)
+- **Sweep:** `grep -rnE "\.(beschreibung|einheit)\.length >|w\[feld\]\.length >" src/features/*/*.schema.ts` — vorher 4 Treffer (`rechnung.schema.ts:66,73`, `kunden.schema.ts:29`, `firmendaten.schema.ts:36`), Nachprüfung: 0 Treffer; die Prüfung nutzt `zeichenAnzahl` (`text.rules.ts`)
 - **Schritte:** Als Beschreibung 101 Emoji eingeben. Erwartet: angenommen (bis 200 Zeichen). Ist: „Höchstens 200 Zeichen.“, weil `'😀'.repeat(101).length` 202 ergibt; die Datenbank nähme 200 Emoji an.
 
 #### BUG-3: „Rechnung schreiben“ zeigt beim Laden das Skeleton der Liste
 - **Schwere:** Low
-- **Status:** Open
+- **Status:** Fixed (2026-12-19, nachgeprüft; Form der Kundenformulare siehe BUG-8)
 - **Class:** Seite ohne eigene `loading.tsx` erbt die Ladeanzeige der übergeordneten Route in falscher Form (`docs/app-shell.md:62` verlangt die Form des Inhalts).
 - **Kriterium:** Seitenmuster PROJ-2 (kein AC von PROJ-4)
-- **Sweep:** `for f in $(find "src/app/(geschuetzt)" -name page.tsx); do [ -f "$(dirname "$f")/loading.tsx" ] || echo "$f"; done` — Treffer: `rechnungen/neu`, `kunden/neu`, `kunden/[id]/bearbeiten`, `firmendaten` hat eine. Nicht im Browser gesehen, Folgerung aus der Dateistruktur.
+- **Sweep:** `for f in $(find "src/app/(geschuetzt)" -name page.tsx); do [ -f "$(dirname "$f")/loading.tsx" ] || echo "$f"; done` — vorher Treffer: `rechnungen/neu`, `kunden/neu`, `kunden/[id]/bearbeiten`; Nachprüfung: 0 Treffer, alle 8 Seiten unter `(geschuetzt)` haben eine `loading.tsx`. Nicht im Browser gesehen, Folgerung aus der Dateistruktur.
 - **Schritte:** `/rechnungen/neu` bei langsamer Verbindung öffnen. Erwartet: Skeleton in Formularform. Ist (vermutet): Skeleton der Tabelle aus `rechnungen/loading.tsx`.
 
 #### BUG-4: Tests tragen AC-/EC-Kennungen von Datenbank-Garantien im Namen, prüfen aber nur die Übersetzung einer nachgebildeten Antwort
 - **Schwere:** Low
-- **Status:** Open
+- **Status:** Fixed (2026-12-19, nachgeprüft)
 - **Class:** Unit-Tests gegen eine nachgebildete Datenbank beanspruchen eine Garantie, die nur in der Datenbank liegt (RLS, Constraint, Sperre).
 - **Kriterium:** AC-12, EC-2
-- **Sweep:** `grep -nE "it\('.*(AC-9|AC-11|AC-12|EC-1|EC-2)[,)]" src/features/rechnungen/rechnungen.data.test.ts src/features/rechnungen/rechnungen.actions.test.ts` — 5 Treffer, davon 3 dieser Klasse (`data:86`, `data:158`, `actions:65`)
+- **Sweep:** `grep -nE "it\('.*(AC-9|AC-11|AC-12|EC-1|EC-2)[,)]" src/features/rechnungen/rechnungen.data.test.ts src/features/rechnungen/rechnungen.actions.test.ts` — vorher 5 Treffer, davon 3 dieser Klasse (`data:86`, `data:158`, `actions:65`); Nachprüfung: 2 Treffer, beide die benannten Ausnahmen (AC-12 und EC-2 in Tests, die nur die Übersetzung der Antwort prüfen und das im Namen sagen)
 - **Schritte:** Ohne RLS oder ohne `unique (konto_id, absendekennung)` blieben diese Tests grün; die Zuordnung AC → Test sieht dadurch abgedeckter aus, als sie ist.
+
+#### BUG-5: „Erneut versuchen“ öffnet den Dialog auch bei zu großer Bruttosumme
+- **Schwere:** Low
+- **Status:** Deferred
+- **Class:** Ein Sendepfad hat nicht dieselben Sperren wie der Hauptknopf.
+- **Kriterium:** AC-6, EC-7
+- **Sweep:** `grep -nE "(onClick|onSubmit)=\{pruefen\}" src/features/rechnungen/rechnung-formular.tsx` — 2 Treffer; Zeile 132 (Formular) ist über den gesperrten Hauptknopf geschützt, Zeile 241 („Erneut versuchen“) hat nur `disabled={laeuft}`, nicht `zuGross`.
+- **Schritte:** Formular mit Summe über 99.999.999,99 ausfüllen, Speichern scheitern lassen, „Erneut versuchen“ wählen. Erwartet: keine Rückfrage. Ist: der Dialog öffnet sich, der Server lehnt mit `summe_zu_gross` ab. Es wird nichts gespeichert; der Fehler gab es schon vor dem Fix.
+
+#### BUG-6: `design.md` beschreibt „Erneut versuchen“ noch ohne Dialog
+- **Schwere:** Low
+- **Status:** Deferred
+- **Class:** Dokument beschreibt den Stand vor einem Fix.
+- **Kriterium:** keines (Dokumentation)
+- **Sweep:** `grep -n "ohne neuen Dialog" features/PROJ-4-rechnung-schreiben/design.md` — 1 Treffer (Umsetzungshinweise, um Zeile 394)
+- **Schritte:** Die Annahme „sendet sofort, ohne neuen Dialog, die aktuellen Werte“ lesen und mit `rechnung-formular.tsx` vergleichen.
+
+#### BUG-7: Längengrenzen von Kunden und Firmendaten ohne Test an der Grenze und mit Mehrbyte-Zeichen
+- **Schwere:** Low
+- **Status:** Deferred
+- **Class:** Längenprüfung nur mit ASCII und nur auf der abgelehnten Seite getestet.
+- **Kriterium:** keines (Testlücke; Verhalten in der Nachprüfung per Probe belegt)
+- **Sweep:** `grep -cE "😀" src/features/kunden/kunden.schema.test.ts src/features/firmendaten/firmendaten.schema.test.ts` — 0 und 0; `grep -cE "repeat\(" …` — 3 und 1 Treffer
+- **Schritte:** `kunden.schema.test.ts:40-42` und `firmendaten.schema.test.ts:49` lesen. Die Tests bleiben mit `.length` und mit `zeichenAnzahl` gleichermaßen grün; ein Rückfall auf `.length` würde dort nicht auffallen.
+
+#### BUG-8: Lade-Skeleton der Kundenformulare passt nicht zur Form der Seite
+- **Schwere:** Low
+- **Status:** Deferred
+- **Class:** Skeleton nicht aus dem Aufbau der Zielseite abgeleitet (`docs/app-shell.md:62`).
+- **Kriterium:** Seitenmuster PROJ-2 (kein AC von PROJ-4)
+- **Sweep:** `grep -L "max-w-2xl" "src/app/(geschuetzt)/kunden/neu/loading.tsx" "src/app/(geschuetzt)/kunden/[id]/bearbeiten/loading.tsx" "src/app/(geschuetzt)/firmendaten/loading.tsx"` — 2 Treffer (die beiden Kunden-Skeletons)
+- **Schritte:** Die Skeletons mit `kunden-formular.tsx:116-220` vergleichen. Das Formular ist `max-w-2xl` breit, hat drei Gruppen ohne Karten und eine Knopfzeile; die Skeletons sind volle Breite mit zwei großen Blöcken, ohne Knopfzeile. Optische Wirkung nicht geprüft (kein Browser).
 
 ## Beobachtungen ohne Fehlerstatus
 
@@ -120,12 +182,14 @@ Kontrollen: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06.
 - `docs/app-shell.md:20-21` nennt noch „bis dahin Platzhalter aus PROJ-2“ (Verlaufstext).
 - Meldet ein Prüfer: `firmendaten.land` erlaubt in der Datenbank 1 Zeichen, die Kopie auf der Rechnung verlangt 2; ein so gespeicherter Wert würde beim Ausstellen als Dienstfehler erscheinen. Nicht selbst nachgestellt; über die App sind nur gültige Länder wählbar.
 - Hinweis: `service_role` hat auf den drei Tabellen kein SELECT; die App nutzt keinen Service-Schlüssel.
+- Nachprüfung: `konto.schema.ts:13` (`.max(72)`) zählt UTF-16-Einheiten, und bcrypt zählt Bytes; das ist PROJ-1, nicht im Diff, nicht geprüft.
+- Nachprüfung: Die Druckansicht `(druck)/rechnungen/[id]/druck` hat keine `loading.tsx`; sie liegt außerhalb des geschützten Rahmens und ist kein Seitenmuster-Verstoß.
 
 ## Zusammenfassung
 
-- **Akzeptanzkriterien:** 12/12 bestanden (Code, Tests und Datenbank), mit den oben genannten Teilen nicht geprüft (Browser, Sitzung)
+- **Akzeptanzkriterien:** 12/12 bestanden (Code, Tests und Datenbank); AC-11 jetzt auch über die App von Hand bestätigt. Nicht geprüft bleiben die Teile mit Sitzung und Browser.
 - **Randfälle:** 9/9 bestanden, gleiche Einschränkung
-- **Gefundene Fehler:** 4 (0 kritisch, 0 hoch, 1 mittel, 3 niedrig), Open: 4, Deferred: 0
-- **Sicherheit:** 8 Prüfungen bestanden, 3 nicht geprüft (Rate Limiting, Brute Force nicht zutreffend, CSP/HSTS und XSS-Darstellung)
-- **Produktionsreif:** NEIN, solange Fehler offen sind (kein kritischer oder hoher; Medium BUG-1 und drei niedrige auf Wunsch jetzt zu beheben)
-- **Roter Beweis neuer Tests:** keine neuen Unit-Tests in diesem Lauf geschrieben; die Tests des Builds waren je Datei mindestens einmal rot (Build-Bericht).
+- **Gefundene Fehler:** 8 insgesamt (0 kritisch, 0 hoch, 1 mittel, 7 niedrig). Fixed: 4 (BUG-1 bis BUG-4, nachgeprüft). Deferred: 4 (BUG-5 bis BUG-8, neu in der Nachprüfung, nach der Stoppregel). Open: 0.
+- **Sicherheit:** Nachprüfung 9 Prüfungen bestanden, 6 nicht geprüft (`prototype`); kein neuer Fehler. Erstprüfung unverändert gültig.
+- **Produktionsreif:** JA, ohne offenen Fehler. Mit den unten genannten nicht geprüften Teilen: Seiten mit Anmeldung bei 375/768/1440 px, Browser-Konsole, Druckvorschau A4 mit 50 Positionen und langen Texten, Cross-Browser, Rate Limiting, CSP/HSTS. Vier niedrige Fehler sind aufgeschoben.
+- **Roter Beweis neuer Tests:** In der Nachprüfung wurden keine neuen Unit-Tests geschrieben. Der Beweis der Tests des Fixes steht unter Regression (5 rot gegen den alten Code); die Tests des Builds waren je Datei mindestens einmal rot (Build-Bericht).
