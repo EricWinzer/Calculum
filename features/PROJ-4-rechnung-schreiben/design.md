@@ -344,9 +344,16 @@ der Standard gilt): In Supabase unter Settings → API → „Exposed schemas“
   `spec.md` eingetragen. → Dialog bleibt (2026-12-19).
 - [x] Spec: Was zeigt die Liste ab der 501. Rechnung (Entscheidung 19), und was heißt „neueste zuerst“ (Entscheidung 18)?
   Als Frage in `spec.md` eingetragen.
-- [ ] `/build` prüft gegen die echte Datenbank: (a) Löschen eines Kunden mit Rechnung liefert der App den Code 23503
+- [x] `/build` prüft gegen die echte Datenbank: (a) Löschen eines Kunden mit Rechnung liefert der App den Code 23503
   (Entscheidung 12); (b) Löschen eines Testkontos mit Kunden und Rechnungen gelingt; (c) `private` ist nicht öffentlich
   erreichbar; (d) die Rechenvektoren ergeben in der Datenbank dieselben Werte wie im Browser.
+  Stand 2026-12-19 (Rückmeldung des Nutzers): (a) bestätigt, Kunde mit Rechnung ist nicht löschbar; (c) bestätigt,
+  `private` ist nicht erreichbar; (d) bestätigt, alle Berechnungen klappen, die Grenzmeldungen erscheinen
+  („Höchstens 99.999,999.“, „Höchstens 999.999,99 €.“, „Die Bruttosumme darf 99.999.999,99 € nicht übersteigen.“).
+  (b) bestätigt (2026-12-19, Prüfung mit abgebrochener Transaktion gegen die Datenbank): Ein Konto mit Kunde und
+  Rechnung lässt sich löschen. Nach dem Löschen und `set constraints all immediate` sind Rechnungen, Kunden,
+  Positionen und Firmendaten des Kontos weg, ohne Fremdschlüsselfehler; danach 0 Testkonten, 0 Rechnungen, 0 Kunden
+  mit dem Testnamen. Die Rückmeldung des Nutzers zu (b) war missverständlich (Kunde statt Konto).
 
 ## Umsetzungshinweise (aus `/build`)
 
