@@ -365,8 +365,7 @@ Abweichungen und Belege, die beim Bauen entstanden sind. Keine Änderung an Spec
   Testkonten).
 - **Prüfpunkte aus „Offene Fragen“ (Probelauf mit zwei Testkonten, danach zurückgenommen):**
   - (a) Kunde mit Rechnung löschen: Die Anweisung läuft durch, die aufgeschobene Prüfung meldet **23503**, der Kunde
-    bleibt. **Noch offen:** ob die Schnittstelle von Supabase den Fehler beim Abschluss der Transaktion als 23503 an
-    die App weitergibt. Nachweis im Browser: Kunde mit Rechnung löschen → Meldung „Dieser Kunde hat Rechnungen und
+    bleibt. **Geklärt (2026-12-19, von Hand im Browser durch Eric):** Die Schnittstelle gibt den Fehler als 23503 weiter, die App zeigt die Meldung wie erwartet; die aufgeschobene Prüfung (Entscheidung 12) bleibt. Nachweis im Browser: Kunde mit Rechnung löschen → Meldung „Dieser Kunde hat Rechnungen und
     kann nicht gelöscht werden.“ (AC-11, `/qa`).
   - (b) Konto mit Kunden und Rechnungen löschen: gelingt, keine Reste.
   - (c) `private` ist nicht erreichbar: Die API antwortet `PGRST106` („Only the following schemas are exposed:
