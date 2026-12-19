@@ -1,6 +1,6 @@
 # QA-Ergebnisse PROJ-4: Rechnung schreiben
 
-**Geprüft:** 2026-12-19 (Erstprüfung) und 2026-12-19 (Nachprüfung nach dem Fix von BUG-1 bis BUG-4)
+**Geprüft:** 2026-12-19 (Erstprüfung), 2026-12-19 (Nachprüfung nach dem Fix von BUG-1 bis BUG-4) und 2026-12-19 (zweite Nachprüfung nach dem Fix von BUG-5 bis BUG-8)
 **App-URL:** http://localhost:3000 (`probe.kind: http`). Ohne Anmeldung erreichbar sind nur die Umleitungen; Seiten mit Sitzung ließen sich nicht abrufen (siehe „Nicht geprüft“).
 **Prüfer:** QA Engineer (AI), drei `qa-engineer`-Läufe ohne Kenntnis des Builds (Akzeptanz, Sicherheit, Regression), zusammengeführt von der Hauptsitzung
 **Umfang:** Erstprüfung `full`; Nachprüfung `re-verification` im Umfang des Diffs.
@@ -9,6 +9,12 @@
 - Mehr als drei Dateien und gemeinsamer Code (Schemas von PROJ-1 und PROJ-3): volle Aufteilung in drei Läufe, begrenzt auf den Diff und die Angriffsziele der vier Fehler.
 - Migration und Produktionsbuild nicht erneut gelaufen: `skipped — unchanged since 2026-12-19` (`git diff 9b09465..HEAD -- supabase/` ist leer; der Produktionsbuild gehört zu `/build`, `npm run check` lief dort grün).
 - Alles, was der Diff nicht berührt, ist unten als „unverändert seit 2026-12-19, nicht erneut geprüft“ übernommen. Ein `[x]` ohne diesen Vermerk wurde in der Nachprüfung geprüft.
+**Zweite Nachprüfung (`/build PROJ-4 deferred`, Commit `dc62604`):** `re-verification` im Umfang des Diffs.
+- Befehl: `git diff --stat f10b58d..HEAD` (f10b58d = Commit des letzten Berichts), 8 Dateien, +116 / −14 Zeilen.
+- Geänderte Produktionsdateien (3, nicht mehr): `rechnung-formular.tsx`, `src/app/(geschuetzt)/kunden/neu/loading.tsx`, `src/app/(geschuetzt)/kunden/[id]/bearbeiten/loading.tsx`. Dazu drei Testdateien, `design.md` und `INDEX.md`.
+- Kein gemeinsamer Code, keine Migration, kein Eingriff in Rahmen oder Anmeldung: **ein** `qa-engineer`-Lauf mit allen drei Bereichen (Akzeptanz, Sicherheit, Regression), begrenzt auf den Diff und die Angriffsziele von BUG-5 bis BUG-8. Der Prüfer kannte den Build nicht.
+- Migration: `skipped — unchanged since 2026-12-19` (`git diff --stat f10b58d..HEAD -- supabase/` ist leer). Produktionsbuild: gelaufen, weil der Diff App-Code berührt (`qa-build3.log`, Exit 0).
+- Alles, was der Diff nicht berührt, gilt unverändert aus den früheren Prüfungen weiter und ist nicht erneut geprüft.
 **Qualitätsstufe:** `prototype`
 
 > Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NOT VERIFIED` hier nicht prüfbar (mit Grund)
@@ -16,6 +22,7 @@
 **Belege, die für alles gelten**
 - Testsuite einmal vor den Läufen: `npm test` → `qa-suite.log`, 45 Dateien, 420 Tests, 0 Fehler.
 - Testsuite der Nachprüfung, einmal vor den Läufen: `npm test` → `qa-suite2.log` (Scratchpad), 46 Dateien, 425 Tests, 0 Fehler, ohne `.skip`, `.only` oder `.todo`.
+- Testsuite der zweiten Nachprüfung, einmal vor dem Lauf: `npm test` → `qa-suite3.log` (Scratchpad), 46 Dateien, 428 Tests, 0 Fehler, ohne `.skip`, `.only` oder `.todo`. Produktionsbuild: `npm run build` → `qa-build3.log`, Exit 0, 13 Routen.
 - Datenbank: Alle Prüfungen der Funktion `rechnung_ausstellen`, der Rechenvektoren, der Zugriffsregeln und der Fremdschlüssel liefen als je ein `DO`-Block über `supabase db query --remote`, mit Testkonten nur innerhalb des Blocks, und brachen am Ende absichtlich ab. Danach: 0 Testkonten, 0 Rechnungen (`select count(*) from auth.users where email like 'qa-sec-%@example.invalid'` = 0). Die Funktion in der Datenbank ist dieselbe wie in der Migration (md5 von `prosrc` gleich).
 - Ohne Anmeldung: `curl` auf `/rechnungen`, `/rechnungen/neu`, `/rechnungen/<uuid>`, `/rechnungen/<uuid>/druck`, `/rechnungen/abc/druck` → je 307 auf `/anmelden`.
 
@@ -92,6 +99,18 @@ Kontrollen: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06.
 - [x] Testsuite: `qa-suite.log`, 45 Dateien bestanden, 0 fehlgeschlagen; kein `.skip`/`.only`, keine Änderung an `vitest.config.mts`, `package.json`, `tsconfig.json`, ESLint-Konfiguration.
 - Lücken in der Kette AC → Test: kein automatischer Test für AC-9, AC-11, EC-1, EC-5 (liegen in der Datenbank und sind in diesem Lauf direkt belegt); Seiten-Dateien unter `app/` haben keine Tests.
 
+## Zweite Nachprüfung (Diff `f10b58d..HEAD`)
+
+- [x] **BUG-5 bis BUG-8:** alle geschlossen, siehe die Fehler unten; jeder Sweep liefert nur noch die genannten Ausnahmen.
+- [x] **AC-3, AC-4, AC-5 (Formularebene):** `rechnung-formular.test.tsx:107,119,81-86`; Code `rechnung-formular.tsx:51-54,66-69,179-198`, vom Diff nicht berührt; `positionen-editor.tsx` und `summen-vorschau.tsx` nicht im Diff.
+- [x] **AC-6:** kein Dialog bei ungültiger Eingabe (`:130`, `:221`) und bei zu großer Summe (`:236-252`). [!] Markierung und Fokus im Browser.
+- [x] **AC-7:** Dialog, danach Senden, Weiterleitung, neue Werte nach „Erneut versuchen“ mit derselben Kennung (`:142-219`; `rechnung-formular.tsx:74-121,247`).
+- [x] **EC-2 (Formularteil), EC-3, EC-7:** `disabled={laeuft || zuGross}` behält `laeuft` (`:245,:261`); `:177-201`, `:254-263`, `:265-279`, `:348-357`. Datenbankgarantien unverändert (kein Diff unter `supabase/`), nicht erneut geprüft.
+- [x] **Roter Beweis je Testdatei:** Knopf „Erneut versuchen“ auf den alten Stand → 1 Test rot, 16 grün; `w[feld].length` statt `zeichenAnzahl` in beiden Schemas → je 1 neuer Test rot, 15 grün; danach wiederhergestellt, `git diff` leer. Keine Assertion abgeschwächt, kein `.skip`/`.only`/`.todo`, keine Änderung an `vitest.config.mts`, `package.json`, `tsconfig.json` oder der ESLint-Konfiguration.
+- [x] **Sicherheit (`prototype`, SEC-01, SEC-03):** keine Geheimnisse im Diff (0 Treffer), in 87 Commits (nur das Wort `service_role` in Dokumenten) und im Client-Bundle (0 Dateien); der Diff fügt keine Route, Action oder Datenquelle hinzu; ohne Anmeldung 307 auf `/anmelden` für `/rechnungen/neu`, `/kunden/neu`, `/kunden/<uuid>/bearbeiten`, `/kunden/<uuid>`, `/kunden`, `/firmendaten`, `/rechnungen`, auch mit `RSC` und Prefetch; beide Formulare senden per POST.
+- [x] **Regression:** Suite 428/428 (`qa-suite3.log`, drei Tests mehr als `qa-suite2.log`), Build Exit 0. PROJ-3 `kunden.schema.ts:30` und PROJ-1 `firmendaten.schema.ts:37` unverändert; die neuen Skeletons liegen unter `(geschuetzt)` ohne eigenen Rahmen; `/anmelden` und `/registrieren` 200. Features mit Status Deployed: keine.
+- [!] **NOT VERIFIED:** alle Seiten mit Sitzung; Darstellung der neuen Skeletons und des gesperrten Knopfs, Responsiv bei 375/768/1440 px, Fokus, Konsole, Cross-Browser; implizites Absenden per Enter bei gesperrtem Hauptknopf (die Ausnahme von BUG-5, Zeile 132): nach HTML-Spezifikation sendet ein Formular mit gesperrtem Standardknopf nicht ab, jsdom umgeht das, nur im Browser prüfbar, und der Server lehnt mit `summe_zu_gross` ohnehin ab; Datenbankgarantien (EC-1 bis EC-3) nicht erneut geprüft; Sicherheitsprüfungen außerhalb von `prototype`.
+
 ## E2E-Tests
 
 - Status: **geschrieben, noch nicht gegen ein Testkonto gelaufen.** Die Datei steht, Lint und Typprüfung sind grün. Im Lauf ohne Anmeldestand: 3 Tests scheitern mit der Meldung „Nicht angemeldet …“ (Prüfung, dass die Meldungen den richtigen Grund nennen), 1 Test ist bewusst übersprungen.
@@ -156,7 +175,8 @@ Kontrollen: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06.
 
 #### BUG-5: „Erneut versuchen“ öffnet den Dialog auch bei zu großer Bruttosumme
 - **Schwere:** Low
-- **Status:** Deferred
+- **Status:** Fixed (2026-12-19, nachgeprüft)
+- **Nachprüfung:** Sweep nach dem Fix: 2 Treffer, beide gesperrt (Zeile 132 über den Hauptknopf `:261`, Zeile 247 mit `disabled={laeuft || zuGross}` und `aria-describedby`); Klassen-Sweep über alle Sendepfade `grep -rnE "onClick=\{(pruefen|senden)\}|beiBestaetigung=|type=\"submit\"" src/features/rechnungen/`: 3 Treffer im Produktionscode, kein Pfad ohne die Sperre. Test `rechnung-formular.test.tsx:236-252`, ohne den Fix rot.
 - **Class:** Ein Sendepfad hat nicht dieselben Sperren wie der Hauptknopf.
 - **Kriterium:** AC-6, EC-7
 - **Sweep:** `grep -nE "(onClick|onSubmit)=\{pruefen\}" src/features/rechnungen/rechnung-formular.tsx` — 2 Treffer; Zeile 132 (Formular) ist über den gesperrten Hauptknopf geschützt, Zeile 241 („Erneut versuchen“) hat nur `disabled={laeuft}`, nicht `zuGross`.
@@ -164,7 +184,8 @@ Kontrollen: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06.
 
 #### BUG-6: `design.md` beschreibt „Erneut versuchen“ noch ohne Dialog
 - **Schwere:** Low
-- **Status:** Deferred
+- **Status:** Fixed (2026-12-19, nachgeprüft)
+- **Nachprüfung:** Sweep nach dem Fix: 0 Treffer; `design.md:393-396` beschreibt Prüfung, Dialog, dieselbe Kennung und die Sperre.
 - **Class:** Dokument beschreibt den Stand vor einem Fix.
 - **Kriterium:** keines (Dokumentation)
 - **Sweep:** `grep -n "ohne neuen Dialog" features/PROJ-4-rechnung-schreiben/design.md` — 1 Treffer (Umsetzungshinweise, um Zeile 394)
@@ -172,7 +193,8 @@ Kontrollen: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06.
 
 #### BUG-7: Längengrenzen von Kunden und Firmendaten ohne Test an der Grenze und mit Mehrbyte-Zeichen
 - **Schwere:** Low
-- **Status:** Deferred
+- **Status:** Fixed (2026-12-19, nachgeprüft)
+- **Nachprüfung:** Sweep nach dem Fix: Emoji-Treffer 4 und 4 (vorher 0 und 0); Tests an der Grenze `kunden.schema.test.ts:49-55`, `firmendaten.schema.test.ts:48-54`. Mit `.length` im Schema rot, mit `zeichenAnzahl` grün; Grenzen entsprechen der Datenbank.
 - **Class:** Längenprüfung nur mit ASCII und nur auf der abgelehnten Seite getestet.
 - **Kriterium:** keines (Testlücke; Verhalten in der Nachprüfung per Probe belegt)
 - **Sweep:** `grep -cE "😀" src/features/kunden/kunden.schema.test.ts src/features/firmendaten/firmendaten.schema.test.ts` — 0 und 0; `grep -cE "repeat\(" …` — 3 und 1 Treffer
@@ -180,7 +202,8 @@ Kontrollen: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06.
 
 #### BUG-8: Lade-Skeleton der Kundenformulare passt nicht zur Form der Seite
 - **Schwere:** Low
-- **Status:** Deferred
+- **Status:** Fixed (2026-12-19, nachgeprüft)
+- **Nachprüfung:** Sweep nach dem Fix: 0 Treffer. Beide Skeletons stimmen mit `kunden-formular.tsx:116-221` überein (`max-w-2xl`, Kundenart, vier Feldzeilen, Raster mit zwei Feldern, Knopfzeile). Optik nicht geprüft (kein Browser).
 - **Class:** Skeleton nicht aus dem Aufbau der Zielseite abgeleitet (`docs/app-shell.md:62`).
 - **Kriterium:** Seitenmuster PROJ-2 (kein AC von PROJ-4)
 - **Sweep:** `grep -L "max-w-2xl" "src/app/(geschuetzt)/kunden/neu/loading.tsx" "src/app/(geschuetzt)/kunden/[id]/bearbeiten/loading.tsx" "src/app/(geschuetzt)/firmendaten/loading.tsx"` — 2 Treffer (die beiden Kunden-Skeletons)
@@ -196,11 +219,14 @@ Kontrollen: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06.
 - Nachprüfung: `konto.schema.ts:13` (`.max(72)`) zählt UTF-16-Einheiten, und bcrypt zählt Bytes; das ist PROJ-1, nicht im Diff, nicht geprüft.
 - Nachprüfung: Die Druckansicht `(druck)/rechnungen/[id]/druck` hat keine `loading.tsx`; sie liegt außerhalb des geschützten Rahmens und ist kein Seitenmuster-Verstoß.
 
+- Zweite Nachprüfung, vom Prüfer gemeldet und nicht selbst nachgestellt: `design.md:330` (Entscheidung 17) nennt noch „Klarstellung offen“, obwohl die Frage seit 2026-12-19 erledigt ist (historischer Eintrag, gleiche Art wie BUG-6); in `design.md:347-349` ist Prüfpunkt (a) bis (d) nicht abgehakt, (a) ist laut diesem Bericht bestätigt.
+- Zweite Nachprüfung: Das Skeleton „Kunde bearbeiten“ zeigt in der Gruppe Kundenart zwei Optionen, die echte Seite im Bearbeiten-Modus nur eine Textzeile (`kunden-formular.tsx:119-123`); rein kosmetisch, kein Fehlerstatus.
+
 ## Zusammenfassung
 
 - **Akzeptanzkriterien:** 12/12 bestanden (Code, Tests und Datenbank); AC-11 jetzt auch über die App von Hand bestätigt. Nicht geprüft bleiben die Teile mit Sitzung und Browser.
 - **Randfälle:** 9/9 bestanden, gleiche Einschränkung
-- **Gefundene Fehler:** 8 insgesamt (0 kritisch, 0 hoch, 1 mittel, 7 niedrig). Fixed: 4 (BUG-1 bis BUG-4, nachgeprüft). Deferred: 4 (BUG-5 bis BUG-8, neu in der Nachprüfung, nach der Stoppregel). Open: 0.
-- **Sicherheit:** Nachprüfung 9 Prüfungen bestanden, 6 nicht geprüft (`prototype`); kein neuer Fehler. Erstprüfung unverändert gültig.
-- **Produktionsreif:** JA, ohne offenen Fehler. Mit den unten genannten nicht geprüften Teilen: Seiten mit Anmeldung bei 375/768/1440 px, Browser-Konsole, Druckvorschau A4 mit 50 Positionen und langen Texten, Cross-Browser, Rate Limiting, CSP/HSTS. Vier niedrige Fehler sind aufgeschoben.
-- **Roter Beweis neuer Tests:** In der Nachprüfung wurden keine neuen Unit-Tests geschrieben. Der Beweis der Tests des Fixes steht unter Regression (5 rot gegen den alten Code); die Tests des Builds waren je Datei mindestens einmal rot (Build-Bericht).
+- **Gefundene Fehler:** 8 insgesamt (0 kritisch, 0 hoch, 1 mittel, 7 niedrig). Fixed: 8 (BUG-1 bis BUG-4 in der ersten, BUG-5 bis BUG-8 in der zweiten Nachprüfung, beide nachgeprüft). Deferred: 0. Open: 0. Die zweite Nachprüfung fand keinen neuen Fehler.
+- **Sicherheit:** zweite Nachprüfung 5 Prüfungen bestanden (Geheimnisse im Diff, in Git und im Bundle, Anmeldeschutz der betroffenen Routen, keine neue Angriffsfläche, POST), die übrigen `prototype` nicht geprüft; kein neuer Fehler. Erste Nachprüfung und Erstprüfung unverändert gültig.
+- **Produktionsreif:** JA, ohne offenen Fehler. Mit den unten genannten nicht geprüften Teilen: Seiten mit Anmeldung bei 375/768/1440 px, Browser-Konsole, Druckvorschau A4 mit 50 Positionen und langen Texten, Cross-Browser, Rate Limiting, CSP/HSTS. Es ist kein Fehler offen oder aufgeschoben.
+- **Roter Beweis neuer Tests:** Die zweite Nachprüfung hat keine neuen Unit-Tests geschrieben; die drei neuen Tests des Fixes waren je Datei rot gegen den alten Stand (siehe „Zweite Nachprüfung“). In der ersten Nachprüfung wurden keine neuen Unit-Tests geschrieben. Der Beweis der Tests des Fixes steht unter Regression (5 rot gegen den alten Code); die Tests des Builds waren je Datei mindestens einmal rot (Build-Bericht).
