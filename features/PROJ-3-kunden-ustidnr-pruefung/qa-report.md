@@ -1,6 +1,6 @@
 # QA-Bericht PROJ-3: Kunden & USt-IdNr.-Prüfung
 
-**Geprüft:** 2026-12-18 (erste Prüfung, Nachprüfung nach BUG-3, Nachprüfung nach BUG-5 und BUG-8)
+**Geprüft:** 2026-12-18 (erste Prüfung und Nachprüfungen), zuletzt 2026-12-19 (Nachprüfung nach BUG-17 und BUG-18)
 **App-URL:** `http://localhost:3000` (Dev-Server, `probe.kind: http`). Es standen **weder Anmeldedaten noch ein Browser** zur Verfügung, und in die einzige Cloud-Datenbank (ADR-001) durfte nichts geschrieben werden. Deshalb konnte **keine angemeldete Seite beobachtet werden**. Beobachtet wurde nur der abgemeldete Zustand per `curl`. Alles andere ist durch Code, Schema und Tests belegt, nicht durch Ansehen.
 **Prüfer:** QA Engineer (KI), drei unabhängige Prüfläufe (Akzeptanz, Sicherheit, Regression), zusammengeführt von der Hauptsitzung; Nachprüfung: ein unabhängiger Prüflauf mit allen drei Bereichen
 **Umfang:** Erste Prüfung `full`. Suite einmal vorab: `npm test` → 33 Dateien, 214 Tests grün. Danach kam ein QA-Test hinzu; nur diese Datei lief erneut (`kunden.data.test.ts`, 10 von 10 grün), die ganze Suite nicht. **Nachprüfung am 2026-12-18** nach dem Fix von BUG-3 (Commit `d80bab3`): siehe Abschnitt „Nachprüfung nach dem Fix von BUG-3“. Dort steht auch, was aus der ersten Prüfung unverändert gilt.
@@ -313,6 +313,55 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 - [!] BUG-17 in der Calculum-Seite selbst: kein Browser; belegt durch Framework-Quelltext und Test-App
 - [!] Darstellung, Breiten 375 / 768 / 1440 px, Cross-Browser, Vorlesen des neuen Alerts: kein Browser, kein Screenreader
 
+## Nachprüfung nach den Fixes von BUG-17 und BUG-18 (2026-12-19)
+
+**Art:** Nachprüfung (Re-verification). Anlass: `/build PROJ-3 deferred` für BUG-17 und BUG-18 (Commit `72cd686`). Der Bericht wurde zuletzt mit `16ca6ca` geschrieben.
+**Umfang:** `git diff --stat 16ca6ca..HEAD` → 5 Dateien, +42/−6. Produktionsdateien: `src/features/kunden/kunden.actions.ts`, `src/features/kunden/kunden-formular.tsx`. Dazu `features/INDEX.md` und zwei Testdateien. Keine Migration, kein `proxy.ts`, nichts unter `lib/auth` oder `lib/supabase`. Ein unabhängiger Prüflauf mit allen drei Bereichen (Akzeptanz → Sicherheit → Regression), zusammengeführt von der Hauptsitzung.
+**Unverändert seit `16ca6ca`, nicht erneut geprüft:** alle übrigen AC und EC. Migrationsprüfung und Produktions-Build nicht erneut: der Diff berührt weder das Schema noch den Build; der Dev-Server des Nutzers belegt `.next`.
+**Suite einmal vorab (Hauptsitzung):** `npm test` → 34 Dateien, 236 Tests grün, Exit 0 (Log: `/private/tmp/claude-501/s/054877790905/scratchpad/npm-test.log`). Einzeln in einer Kopie von `HEAD`: `kunden.actions.test.ts` 28/28, `kunden-formular.test.tsx` 16/16. Außerdem `npm run typecheck`, `npm run lint`, `npm run check:structure`: alle Exit 0.
+
+### Geschlossen
+- [x] **BUG-17** — Sweep `grep -rn "revalidatePath(" src --include='*.ts' | grep -v "\.test\."` erneut: 7 Treffer, wie zuvor. `kunden.actions.ts:140-141` (`kundeAendern`) liegen jetzt hinter der Sperre `:139` (`if (pruefung?.art === 'kunde_fehlt') return …`); `:157-158` (`ustIdnrPruefen`) hinter `:156`. Ausnahmen: `:115` (`kundeAnlegen`, offene Seite `/kunden/neu` hat kein `notFound()`), `:173` (`kundeLoeschen`, nur Erfolgszweig, danach Wechsel auf `/kunden`), `firmendaten.actions.ts:31`. Die Zweige `kunde_nicht_gefunden` (`:124`, `:132`, `:150`) kehren alle vor jeder Revalidierung zurück. Weitere Aktionen: `konto.actions.ts` hat kein `revalidatePath`. Framework-Beleg (Next 16.5.3): ohne Revalidierung kein Neu-Rendern der offenen Seite (`node_modules/next/dist/server/app-render/action-handler.js:975,1008`). In der App selbst NOT VERIFIED (kein Browser)
+- [x] **BUG-18** — Sweep `grep -rn "setDienstfehler(ergebnis.meldung)" src --include='*.tsx' | grep -v "\.test\."` erneut: 2 Treffer (`kunden-formular.tsx:75`, `firmendaten-formular.tsx:53`). Der Sweep kann den Zweig nicht von seinem Inhalt unterscheiden; `:75` ist jetzt **begründete Ausnahme**: `SpeicherErgebnis` kennt nur drei Fehlercodes (`kunden.actions.ts:29-34`), `eingabe_ungueltig` geht nach `:70`, `kunde_nicht_gefunden` nach `:67-69` (`setKundeFehlt(true)`), `:75` erreicht nur noch `dienst_nicht_erreichbar`; Typprüfung Exit 0. Alert ohne Knopf `:199-203`. Weitere Wiederholknöpfe: `grep -rn "Erneut versuchen" src --include='*.tsx'` → `zugangs-formular.tsx:80-84` (nur `dienst_nicht_erreichbar`), `firmendaten-formular.tsx:177` (nur `dienst_nicht_erreichbar`), keine weitere Stelle dieser Fehlerart
+- [x] **Zurücksetzen der Meldung** — `setDienstfehler(null)` und `setKundeFehlt(false)` stehen vor jedem Serveraufruf (`kunden-formular.tsx:51-52`); jeder Zweig setzt danach höchstens eines von beiden, auch der `catch`. Meldung „existiert nicht mehr“ und „Erneut versuchen“ erscheinen nie zugleich (aus dem Code abgeleitet, nicht beobachtet)
+
+### AC/EC im Umfang des Diffs
+- [x] **EC-3** — Ändern während VIES: `kunden.actions.ts:139`, `kunden-formular.tsx:58-61`. Ändern nach dem Löschen: `kunden.actions.ts:124/132` → `kunden-formular.tsx:67-69`. Anlegen: `:58-61` (Test `kunden-formular.test.tsx:162`). „Erneut prüfen“: `kunden.actions.ts:156`, `ustidnr-karte.tsx:41` (Tests `ustidnr-karte.test.tsx:104,112-113`). Garantie „nichts gespeichert“: Fremdschlüssel mit Kaskade `supabase/migrations/20261218090000_kunden.sql:93-94`; das INSERT des Verlaufs scheitert mit `23503`, daraus wird `kunde_fehlt` (`kunden.data.ts:139`). Erfüllt `design.md:282-286`
+- [x] **Übersprungene Revalidierung bei `kunde_fehlt`** — keine veralteten Daten: kein `use cache`, kein `unstable_cache`, kein `export const dynamic` in `src` (0 Treffer); Seiten sind dynamisch (`createClient` liest Cookies, `src/lib/supabase/server.ts:10`); Client-Router-Cache `staleTimes.dynamic: 0` ist Standard (`node_modules/next/dist/server/config-shared.js:269-271`), `next.config.ts` ändert nichts; der löschende Tab revalidiert selbst (`kunden.actions.ts:173`)
+- [x] **AC-9, AC-10, AC-20** — `kundeAnlegen` unverändert (`:106-118`); bei `null`, `geprueft`, `gedrosselt`, `nicht_abgeschlossen` laufen weiter beide Revalidierungen (`:140-141`); `pruefungNoetig` unverändert (`:134`); Tests „prüft nur bei geänderter Nummer neu (AC-10, AC-20)“ und „prüft bei gelöschter Nummer nicht (AC-20)“ grün
+- [x] **AC-11** — vom Diff nicht berührt; Test `anlegen.mock.calls[0][0]` → `ust_idnr: 'DE123456789'` grün
+- [x] **AC-17** — Knopftext und Sperre `kunden-formular.tsx:216-217` unverändert; der neue Zweig ändert `laeuft` nicht. Knopfzustand zur Laufzeit NOT VERIFIED
+
+### Rot-Beweis der neuen Tests (Kopie von `HEAD` im Scratchpad, Arbeitsbaum unverändert)
+- [x] `kunden.actions.test.ts` „lädt … gar nichts neu (BUG-17, EC-3)“: mit `kunden.actions.ts` aus `16ca6ca` **rot** (1 failed / 27 passed, „expected vi.fn() to not be called at all, but actually been called 1 times“). Er prüft nur den Mock-Aufruf; den Rückgabewert prüft der Nachbartest BUG-16 (`:156-163`, `toMatchObject({ ok: true, pruefung: { art: 'kunde_fehlt' } })`)
+- [x] `kunden-formular.test.tsx` „meldet beim Ändern einen gelöschten Kunden ohne ‚Erneut versuchen‘ (BUG-18, EC-3)“: mit `kunden-formular.tsx` aus `16ca6ca` **rot** (1 failed / 15 passed); prüft den dargestellten Wert, nicht nur Mocks
+- [x] `kunden-formular.test.tsx` „räumt die Meldung … beim nächsten Absenden weg (BUG-17)“: schließt die Lücke aus der Nachprüfung vom 2026-12-18 (Zurücksetzen von `kundeFehlt`). Ohne `setKundeFehlt(false)` **rot** (1 failed / 15 passed). Das Label „(BUG-17)“ ist missverständlich, der Test prüft das Zurücksetzen im Client, nicht den Server-Fix; kosmetisch
+- [x] Tests nicht abgeschwächt: `git diff 16ca6ca..HEAD --numstat` auf die Tests → 25/0 und 7/0, nur Zeilen hinzugefügt; `.skip(` und `.only(` 0 Treffer
+
+### Neue Funde
+Keine. Zwei Hinweise, keine Fehler: Sweep von BUG-18 liefert textlich weiter 2 Treffer (Ausnahme oben begründet); der Testname „(BUG-17)“ im Formulartest ist missverständlich.
+
+### Sicherheit (`prototype`) — 6 geprüft, NOT VERIFIED der Rest
+- [x] Geheimnisse in `git log -p 16ca6ca..HEAD`, nur hinzugefügte Zeilen (Muster `sk_`, `eyJ…`, `service_role`, `SUPABASE_SERVICE`, `api_key=`, `secret=`, `password=`, `token=`, `-----BEGIN`): 0 Treffer; Client-Bundle (`.next/static`, `.next/dev/static`) auf `service_role|SUPABASE_SERVICE_ROLE|TURNSTILE_SECRET`: 0 Dateien; in `src` nur `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+- [x] Der Diff fügt kein `console.*` hinzu: 0 Treffer
+- [x] Unangemeldet per `curl`: `/kunden`, `/kunden/neu`, `/kunden/<uuid>`, `…/bearbeiten` (auch mit `RSC: 1`) und `/firmendaten` → 307 auf `/anmelden`; `/anmelden` → 200
+- [x] Keine Zugangsdaten in URLs: kein neues Formular, `kunden-formular.tsx:119` `method="post"`; Brute Force entfällt (Anmeldung nicht im Diff)
+- [x] Keine Änderung an Zugriff, Validierung oder Datenschicht: `git diff 16ca6ca..HEAD --name-only` → keine Migration, keine Policy, kein `proxy.ts`, nichts unter `lib/auth` oder `lib/supabase`
+- [x] Keine Aufzählung fremder Kunden-IDs (aus dem Code abgeleitet): fremde, nicht vorhandene und ungültige ID ergeben dieselbe Antwort `kundeNichtGefunden()` mit demselben Text (`kunden.actions.ts:45,48,124,132,150`); `kundeLaden` liefert `null` bei ungültiger UUID (`kunden.data.ts:54`) und per RLS bei fremden Zeilen (Migration `:37-40`, `:47-51`); `kunde_fehlt` ist nur nach erfolgreichem eigenen `kundeLaden` erreichbar; die Meldungen enthalten keine Kundendaten. Antwortzeit-Unterschied nicht gemessen
+- [!] Zwei Konten, Einschleusung per POST, Rate-Limit, JSON-Antworten zur Laufzeit, Header: NOT VERIFIED — prototype
+
+### Regression (PROJ-1, PROJ-2; nichts „Deployed“)
+- [x] Suite 236 grün. `kundeAnlegen`, `ustIdnrPruefen`, `kundeLoeschen`, `firmendaten.actions.ts`, `ustidnr-karte.tsx` sind laut `git diff 16ca6ca..HEAD` unverändert; Exporte und Typen von `kunden.actions.ts` unverändert (Typprüfung Exit 0); einschlägige Tests `kunden.actions.test.ts:87-88` (Anlegen mit `kunde_fehlt`) und `:202-206` (Erneut prüfen ohne Neuladen) grün
+- [!] Angemeldete Wege von PROJ-1 und PROJ-2 zur Laufzeit: NOT VERIFIED — keine Zugangsdaten
+
+### Nicht geprüft in dieser Nachprüfung
+- [!] EC-3, AC-9, AC-10, AC-17 (Knopfzustand) und AC-20 zur Laufzeit in angemeldeter Sitzung: keine Zugangsdaten, kein Browser, kein Schreiben in die Live-Datenbank (ADR-001)
+- [!] BUG-17 in der Calculum-Seite selbst, also ob die Meldung beim Ändern im Browser stehen bleibt: kein Browser. Belegt durch Code, Unit-Test und Next-Quelltext. Die Test-App aus der Nachprüfung vom 2026-12-18 wurde nicht neu gebaut
+- [!] Darstellung des Alerts, Vorlesen durch Screenreader, Breiten 375 / 768 / 1440 px, Cross-Browser: kein Browser
+- [!] `npm run build`: nicht ausgeführt (der Dev-Server des Nutzers belegt `.next`; der Diff berührt keine Build-Konfiguration)
+- [!] Offene Beobachtung (kein Fehler, nicht provoziert): Erneuert der Supabase-Client in einer Aktion das Sitzungs-Cookie (`src/lib/supabase/server.ts:20-22`), markiert Next die Aktion als revalidiert (`node_modules/next/dist/server/web/spec-extension/adapters/request-cookies.js:125-130`), die offene Seite würde neu gerendert und ihr `notFound()` ersetzte die EC-3-Meldung. Das tritt nur auf, wenn `proxy.ts` die Sitzung vorher nicht erneuert hat. Siehe „Außerdem bemerkt“
+- Hinweis: `kundeLoeschen` meldet bei einem schon gelöschten Kunden „Kunde gelöscht.“ (`kunden.data.ts:108-117`, DELETE ohne getroffene Zeile ist kein Fehler); idempotent, vermutlich gewollt
+
 ## E2E-Tests
 - Status: **nicht gelaufen** (`/e2e-tests` für kritische Abläufe; es gibt noch keine Playwright-Suite unter `tests/`)
 
@@ -498,7 +547,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-17: Beim Ändern verschwindet die Meldung „Dieser Kunde existiert nicht mehr“ trotz Fix von BUG-16
 - **Schweregrad:** Low
-- **Status:** Deferred (Vorschlag)
+- **Status:** Closed (Nachprüfung 2026-12-19, Fix `72cd686`; im Browser der App NOT VERIFIED)
 - **Class:** Eine Server-Aktion ruft im Zweig „Ressource fehlt“ noch irgendein `revalidatePath` auf; Next lädt dann die aktuelle Seite neu (pfadunabhängig), und deren `notFound()` ersetzt die Meldung des Clients. Gleiche Fehlerart wie BUG-14, nur mit falscher Annahme über die Pfadbindung
 - **Control / AC:** EC-3, `design.md:282-286`
 - **Sweep:** `grep -rn "revalidatePath(" src --include='*.ts' | grep -v "\.test\."` — 7 Treffer; betroffen nur `kunden.actions.ts:137` (läuft bei `kunde_fehlt` in `kundeAendern`, offene Seite `bearbeiten/page.tsx:15` mit `notFound()`); nicht betroffen `:115`, `:139`, `:155-156`, `:171`, `firmendaten.actions.ts:31`
@@ -507,7 +556,7 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 #### BUG-18: „Erneut versuchen“ bei einem Kunden, der nicht mehr existiert
 - **Schweregrad:** Low
-- **Status:** Deferred (Vorschlag)
+- **Status:** Closed (Nachprüfung 2026-12-19, Fix `72cd686`; Sweep behält `kunden-formular.tsx:75` als begründete Ausnahme)
 - **Class:** Eine endgültige, erwartete Ablehnung wird wie ein vorübergehender Dienstfehler mit „Erneut versuchen“ angezeigt
 - **Control / AC:** EC-3
 - **Sweep:** `grep -rn "setDienstfehler(ergebnis.meldung)" src --include='*.tsx' | grep -v "\.test\."` — 2 Treffer; betroffen `kunden-formular.tsx:72`, nicht `firmendaten-formular.tsx:53`
@@ -527,9 +576,9 @@ Fünf Brüche, je einzeln eingebaut und danach mit `git checkout` zurückgestell
 
 ## Zusammenfassung
 - **Akzeptanzkriterien:** 25/26 belegt (AC-3, AC-4, AC-6, AC-8, AC-12, AC-13, AC-15 und AC-16 zusätzlich vom Nutzer bestätigt), AC-14 nicht prüfbar (erst mit PROJ-4).
-- **Randfälle:** 9/10 belegt (EC-7 vom Nutzer bestätigt), EC-3 bei „Erneut prüfen“ und beim Anlegen belegt, beim Ändern mit Fehler (BUG-17, Deferred).
-- **Gefundene Fehler gesamt:** 18 (0 kritisch, 1 hoch, 3 mittel, 14 niedrig). **Geschlossen:** BUG-1, BUG-2, BUG-3, BUG-4, BUG-5, BUG-7, BUG-8, BUG-9, BUG-10, BUG-11, BUG-12, BUG-14, BUG-15, BUG-16. **Open:** keiner. **Deferred:** BUG-6 und BUG-13 (Entscheidung des Nutzers: belassen), BUG-17, BUG-18 (Vorschlag; alle Low).
-- **Sicherheit** (letzter Lauf): 6 Prüfungen belegt (davon 1 entfällt), Rest NOT VERIFIED — prototype; keine Geheimnisse, keine Kundendaten im Protokoll, keine Daten in URLs, keine Änderung an Zugriff oder Datenschicht. Für den Gesamtumfang gilt der Abschnitt „Sicherheitsprüfung“ weiter oben (AC-23 und AC-26 zur Laufzeit bleiben NOT VERIFIED).
-- **Regression:** keine gefunden (Suite 233 grün, Typprüfung, Lint, Struktur und Build grün, Abgemeldet-Weiterleitungen unverändert).
+- **Randfälle:** 9/10 belegt (EC-7 vom Nutzer bestätigt), EC-3 bei „Erneut prüfen“ und beim Anlegen belegt, auch beim Ändern (BUG-17 geschlossen, aus Code und Test belegt, Laufzeit NOT VERIFIED).
+- **Gefundene Fehler gesamt:** 18 (0 kritisch, 1 hoch, 3 mittel, 14 niedrig). **Geschlossen:** BUG-1, BUG-2, BUG-3, BUG-4, BUG-5, BUG-7, BUG-8, BUG-9, BUG-10, BUG-11, BUG-12, BUG-14, BUG-15, BUG-16, BUG-17, BUG-18. **Open:** keiner. **Deferred:** BUG-6 und BUG-13 (Entscheidung des Nutzers: belassen; beide Low).
+- **Sicherheit** (letzter Lauf, 2026-12-19): 6 Prüfungen belegt (davon 1 entfällt), Rest NOT VERIFIED — prototype; keine Geheimnisse, keine Daten in URLs, keine Änderung an Zugriff oder Datenschicht, keine Aufzählung fremder Kunden-IDs (aus dem Code abgeleitet). Für den Gesamtumfang gilt der Abschnitt „Sicherheitsprüfung“ weiter oben (AC-23 und AC-26 zur Laufzeit bleiben NOT VERIFIED).
+- **Regression:** keine gefunden (Suite 236 grün, Typprüfung, Lint und Struktur Exit 0, Abgemeldet-Weiterleitungen unverändert; Produktions-Build in der Nachprüfung vom 2026-12-19 nicht erneut gelaufen, der Diff berührt keine Build-Konfiguration).
 - **Produktionsreif:** **JA** (Qualitätsstufe `prototype`): Kein Critical, kein High, kein Open-Fehler; die Laufzeit-Kriterien wurden vom Nutzer auf Mac/Safari und iPhone durchgespielt. **Nicht geprüft bleiben** (ausdrücklich, nicht still bestanden): AC-14 (erst mit PROJ-4), AC-23 und AC-26 zur Laufzeit mit zwei Konten, Breiten 375/768/1440 px einzeln, echtes Vorlesen mit VoiceOver, die elfte VIES-Prüfung in einer echten Sitzung und eine abgelaufene Sitzung (EC-6).
-- **Empfehlung:** `/e2e-tests` für den Kernablauf (Kunde anlegen, prüfen, löschen) ist optional. BUG-17 und BUG-18 lassen sich gesammelt mit `/build PROJ-3 deferred` beheben; BUG-6 und BUG-13 bleiben nach Entscheidung des Nutzers. Für die Abgabe laut `docs/Vorgabe.md` ist kein Deployment nötig.
+- **Empfehlung:** `/e2e-tests` für den Kernablauf (Kunde anlegen, prüfen, löschen) ist optional. BUG-6 und BUG-13 bleiben nach Entscheidung des Nutzers unverändert. Für die Abgabe laut `docs/Vorgabe.md` ist kein Deployment nötig.
